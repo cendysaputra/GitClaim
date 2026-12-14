@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from gitclaim import rewrite
 from gitclaim.detect import Rules
-from gitclaim.gitutil import GitError, config, in_progress_operation, is_clean, is_shallow
+from gitclaim.gitutil import GitError, config, in_progress_operation, is_clean, is_shallow, other_worktrees
 
 
 @dataclass
@@ -45,6 +45,9 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         checks.append(Check("working tree", is_clean(), "bersih" if is_clean() else "ada perubahan belum di-commit"))
         shallow = is_shallow()
         checks.append(Check("clone", not shallow, "shallow" if shallow else "lengkap"))
+        busy = other_worktrees()
+        checks.append(Check("worktree", not busy,
+                            ", ".join(f"{b} di {p}" for p, b in busy) if busy else "tidak ada worktree lain"))
     except GitError as e:
         checks.append(Check("repo", False, str(e)))
     return checks
