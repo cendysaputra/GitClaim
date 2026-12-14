@@ -53,7 +53,7 @@ Common options:
 Global options (before the command name): `--color auto|always|never` (`NO_COLOR` is honoured too) and
 `--no-config` to ignore `.gitclaim.toml` and the user config. `GITCLAIM_CONFIG` points at another user config file.
 
-Other commands: `scan --summary|--format json|markdown|csv|--check|--quiet`, `backup list [--json]|create|show|prune [--dry-run]|drop`,
+Other commands: `scan --summary|--format json|markdown|csv|--check|--quiet`, `backup list [--json]|create|show|verify|prune [--dry-run]|drop`,
 `restore --dry-run`, `push --all --tags --dry-run`, `mailmap [--write|--check]`,
 `hook install [--mode clean|check]|uninstall|status`, `clean-msg FILE`, `config show [--json]|path|init`,
 `patterns [--json] [--match TEXT]`,

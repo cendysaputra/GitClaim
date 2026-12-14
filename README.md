@@ -103,6 +103,7 @@ Setiap `rewrite` membuat backup dulu: semua ref disalin ke `refs/gitclaim/backup
 ```bash
 gitclaim backup list              # daftar backup (--json untuk script)
 gitclaim backup show 20261214-103000  # ref apa saja yang disimpan
+gitclaim backup verify            # cek bundle dan commit di setiap backup masih utuh
 gitclaim backup create            # backup manual, mis. sebelum pakai tool history lain
 gitclaim restore                  # balik ke backup terbaru
 gitclaim restore 20261214-103000  # balik ke backup tertentu
