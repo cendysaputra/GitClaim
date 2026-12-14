@@ -23,3 +23,20 @@ def test_every_command_is_mentioned():
     sub = next(a for a in build_parser()._actions if a.dest == "cmd")
     missing = [cmd for cmd in sub.choices if f"gitclaim {cmd}" not in README]
     assert not missing, missing
+
+
+def test_english_readme_mentions_every_command():
+    english = (Path(__file__).resolve().parents[1] / "docs" / "README.en.md").read_text("utf-8")
+    sub = next(a for a in build_parser()._actions if a.dest == "cmd")
+    missing = [cmd for cmd in sub.choices if cmd not in english]
+    assert not missing, missing
+
+
+def test_pre_commit_hooks_point_at_real_commands():
+    text = (Path(__file__).resolve().parents[1] / ".pre-commit-hooks.yaml").read_text("utf-8")
+    entries = [line.split("entry:", 1)[1].split() for line in text.splitlines() if "entry:" in line]
+    assert entries
+    sub = next(a for a in build_parser()._actions if a.dest == "cmd")
+    for argv in entries:
+        assert argv[0] == "gitclaim" and argv[1] in sub.choices
+        sub.choices[argv[1]].parse_args([*argv[2:], "MSG"])

@@ -48,7 +48,7 @@ Common options:
 
 Other commands: `scan --summary|--format json|markdown|--check`, `backup list|prune|drop`,
 `restore --dry-run`, `push --all --tags --dry-run`, `mailmap [--write]`,
-`hook install|uninstall|status`, `clean-msg FILE`, `config show|path|init`.
+`hook install [--mode clean|check]|uninstall|status`, `clean-msg FILE`, `config show|path|init`.
 
 ## Exit codes
 
