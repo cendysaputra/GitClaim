@@ -5,7 +5,7 @@ import pytest
 from gitclaim import backup
 from gitclaim.cli import main
 
-from .helpers import commit, log, sh
+from .helpers import CLAUDE, COPILOT, commit, log, sh
 
 
 def test_scan_readonly(repo, capsys):
@@ -332,6 +332,18 @@ def test_mailmap_prints_and_writes(repo, capsys):
     assert (repo / ".mailmap").read_text().startswith("Budi <budi@example.com> Copilot <")
     assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
     assert "Copilot" not in sh("git", "shortlog", "-sne", "HEAD", cwd=repo)
+
+
+def test_mailmap_respects_the_date_window(empty_repo, capsys):
+    r = empty_repo
+    commit(r, "old.txt", "old", author=COPILOT, date="2020-01-01T00:00:00+00:00")
+    commit(r, "new.txt", "new", author=CLAUDE, date="2025-01-01T00:00:00+00:00")
+    assert main(["mailmap", "--until", "2021-01-01"]) == 0
+    out = capsys.readouterr().out
+    assert "Copilot <" in out and "Claude <" not in out
+    assert main(["mailmap", "--since", "2021-01-01"]) == 0
+    out = capsys.readouterr().out
+    assert "Claude <" in out and "Copilot <" not in out
 
 
 def test_clean_msg_file_in_place(repo, capsys):
