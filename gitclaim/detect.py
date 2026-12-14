@@ -175,3 +175,19 @@ def transform(meta: Meta, rules: Rules, me_name: str, me_email: str) -> Change:
     new.message, msg_reasons = clean_message(meta.message, rules)
     reasons.extend(msg_reasons)
     return Change(new=new, reasons=reasons)
+
+
+def transform_tag(tagger_name: str, tagger_email: str, message: str, rules: Rules,
+                  me_name: str, me_email: str) -> Change:
+    """Sama seperti transform(), tapi untuk tag annotated (hanya tagger + pesan)."""
+    meta = Meta(tagger_name, tagger_email, tagger_name, tagger_email, message)
+    new = Meta(**vars(meta))
+    reasons: list[str] = []
+    kind = rules.classify(tagger_name, tagger_email) if tagger_name or tagger_email else None
+    if kind:
+        reasons.append(f"tagger ({kind}): {tagger_name} <{tagger_email}>")
+        new.author_name = new.committer_name = me_name
+        new.author_email = new.committer_email = me_email
+    new.message, msg_reasons = clean_message(message, rules)
+    reasons.extend(msg_reasons)
+    return Change(new=new, reasons=reasons)

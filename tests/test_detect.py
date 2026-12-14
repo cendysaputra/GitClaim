@@ -1,6 +1,6 @@
 import pytest
 
-from gitclaim.detect import Meta, Rules, clean_message, transform
+from gitclaim.detect import Meta, Rules, clean_message, transform, transform_tag
 
 from .helpers import ME
 
@@ -108,3 +108,15 @@ def test_codex_task_link_line_is_removed():
 def test_link_inside_a_sentence_is_kept():
     msg = "feat: x\n\nsee https://chatgpt.com/codex/tasks/task_e_123abc for context\n"
     assert clean_message(msg, Rules.load())[0] == msg
+
+
+def test_transform_tag_replaces_ai_tagger_and_cleans_message():
+    ch = transform_tag("Claude", "noreply@anthropic.com",
+                       "v1\n\nCo-authored-by: Claude <noreply@anthropic.com>\n", Rules.load(), *ME)
+    assert ch.changed
+    assert (ch.new.author_name, ch.new.author_email) == ME
+    assert ch.new.message == "v1\n"
+
+
+def test_transform_tag_human_tagger_untouched():
+    assert not transform_tag("Budi", "budi@example.com", "v1\n", Rules.load(), *ME).changed
