@@ -86,6 +86,10 @@ identities = ['lovable-dev\[bot\]']
 [tools.factory]
 identities = ['factory-droid\[bot\]']
 
+[tools.amp]
+identities = ['amp@ampcode\.com']
+message_lines = ['^\s*amp-thread(-id)?:\s*\S+\s*$']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

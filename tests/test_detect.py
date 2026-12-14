@@ -187,3 +187,16 @@ def test_identities_only_and_messages_only():
     assert ids.new.author_name == "Me" and "Co-authored-by" in ids.new.message
     msgs = transform(meta, replace(rules, fix_identities=False), "Me", "me@x")
     assert msgs.new.author_name == "Claude" and "Co-authored-by" not in msgs.new.message
+
+
+def test_amp_trailer_and_thread_line_are_removed():
+    msg = ("fix: y\n\nAmp-Thread-ID: https://ampcode.com/threads/T-123\n"
+           "Co-authored-by: Amp <amp@ampcode.com>\n")
+    new, reasons = clean_message(msg, Rules.load())
+    assert new == "fix: y\n"
+    assert {r.tool for r in reasons} == {"amp"}
+
+
+def test_amp_word_in_prose_is_kept():
+    msg = "fix: amp up the retries\n\namp-thread pool resized\n"
+    assert clean_message(msg, Rules.load())[0] == msg
