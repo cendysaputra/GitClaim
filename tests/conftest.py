@@ -1,5 +1,7 @@
 import pytest
 
+from gitclaim import config
+
 from .helpers import COPILOT, DEPENDABOT, commit, init_repo, sh
 
 
@@ -31,4 +33,12 @@ def remote(repo, tmp_path_factory):
     sh("git", "init", "-q", "--bare", str(path), cwd=repo)
     sh("git", "remote", "add", "origin", str(path), cwd=repo)
     sh("git", "push", "-q", "origin", "main", cwd=repo)
+    return path
+
+
+@pytest.fixture(autouse=True)
+def isolated_user_config(tmp_path_factory, monkeypatch):
+    """Jangan biarkan config milik developer ikut terbaca di test."""
+    path = tmp_path_factory.mktemp("userconfig") / "config.toml"
+    monkeypatch.setattr(config, "user_config_path", lambda: path)
     return path

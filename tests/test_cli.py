@@ -241,3 +241,25 @@ def test_scan_markdown_table(repo, capsys):
     rows = [ln for ln in out.splitlines() if ln.startswith("| `")]
     assert len(rows) == 3
     assert any("copilot" in r for r in rows)
+
+
+def test_repo_config_supplies_identity_and_filters(repo, capsys):
+    (repo / ".gitclaim.toml").write_text('name = "Cfg"\nemail = "cfg@example.com"\nonly = ["copilot"]\n')
+    sh("git", "add", ".gitclaim.toml", cwd=repo)
+    sh("git", "commit", "-q", "-m", "chore: gitclaim config", cwd=repo)
+    assert main(["rewrite", "--yes"]) == 0
+    out = log(repo)
+    assert "Cfg|cfg@example.com" in out
+    assert "Co-authored-by: Claude <noreply@anthropic.com>" in out  # bukan copilot, tidak disentuh
+
+
+def test_command_line_beats_config(repo, capsys):
+    (repo / ".gitclaim.toml").write_text('only = ["copilot"]\n')
+    main(["scan", "--json", "--only", "claude"])
+    assert {t for i in json.loads(capsys.readouterr().out) for t in i["tools"]} == {"claude"}
+
+
+def test_bad_config_is_reported(repo, capsys):
+    (repo / ".gitclaim.toml").write_text("oops = 1\n")
+    assert main(["scan"]) == 1
+    assert "tidak dikenal" in capsys.readouterr().err

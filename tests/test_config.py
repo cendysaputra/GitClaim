@@ -2,6 +2,8 @@ import pytest
 
 from gitclaim import config
 
+REAL_USER_CONFIG_PATH = config.user_config_path  # conftest mengganti ini per test
+
 
 def test_read_file_accepts_known_keys(tmp_path):
     f = tmp_path / "c.toml"
@@ -25,7 +27,7 @@ def test_read_file_rejects_bad_config(tmp_path, body, msg):
 def test_user_config_path_honours_xdg(monkeypatch, tmp_path):
     monkeypatch.setattr(config.sys, "platform", "linux")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    assert config.user_config_path() == tmp_path / "gitclaim" / "config.toml"
+    assert REAL_USER_CONFIG_PATH() == tmp_path / "gitclaim" / "config.toml"
 
 
 def test_repo_config_overrides_user_config(tmp_path, monkeypatch):

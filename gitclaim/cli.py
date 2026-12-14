@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from gitclaim import __version__, backup, rewrite
+from gitclaim import config as cfgmod
 from gitclaim.detect import PatternError, Rules, transform, transform_tag
 from gitclaim.gitutil import (
     GitError,
@@ -426,12 +427,28 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def apply_config(args, cfg: cfgmod.Config) -> None:
+    """Isi opsi yang tidak diberikan di command line dari file config."""
+    v = cfg.values
+    for key in ("name", "email"):
+        if hasattr(args, key) and getattr(args, key) is None and key in v:
+            setattr(args, key, v[key])
+    if hasattr(args, "patterns") and "patterns" in v:
+        args.patterns = [Path(p) for p in v["patterns"]] + list(args.patterns)
+    for key in ("include_bots", "no_tags"):
+        if hasattr(args, key) and v.get(key):
+            setattr(args, key, True)
+    for key in ("only", "exclude"):
+        if hasattr(args, key) and getattr(args, key) is None and key in v:
+            setattr(args, key, list(v[key]))
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        toplevel()
+        apply_config(args, cfgmod.load(toplevel()))
         return args.func(args)
-    except (GitError, PatternError) as e:
+    except (GitError, PatternError, cfgmod.ConfigError) as e:
         return die(str(e))
     except KeyboardInterrupt:
         return 130
