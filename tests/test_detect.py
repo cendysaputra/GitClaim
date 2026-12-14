@@ -244,3 +244,17 @@ def test_qodo_suggestions_are_ai():
 def test_copilot_code_review_suggestions_are_ai():
     ident = ("copilot-pull-request-reviewer[bot]", "12345+copilot-pull-request-reviewer[bot]@users.noreply.github.com")
     assert Rules.load().tool_of(*ident) == "copilot"
+
+
+@pytest.mark.parametrize(
+    "ident",
+    [
+        ("Greptile Fan", "fan@example.com"),
+        ("Ellipsis", "ellipsis@example.com"),
+        ("Sourcery Dev", "dev@sourcery.example"),
+        ("qodo-merge", "qodo@example.com"),
+        ("copilot-pull-request-reviewer-fan", "fan@example.com"),
+    ],
+)
+def test_review_bot_patterns_do_not_catch_humans(ident):
+    assert Rules.load().tool_of(*ident) is None
