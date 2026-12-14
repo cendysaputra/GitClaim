@@ -97,3 +97,8 @@ def test_config_works_outside_a_repo(tmp_path, monkeypatch, capsys, isolated_use
     assert main(["config", "init", "--user"]) == 0
     assert main(["config"]) == 0
     assert "Tidak ada config" in capsys.readouterr().out.splitlines()[-1]
+
+
+def test_backup_create_needs_a_commit(empty_repo, capsys):
+    assert main(["backup", "create"]) == 2
+    assert "belum punya commit" in capsys.readouterr().err

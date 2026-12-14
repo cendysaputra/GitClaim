@@ -380,6 +380,17 @@ def test_backup_prune_dry_run_keeps_everything(repo, capsys):
     assert backup.list_backups() == [first, second]
 
 
+def test_backup_create_and_show(repo, capsys):
+    assert main(["backup", "create"]) == 0
+    [ts] = backup.list_backups()
+    assert ts in capsys.readouterr().out
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert main(["backup", "show", ts]) == 0
+    out = capsys.readouterr().out
+    assert f"{head[:12]}  refs/heads/main" in out and "refs/tags/v1" in out
+    assert main(["backup", "show", "nope"]) == 2
+
+
 def test_backup_list_json(repo, capsys):
     assert main(["backup", "list", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == []

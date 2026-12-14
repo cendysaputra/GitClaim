@@ -596,6 +596,18 @@ def cmd_backup(args: argparse.Namespace) -> int:
         if not names:
             print("Belum ada backup.")
         return 0
+    if args.action == "create":
+        if not local_refs():
+            return die("Repo ini belum punya commit, tidak ada yang bisa di-backup.")
+        ts = backup.create()
+        print(c("32", f"✓ Backup {ts} dibuat ({len(backup.saved_refs(ts))} ref)."))
+        return 0
+    if args.action == "show":
+        if args.backup not in backup.list_backups():
+            return die(f"Backup '{args.backup}' tidak ada.")
+        for ref, sha in backup.saved_refs(args.backup).items():
+            print(f"{sha[:12]}  {ref}")
+        return 0
     if args.action == "prune":
         removed = backup.prune(args.keep, dry_run=args.dry_run)
         if args.dry_run:
@@ -752,10 +764,13 @@ def build_parser() -> argparse.ArgumentParser:
     cf.add_argument("--json", action="store_true", help="show dalam format JSON")
     cf.set_defaults(func=cmd_config)
 
-    b = sub.add_parser("backup", help="kelola backup (list, prune, drop)")
+    b = sub.add_parser("backup", help="kelola backup (list, create, show, prune, drop)")
     bsub = b.add_subparsers(dest="action", required=True)
     bl = bsub.add_parser("list", help="daftar backup")
     bl.add_argument("--json", action="store_true", help="output dalam format JSON")
+    bsub.add_parser("create", help="buat backup sekarang tanpa rewrite")
+    bs = bsub.add_parser("show", help="daftar ref di satu backup")
+    bs.add_argument("backup", help="timestamp backup")
     bp = bsub.add_parser("prune", help="hapus backup lama")
     bp.add_argument("--keep", type=non_negative, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
     bp.add_argument("--dry-run", action="store_true", help="tampilkan backup yang akan dihapus saja")
