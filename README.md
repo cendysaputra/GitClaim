@@ -99,6 +99,8 @@ Setiap `rewrite` membuat backup dulu: semua ref disalin ke `refs/gitclaim/backup
 
 ```bash
 gitclaim backup list              # daftar backup (--json untuk script)
+gitclaim backup show 20261214-103000  # ref apa saja yang disimpan
+gitclaim backup create            # backup manual, mis. sebelum pakai tool history lain
 gitclaim restore                  # balik ke backup terbaru
 gitclaim restore 20261214-103000  # balik ke backup tertentu
 gitclaim backup prune --keep 3    # sisakan 3 backup terbaru (--dry-run untuk lihat dulu)

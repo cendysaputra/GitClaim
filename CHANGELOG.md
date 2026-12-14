@@ -17,7 +17,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `scan --format markdown`, `scan --summary` (ringkasan per tool) dan `scan --check` untuk CI.
 - `--only` / `--exclude` untuk membatasi tool AI yang diproses; pola dikelompokkan per tool.
 - `gitclaim patterns` menampilkan pola yang aktif; `--json` dan `--match TEKS` untuk mengecek satu identitas atau baris.
-- `gitclaim backup list|prune|drop` untuk mengelola backup; `list --json` dan `prune --dry-run`.
+- `gitclaim backup list|create|show|prune|drop` untuk mengelola backup; `list --json` dan `prune --dry-run`.
 - `gitclaim push --all`, `--dry-run`, dan pengecekan remote.
 - File config `.gitclaim.toml` (repo) dan config user, plus `gitclaim config show|path|init` (`show --json`).
 - `gitclaim mailmap` sebagai alternatif tanpa rewrite, dengan `--check` untuk CI.
