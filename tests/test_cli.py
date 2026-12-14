@@ -368,3 +368,10 @@ def test_push_detached_head_needs_branch(repo, remote, capsys):
     sh("git", "checkout", "-q", "--detach", "HEAD", cwd=repo)
     assert main(["push", "--yes"]) == 2
     assert "--branch" in capsys.readouterr().err
+
+
+def test_rewrite_refuses_branches_checked_out_elsewhere(repo, tmp_path_factory, capsys):
+    wt = tmp_path_factory.mktemp("wt") / "feature"
+    sh("git", "worktree", "add", "-q", "-b", "feature", str(wt), cwd=repo)
+    assert main(["rewrite", "--yes"]) == 2
+    assert "worktree" in capsys.readouterr().err

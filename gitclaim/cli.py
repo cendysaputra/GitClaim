@@ -25,6 +25,7 @@ from gitclaim.gitutil import (
     is_clean,
     is_shallow,
     local_refs,
+    other_worktrees,
     read_commits,
     read_tags,
     remote_reachable,
@@ -237,6 +238,10 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
                    "Jalankan `git fetch --unshallow` dulu.")
     if not is_clean():
         return die("Working tree tidak bersih. Commit atau stash dulu.")
+    busy = [f"{branch} ({path})" for path, branch in other_worktrees()]
+    if busy:
+        return die("Branch berikut sedang di-checkout di worktree lain dan working tree-nya akan tertinggal: "
+                   f"{', '.join(busy)}. Tutup dulu dengan `git worktree remove`, atau checkout detached di sana.")
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
     if not hits and not tag_hits:
