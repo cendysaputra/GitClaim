@@ -375,3 +375,10 @@ def test_rewrite_refuses_branches_checked_out_elsewhere(repo, tmp_path_factory, 
     sh("git", "worktree", "add", "-q", "-b", "feature", str(wt), cwd=repo)
     assert main(["rewrite", "--yes"]) == 2
     assert "worktree" in capsys.readouterr().err
+
+
+def test_doctor_json(repo, capsys):
+    assert main(["doctor", "--json"]) == 0
+    checks = json.loads(capsys.readouterr().out)
+    assert {"name", "ok", "detail", "fatal"} <= set(checks[0])
+    assert any(ch["name"] == "git-filter-repo" for ch in checks)

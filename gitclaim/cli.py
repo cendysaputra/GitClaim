@@ -380,16 +380,19 @@ def cmd_hook(args: argparse.Namespace) -> int:
 
 def cmd_doctor(args: argparse.Namespace) -> int:
     checks = doctor.run(load_rules(args), args.name, args.email)
+    failed = [ch for ch in checks if not ch.ok and ch.fatal]
+    if args.json:
+        print(json.dumps([vars(ch) for ch in checks], ensure_ascii=False, indent=2))
+        return EXIT_FOUND if failed else EXIT_OK
     width = max(len(ch.name) for ch in checks)
     for ch in checks:
         mark = c("32", "✓") if ch.ok else (c("31", "✗") if ch.fatal else c("33", "!"))
         print(f"{mark} {ch.name.ljust(width)}  {ch.detail}")
-    failed = [ch for ch in checks if not ch.ok and ch.fatal]
     if failed:
         print(c("31", f"\n{len(failed)} masalah perlu dibereskan sebelum rewrite."))
-        return 1
+        return EXIT_FOUND
     print(c("32", "\nSiap untuk rewrite."))
-    return 0
+    return EXIT_OK
 
 
 def cmd_patterns(args: argparse.Namespace) -> int:
@@ -555,6 +558,7 @@ def build_parser() -> argparse.ArgumentParser:
     hk.set_defaults(func=cmd_hook)
 
     dr = sub.add_parser("doctor", parents=[common], help="cek apakah lingkungan siap untuk rewrite")
+    dr.add_argument("--json", action="store_true", help="output dalam format JSON")
     dr.set_defaults(func=cmd_doctor)
 
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
