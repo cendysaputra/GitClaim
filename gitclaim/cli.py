@@ -38,6 +38,10 @@ def die(s: str) -> int:
     return 1
 
 
+def ident(meta, role: str) -> str:
+    return f"{getattr(meta, role + '_name')} <{getattr(meta, role + '_email')}>"
+
+
 def confirm(prompt: str, assume_yes: bool) -> bool:
     if assume_yes:
         return True
@@ -107,10 +111,10 @@ def cmd_rewrite(args) -> int:
     for cm, ch in hits:
         o, n = cm.meta, ch.new
         print(c("36", cm.sha[:10]), o.message.split("\n", 1)[0][:70])
-        if (o.author_name, o.author_email) != (n.author_name, n.author_email):
-            print(f"    author:    {o.author_name} <{o.author_email}>  →  {n.author_name} <{n.author_email}>")
-        if (o.committer_name, o.committer_email) != (n.committer_name, n.committer_email):
-            print(f"    committer: {o.committer_name} <{o.committer_email}>  →  {n.committer_name} <{n.committer_email}>")
+        for role in ("author", "committer"):
+            before, after = ident(o, role), ident(n, role)
+            if before != after:
+                print(f"    {role + ':':<10} {before}  →  {after}")
         for r in ch.reasons:
             if not r.startswith(("author", "committer")):
                 print(f"    hapus {r}")
