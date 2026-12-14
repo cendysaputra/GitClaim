@@ -119,10 +119,16 @@ def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
     return name, email
 
 
-def analyze(args: argparse.Namespace, rules: Rules, me: tuple[str, str]) -> tuple[list[Commit], CommitHits]:
+def commits_in_scope(args: argparse.Namespace) -> list[Commit]:
+    """Commit dari --range (atau semua ref lokal), dibatasi --since kalau ada."""
     commits = read_commits(scope_of(args))
     if args.since is not None:
         commits = [cm for cm in commits if cm.committed_at >= args.since]
+    return commits
+
+
+def analyze(args: argparse.Namespace, rules: Rules, me: tuple[str, str]) -> tuple[list[Commit], CommitHits]:
+    commits = commits_in_scope(args)
     hits = []
     for cm in commits:
         ch = transform(cm.meta, rules, *me)
@@ -357,7 +363,7 @@ def cmd_restore(args: argparse.Namespace) -> int:
 def cmd_mailmap(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     me = identity(args, rules)
-    ids = mailmap.ai_identities(read_commits(scope_of(args)), rules)
+    ids = mailmap.ai_identities(commits_in_scope(args), rules)
     lines = mailmap.entries(ids, *me)
     if not lines:
         print("Tidak ada identitas AI di author/committer.")
