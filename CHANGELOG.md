@@ -35,6 +35,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `restore --dry-run`, dan restore dari bundle kalau refs backup terhapus.
 - `doctor --json`; `doctor` juga mengecek worktree lain dan hook commit-msg.
 - `FORCE_COLOR` dan `TERM=dumb` dihormati untuk output berwarna.
+- `gitclaim show REV` menampilkan perubahan untuk satu commit, termasuk diff pesannya (`--json` juga ada).
 - `scan --output FILE` menulis laporan ke file.
 - `gitclaim backup verify` mengecek bundle dan commit di setiap backup masih utuh.
 - `--until TANGGAL` (juga key config `until`) sebagai batas atas `--since`.
