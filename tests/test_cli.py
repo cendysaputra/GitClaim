@@ -348,6 +348,17 @@ def test_backup_list_shows_ref_count(repo, capsys):
     assert " ref, " in capsys.readouterr().out
 
 
+def test_backup_list_json(repo, capsys):
+    assert main(["backup", "list", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == []
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["backup", "list", "--json"]) == 0
+    [item] = json.loads(capsys.readouterr().out)
+    assert set(item["refs"]) == {"refs/heads/main", "refs/tags/v1"}
+    assert item["bundle"].endswith(item["name"] + ".bundle") and item["bundle_bytes"] > 0
+
+
 def test_push_dry_run_lists_refs_including_tags(repo, remote, capsys):
     assert main(["rewrite", "--yes"]) == 0
     capsys.readouterr()

@@ -564,6 +564,15 @@ def cmd_config(args: argparse.Namespace) -> int:
 def cmd_backup(args: argparse.Namespace) -> int:
     if args.action == "list":
         names = backup.list_backups()
+        if args.json:
+            items = []
+            for ts in names:
+                bundle = backup.bundle_path(ts)
+                items.append({"name": ts, "refs": backup.saved_refs(ts),
+                              "bundle": str(bundle) if bundle.exists() else None,
+                              "bundle_bytes": bundle.stat().st_size if bundle.exists() else None})
+            print(json.dumps(items, indent=2))
+            return 0
         for ts in names:
             size = backup.bundle_path(ts)
             kb = f"{size.stat().st_size / 1024:.0f} KB" if size.exists() else "tanpa bundle"
@@ -719,7 +728,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     b = sub.add_parser("backup", help="kelola backup (list, prune, drop)")
     bsub = b.add_subparsers(dest="action", required=True)
-    bsub.add_parser("list", help="daftar backup")
+    bl = bsub.add_parser("list", help="daftar backup")
+    bl.add_argument("--json", action="store_true", help="output dalam format JSON")
     bp = bsub.add_parser("prune", help="hapus backup lama")
     bp.add_argument("--keep", type=non_negative, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
     bd = bsub.add_parser("drop", help="hapus satu backup")
