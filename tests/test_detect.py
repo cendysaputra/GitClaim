@@ -98,3 +98,13 @@ def test_known_ai_identities(name, email):
 ])
 def test_humans_and_github_are_not_ai(name, email):
     assert Rules.load().classify(name, email) is None
+
+
+def test_codex_task_link_line_is_removed():
+    msg = "feat: x\n\nhttps://chatgpt.com/codex/tasks/task_e_123abc\n"
+    assert clean_message(msg, Rules.load())[0] == "feat: x\n"
+
+
+def test_link_inside_a_sentence_is_kept():
+    msg = "feat: x\n\nsee https://chatgpt.com/codex/tasks/task_e_123abc for context\n"
+    assert clean_message(msg, Rules.load())[0] == msg

@@ -44,6 +44,7 @@ message_lines = [
   '^\s*generated with \[claude code\].*$',
   '^\s*claude-session:\s.*$',
   '^\s*https://claude\.ai/code/session_\S+\s*$',
+  '^\s*https://chatgpt\.com/codex/tasks/\S+\s*$',
   '^\s*(generated|assisted)-by:.*\b(ai|claude|copilot|gpt|codex|gemini|cursor|devin|aider|jules)\b.*$',
 ]
 
