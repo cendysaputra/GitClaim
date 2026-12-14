@@ -1,5 +1,7 @@
 # GitClaim
 
+[English](docs/README.en.md)
+
 CLI buat menghapus jejak AI contributor (Claude, Copilot, Devin, Cursor, Aider, Jules, Codex, dll) dari history git. Kepemilikan commit-nya dialihkan ke kamu.
 
 Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadata:

@@ -1,0 +1,64 @@
+# GitClaim (English)
+
+GitClaim is a command-line tool that removes AI contributor traces (Claude Code,
+GitHub Copilot, Devin, Cursor, Aider, Jules, Codex and others) from git history and
+moves commit ownership to you.
+
+Your code is **not** changed and no commit is dropped. Only metadata is rewritten:
+
+- AI authors and committers are replaced with your identity (`git config user.name/email`).
+- AI trailers (`Co-authored-by:`, `Signed-off-by:`, `Reviewed-by:`, ...) are removed.
+  Trailers that belong to humans are kept.
+- AI subject prefixes such as `aider: ` are stripped.
+- Annotated tags are cleaned too: AI taggers are replaced and AI trailers removed.
+- Attribution lines such as `🤖 Generated with [Claude Code]` are removed.
+- Non-AI bots (dependabot, github-actions) are skipped unless you pass `--include-bots`.
+
+## Install
+
+```bash
+pip install git+https://github.com/cendysaputra/GitClaim
+```
+
+Requires Python 3.11+ and git 2.36+.
+
+## Usage
+
+```bash
+gitclaim doctor               # is this repository ready for a rewrite?
+gitclaim scan                 # report only, read-only
+gitclaim rewrite --dry-run    # show before/after
+gitclaim rewrite              # automatic backup, then rewrite
+gitclaim push                 # force-push (--force-with-lease), asks first
+gitclaim restore              # go back to the latest backup
+```
+
+Common options:
+
+| Option | Meaning |
+| --- | --- |
+| `--range main~20..main` | limit the commits (default: all local branches and tags) |
+| `--since 2026-01-01` | only commits/tags from that date; older history keeps its hashes |
+| `--only claude,copilot`, `--exclude devin` | limit the AI tools (see `gitclaim patterns`) |
+| `--identities-only` / `--messages-only` | only fix authors, or only clean messages |
+| `--name`, `--email` | replacement identity |
+| `--patterns file.toml` | extra patterns ([format](patterns.md)) |
+| `--include-bots` | also process non-AI bots |
+| `--no-tags` | leave annotated tag objects alone |
+
+Other commands: `scan --summary|--format json|markdown|--check`, `backup list|prune|drop`,
+`restore --dry-run`, `push --all --tags --dry-run`, `mailmap [--write]`,
+`hook install|uninstall|status`, `clean-msg FILE`, `config show|path|init`.
+
+## Exit codes
+
+`0` success, `1` findings (`--check`, `doctor`) or a cancelled prompt, `2` error, `130` Ctrl+C.
+
+## Good to know
+
+- A rewrite changes the hash of every rewritten commit **and every commit after it**.
+  Collaborators have to re-clone or rebase.
+- GPG/SSH signatures on rewritten commits are lost.
+- GitHub keeps pull request commits under `refs/pull/*`, which you cannot delete yourself.
+- Forks and other people's clones still hold the old history.
+- Check your project's or employer's policy on disclosing AI use before removing attribution.
