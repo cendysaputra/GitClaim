@@ -32,3 +32,26 @@ def test_linked_worktree_is_flagged(repo, tmp_path_factory):
 def test_missing_hook_is_only_a_warning(repo):
     check = by_name(doctor.run(Rules.load()))["hook commit-msg"]
     assert not check.ok and not check.fatal
+
+
+def test_missing_filter_repo_and_identity(repo, monkeypatch):
+    import builtins
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "git_filter_repo":
+            raise ImportError(name)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    monkeypatch.setattr(doctor, "config", lambda key: "")
+    checks = by_name(doctor.run(Rules.load()))
+    assert not checks["git-filter-repo"].ok and "pip install" in checks["git-filter-repo"].detail
+    assert not checks["identitas"].ok
+
+
+def test_outside_a_repo(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    checks = by_name(doctor.run(Rules.load(), "Me", "me@example.com"))
+    assert not checks["repo"].ok
