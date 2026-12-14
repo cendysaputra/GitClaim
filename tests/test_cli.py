@@ -147,3 +147,12 @@ def test_refuses_shallow_clone(repo, tmp_path_factory, monkeypatch, capsys):
     sh("git", "config", "user.email", "budi@example.com", cwd=dest)
     assert main(["rewrite", "--yes"]) == 1
     assert "shallow" in capsys.readouterr().err
+
+
+def test_rewrite_warns_about_published_commits(repo, tmp_path_factory, capsys):
+    remote = tmp_path_factory.mktemp("remote")
+    sh("git", "init", "-q", "--bare", str(remote), cwd=repo)
+    sh("git", "remote", "add", "origin", str(remote), cwd=repo)
+    sh("git", "push", "-q", "origin", "main", cwd=repo)
+    assert main(["rewrite", "--dry-run"]) == 0
+    assert "3 commit yang akan diubah sudah ada di remote" in capsys.readouterr().out

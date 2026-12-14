@@ -22,6 +22,7 @@ from gitclaim.gitutil import (
     local_refs,
     read_commits,
     read_tags,
+    remote_reachable,
     toplevel,
 )
 
@@ -165,6 +166,10 @@ def cmd_rewrite(args) -> int:
     if tag_hits:
         print(f"{len(tag_hits)} tag annotated akan diubah.")
 
+    pushed = remote_reachable()
+    published = sum(cm.sha in pushed for cm, _ in hits)
+    if published:
+        warn(f"{published} commit yang akan diubah sudah ada di remote. Setelah rewrite perlu force-push.")
     signed = sum(cm.signed for cm in commits)
     if signed:
         warn(f"{signed} commit ber-signature (GPG/SSH) di scope. Signature-nya akan hilang setelah rewrite.")

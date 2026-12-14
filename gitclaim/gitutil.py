@@ -71,6 +71,11 @@ def local_refs() -> list[str]:
     return [r for r in out.splitlines() if r]
 
 
+def remote_reachable() -> set[str]:
+    """SHA commit yang sudah ada di remote-tracking branch (artinya sudah pernah di-push/di-fetch)."""
+    return set(git_text("rev-list", "--remotes").split())
+
+
 @dataclass
 class Commit:
     sha: str
