@@ -39,6 +39,8 @@ dan di `gitclaim patterns`.
 - Escape titik di email: `'noreply@anthropic\.com'`.
 - Untuk `message_lines`, tulis pola satu baris lengkap (`'^\s*...\s*$'`) supaya tidak
   menghapus baris yang kebetulan menyebut nama tool.
+- Cek satu identitas atau baris dengan `gitclaim patterns --patterns file.toml --match "Nama <email>"`.
+  Exit code 0 kalau cocok, 1 kalau tidak.
 - Cek hasilnya dulu dengan `gitclaim patterns` dan `gitclaim scan` sebelum rewrite.
 
 Contoh lengkap: [`examples/patterns.toml`](../examples/patterns.toml).
