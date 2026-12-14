@@ -57,9 +57,12 @@ Global options (before the command name): `--color auto|always|never` (`NO_COLOR
 Other commands: `scan --summary|--format json|markdown|csv|--output FILE|--check|--quiet`, `backup list [--json]|create|show|verify|prune [--dry-run]|drop`,
 `restore --dry-run`, `push --all --tags --dry-run`, `mailmap [--write|--check]`,
 `hook install [--mode clean|check]|uninstall|status`, `clean-msg FILE`, `config show [--json]|path|init`,
-`patterns [--json] [--match TEXT]`,
+`patterns [--json|--tools] [--match TEXT]`,
 `gitclaim completion bash|zsh|fish` (add `eval "$(gitclaim completion bash)"` to `~/.bashrc`;
 for fish, write it to `~/.config/fish/completions/gitclaim.fish`).
+
+CI examples that check every pull/merge request: [GitHub Actions](../examples/github-actions.yml),
+[GitLab CI](../examples/gitlab-ci.yml).
 
 ## Exit codes
 

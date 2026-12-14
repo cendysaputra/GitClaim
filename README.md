@@ -101,7 +101,7 @@ Untuk satu commit saja, `show` menampilkan apa yang akan diubah, termasuk diff p
 gitclaim show HEAD~3              # default HEAD; --json untuk script
 ```
 
-Contoh workflow GitHub Actions yang mengecek setiap pull request: [examples/github-actions.yml](examples/github-actions.yml).
+Contoh workflow GitHub Actions yang mengecek setiap pull request: [examples/github-actions.yml](examples/github-actions.yml). Untuk merge request GitLab: [examples/gitlab-ci.yml](examples/gitlab-ci.yml).
 
 ## Backup dan restore
 

@@ -24,3 +24,16 @@ def test_github_actions_example_uses_real_scan_options():
     argv = argv.replace('"origin/${{ github.base_ref }}..HEAD"', "origin/main..HEAD")
     args = build_parser().parse_args(argv.split())
     assert args.check and args.no_tags and args.format == "markdown"
+
+
+def test_gitlab_ci_example_uses_real_scan_options():
+    from gitclaim.cli import build_parser
+
+    text = (EXAMPLES / "gitlab-ci.yml").read_text("utf-8")
+    line = next(ln for ln in text.splitlines() if "gitclaim scan" in ln)
+    argv = line.split("gitclaim", 1)[1].split("||")[0]
+    argv = argv.replace('"origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME..HEAD"', "origin/main..HEAD")
+    args = build_parser().parse_args(argv.split())
+    assert args.check and args.no_tags and args.format == "markdown"
+    assert str(args.output) == "gitclaim.md"
+    assert "GIT_DEPTH: 0" in text

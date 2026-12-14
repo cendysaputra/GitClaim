@@ -1,0 +1,16 @@
+# Contoh job GitLab CI: tolak merge request yang membawa commit dengan jejak AI.
+# Tambahkan job ini ke .gitlab-ci.yml di repo kamu.
+gitclaim:
+  image: python:3.13
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    GIT_DEPTH: 0  # butuh history lengkap untuk membandingkan dengan target branch
+  script:
+    - pip install git+https://github.com/cendysaputra/GitClaim
+    - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - gitclaim scan --check --no-tags --range "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME..HEAD" --format markdown -o gitclaim.md || { cat gitclaim.md; exit 1; }
+  artifacts:
+    when: always
+    paths:
+      - gitclaim.md
