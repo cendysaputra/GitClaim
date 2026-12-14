@@ -586,7 +586,7 @@ def cmd_config(args: argparse.Namespace) -> int:
 
 def cmd_completion(args: argparse.Namespace) -> int:
     make = completion.zsh if args.shell == "zsh" else completion.bash
-    print(make(build_parser()), end="")
+    print(make(build_parser(), Rules.load().tool_names), end="")
     return 0
 
 

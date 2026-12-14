@@ -33,3 +33,18 @@ def test_zsh_completion_loads_bashcompinit(capsys):
     out = capsys.readouterr().out
     assert out.startswith("autoload -U +X bashcompinit && bashcompinit\n")
     assert "complete -o default -F _gitclaim gitclaim" in out
+
+
+@pytest.mark.skipif(not shutil.which("bash"), reason="bash tidak ada")
+@pytest.mark.parametrize(("words", "expected"), [
+    (["gitclaim", "scan", "--only", "cl"], "claude"),
+    (["gitclaim", "scan", "--format", "mark"], "markdown"),
+    (["gitclaim", "hook", "install", "--mode", "ch"], "check"),
+])
+def test_bash_completion_fills_option_values(capsys, words, expected):
+    main(["completion", "bash"])
+    script = capsys.readouterr().out
+    cword = len(words) - 1
+    probe = f'{script}\nCOMP_WORDS=({" ".join(words)}); COMP_CWORD={cword}; _gitclaim; echo "${{COMPREPLY[@]}}"'
+    out = subprocess.run(["bash", "-c", probe], text=True, capture_output=True, check=True).stdout.split()
+    assert out == [expected]

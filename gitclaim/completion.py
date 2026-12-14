@@ -16,8 +16,21 @@ def _subparsers(parser: argparse.ArgumentParser) -> dict[str, argparse.ArgumentP
     return {}
 
 
-def bash(parser: argparse.ArgumentParser) -> str:
+def _option_values(parser: argparse.ArgumentParser, tools: list[str]) -> dict[str, list[str]]:
+    """Nilai yang bisa dilengkapi setelah opsi tertentu, mis. --format json."""
+    values: dict[str, list[str]] = {"--only": tools, "--exclude": tools}
+    for sub in [parser, *_subparsers(parser).values()]:
+        for action in sub._actions:
+            if action.option_strings and action.choices:
+                for opt in action.option_strings:
+                    values.setdefault(opt, sorted(map(str, action.choices)))
+    return values
+
+
+def bash(parser: argparse.ArgumentParser, tools: list[str] | None = None) -> str:
     commands = _subparsers(parser)
+    value_cases = [f'        {opt}) COMPREPLY=($(compgen -W "{" ".join(words)}" -- "$cur")); return ;;'
+                   for opt, words in sorted(_option_values(parser, tools or []).items())]
     cases = []
     for name, sub in sorted(commands.items()):
         words = _options(sub) + sorted(_subparsers(sub))
@@ -28,7 +41,10 @@ def bash(parser: argparse.ArgumentParser) -> str:
     return "\n".join([
         "# bash completion untuk gitclaim. Pasang: eval \"$(gitclaim completion bash)\"",
         "_gitclaim() {",
-        '    local cur="${COMP_WORDS[COMP_CWORD]}"',
+        '    local cur="${COMP_WORDS[COMP_CWORD]}" prev="${COMP_WORDS[COMP_CWORD-1]}"',
+        '    case "$prev" in',
+        *value_cases,
+        "    esac",
         "    if [ \"$COMP_CWORD\" -eq 1 ]; then",
         f'        COMPREPLY=($(compgen -W "{" ".join(sorted(commands) + _options(parser))}" -- "$cur"))',
         "        return",
@@ -45,6 +61,6 @@ def bash(parser: argparse.ArgumentParser) -> str:
     ])
 
 
-def zsh(parser: argparse.ArgumentParser) -> str:
+def zsh(parser: argparse.ArgumentParser, tools: list[str] | None = None) -> str:
     """zsh memakai script bash lewat bashcompinit."""
-    return "autoload -U +X bashcompinit && bashcompinit\n" + bash(parser)
+    return "autoload -U +X bashcompinit && bashcompinit\n" + bash(parser, tools)
