@@ -278,7 +278,8 @@ def markdown_report(commits: list[Commit], hits: CommitHits, tag_hits: TagHits) 
     def cell(text: str) -> str:
         return text.replace("|", "\\|").replace("\n", " ")
 
-    lines = [f"**GitClaim:** {len(hits)} dari {len(commits)} commit ada jejak AI.", ""]
+    tags = f", juga {len(tag_hits)} tag annotated" if tag_hits else ""
+    lines = [f"**GitClaim:** {len(hits)} dari {len(commits)} commit ada jejak AI{tags}.", ""]
     if hits or tag_hits:
         lines += ["| Commit | Subject | Tool | Jejak |", "| --- | --- | --- | --- |"]
         for cm, ch in hits:

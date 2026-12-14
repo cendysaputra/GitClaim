@@ -243,6 +243,14 @@ def test_scan_markdown_table(repo, capsys):
     assert any("copilot" in r for r in rows)
 
 
+def test_scan_markdown_counts_tags(repo, capsys):
+    sh("git", "tag", "-a", "v2", "-m", "rilis\n\nCo-authored-by: Claude <noreply@anthropic.com>", cwd=repo)
+    assert main(["scan", "--format", "markdown"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("**GitClaim:** 3 dari 5 commit ada jejak AI, juga 1 tag annotated.")
+    assert "| tag `v2` |" in out
+
+
 def test_repo_config_supplies_identity_and_filters(repo, capsys):
     (repo / ".gitclaim.toml").write_text('name = "Cfg"\nemail = "cfg@example.com"\nonly = ["copilot"]\n')
     sh("git", "add", ".gitclaim.toml", cwd=repo)
