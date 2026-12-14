@@ -694,7 +694,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="batasi ke rev-range (mis. main~20..main) atau ke branch tertentu; nama branch boleh "
                              "berkali-kali, mis. --range main --range dev (default: semua branch & tag lokal)")
     common.add_argument("--since", type=since_date, metavar="TANGGAL",
-                        help="hanya commit/tag sejak tanggal ini (ISO 8601, mis. 2026-01-31, atau @unix)")
+                        help="hanya commit/tag sejak tanggal ini: ISO 8601 (2026-01-31), @unix, "
+                             "atau umur relatif (12h, 30d, 2w)")
     common.add_argument("--no-tags", action="store_true",
                         help="jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru)")
     part = common.add_mutually_exclusive_group()
