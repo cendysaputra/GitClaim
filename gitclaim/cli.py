@@ -7,6 +7,7 @@ import json
 import os
 import sys
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import IO
 
@@ -89,6 +90,10 @@ def load_rules(args: argparse.Namespace) -> Rules:
     rules = Rules.load(args.patterns, args.include_bots)
     if args.only or args.exclude:
         rules = rules.restrict(split_csv(args.only), split_csv(args.exclude))
+    if getattr(args, "identities_only", False):
+        rules = replace(rules, fix_messages=False)
+    if getattr(args, "messages_only", False):
+        rules = replace(rules, fix_identities=False)
     return rules
 
 
@@ -533,6 +538,11 @@ def build_parser() -> argparse.ArgumentParser:
                         help="hanya commit/tag sejak tanggal ini (ISO 8601, mis. 2026-01-31, atau @unix)")
     common.add_argument("--no-tags", action="store_true",
                         help="jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru)")
+    part = common.add_mutually_exclusive_group()
+    part.add_argument("--identities-only", action="store_true",
+                      help="hanya ganti author/committer/tagger AI, pesan commit tidak disentuh")
+    part.add_argument("--messages-only", action="store_true",
+                      help="hanya bersihkan pesan (trailer, baris, prefix), identitas tidak diganti")
     common.add_argument("--name", help="nama pengganti (default: git config user.name)")
     common.add_argument("--email", help="email pengganti (default: git config user.email)")
 

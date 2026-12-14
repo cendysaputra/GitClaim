@@ -413,3 +413,16 @@ def test_since_rejects_bad_dates(repo):
     with pytest.raises(SystemExit) as e:
         main(["scan", "--since", "kemarin"])
     assert e.value.code == 2
+
+
+def test_identities_only_and_messages_only_are_exclusive(repo):
+    with pytest.raises(SystemExit) as e:
+        main(["scan", "--identities-only", "--messages-only"])
+    assert e.value.code == 2
+
+
+def test_messages_only_rewrite_keeps_ai_authors(repo):
+    assert main(["rewrite", "--yes", "--messages-only"]) == 0
+    out = sh("git", "log", "--format=%an|%B", cwd=repo)
+    assert "Copilot|" in out
+    assert "noreply@anthropic.com" not in out

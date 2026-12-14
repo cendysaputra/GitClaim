@@ -175,3 +175,15 @@ def test_restrict_only_and_exclude():
 def test_restrict_rejects_unknown_tool():
     with pytest.raises(PatternError, match="Tool tidak dikenal: nope"):
         Rules.load().restrict(only=["nope"])
+
+
+def test_identities_only_and_messages_only():
+    from dataclasses import replace
+
+    rules = Rules.load()
+    meta = Meta("Claude", "noreply@anthropic.com", "Claude", "noreply@anthropic.com",
+                "feat: x\n\nCo-authored-by: Claude <noreply@anthropic.com>\n")
+    ids = transform(meta, replace(rules, fix_messages=False), "Me", "me@x")
+    assert ids.new.author_name == "Me" and "Co-authored-by" in ids.new.message
+    msgs = transform(meta, replace(rules, fix_identities=False), "Me", "me@x")
+    assert msgs.new.author_name == "Claude" and "Co-authored-by" not in msgs.new.message

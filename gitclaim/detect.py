@@ -36,6 +36,8 @@ class Rules:
     include_bots: bool = False
     trailer_keys: frozenset[str] = frozenset(DEFAULT_TRAILER_KEYS)
     subject_prefixes: list[tuple[str, re.Pattern]] = field(default_factory=list)
+    fix_identities: bool = True  # ganti author/committer/tagger AI
+    fix_messages: bool = True  # bersihkan trailer, baris, dan prefix di pesan
 
     @classmethod
     def load(cls, extra: list[Path] | None = None, include_bots: bool = False) -> Rules:
@@ -231,13 +233,14 @@ def transform(meta: Meta, rules: Rules, me_name: str, me_email: str) -> Change:
 
     for role in ("author", "committer"):
         name, email = getattr(meta, f"{role}_name"), getattr(meta, f"{role}_email")
-        if rules.classify(name, email):
+        if rules.fix_identities and rules.classify(name, email):
             reasons.append(Reason(role, rules.tool_of(name, email), f"{name} <{email}>"))
             setattr(new, f"{role}_name", me_name)
             setattr(new, f"{role}_email", me_email)
 
-    new.message, msg_reasons = clean_message(meta.message, rules)
-    reasons.extend(msg_reasons)
+    if rules.fix_messages:
+        new.message, msg_reasons = clean_message(meta.message, rules)
+        reasons.extend(msg_reasons)
     return Change(new=new, reasons=reasons)
 
 
@@ -247,10 +250,11 @@ def transform_tag(tagger_name: str, tagger_email: str, message: str, rules: Rule
     meta = Meta(tagger_name, tagger_email, tagger_name, tagger_email, message)
     new = Meta(**vars(meta))
     reasons: list[Reason] = []
-    if (tagger_name or tagger_email) and rules.classify(tagger_name, tagger_email):
+    if rules.fix_identities and (tagger_name or tagger_email) and rules.classify(tagger_name, tagger_email):
         reasons.append(Reason("tagger", rules.tool_of(tagger_name, tagger_email), f"{tagger_name} <{tagger_email}>"))
         new.author_name = new.committer_name = me_name
         new.author_email = new.committer_email = me_email
-    new.message, msg_reasons = clean_message(message, rules)
-    reasons.extend(msg_reasons)
+    if rules.fix_messages:
+        new.message, msg_reasons = clean_message(message, rules)
+        reasons.extend(msg_reasons)
     return Change(new=new, reasons=reasons)
