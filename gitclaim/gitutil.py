@@ -156,3 +156,16 @@ def read_tags() -> list[TagObj]:
         raw = git("cat-file", "tag", sha)
         tags.append(parse_raw_tag(name, sha, raw))
     return tags
+
+
+def other_worktrees() -> list[tuple[str, str]]:
+    """Worktree lain (path, branch) yang checkout branch di repo ini."""
+    out = git_text("worktree", "list", "--porcelain")
+    here = Path(git_text("rev-parse", "--show-toplevel")).resolve()
+    result, path = [], None
+    for line in out.splitlines():
+        if line.startswith("worktree "):
+            path = Path(line.removeprefix("worktree "))
+        elif line.startswith("branch ") and path and path.resolve() != here:
+            result.append((str(path), line.removeprefix("branch refs/heads/")))
+    return result

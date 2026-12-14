@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from gitclaim.gitutil import parse_raw_commit, read_commits, read_tags
 
 from .helpers import CLAUDE, commit, sh
@@ -30,3 +32,13 @@ def test_parse_raw_commit_detects_signature():
     assert c.signed
     assert (c.meta.author_name, c.meta.committer_email) == ("A", "b@x")
     assert c.meta.message == "msg\n"
+
+
+def test_other_worktrees_lists_linked_checkouts(repo, tmp_path_factory):
+    from gitclaim.gitutil import other_worktrees
+
+    assert other_worktrees() == []
+    wt = tmp_path_factory.mktemp("wt") / "feature"
+    sh("git", "worktree", "add", "-q", "-b", "feature", str(wt), cwd=repo)
+    [(path, branch)] = other_worktrees()
+    assert Path(path).resolve() == wt.resolve() and branch == "feature"
