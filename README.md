@@ -90,6 +90,7 @@ gitclaim scan --format json       # untuk diproses script (--json juga bisa)
 gitclaim scan --format markdown   # tabel, enak ditempel di PR atau issue
 gitclaim scan --format csv        # untuk spreadsheet
 gitclaim scan --summary --format json   # ringkasan per tool dalam JSON
+gitclaim scan --format markdown -o laporan.md   # simpan laporan ke file (tanpa kode warna)
 gitclaim scan --check --quiet     # cuma exit code
 gitclaim scan --check             # exit 1 kalau ada jejak AI, untuk CI
 ```
