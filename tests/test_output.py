@@ -37,7 +37,7 @@ def test_ensure_utf8_output_replaces_unencodable(monkeypatch):
 
 
 def test_subject_truncates_with_ellipsis():
-    from gitclaim.cli import subject
+    from gitclaim.report import subject
 
     assert subject("short\nbody") == "short"
     assert subject("a" * 80, 70) == "a" * 69 + "…"
