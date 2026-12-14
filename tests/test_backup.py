@@ -22,3 +22,13 @@ def test_two_backups_in_the_same_second_do_not_collide(empty_repo, monkeypatch):
     second = backup.create()
     assert first != second
     assert backup.list_backups() == [first, second]
+
+
+def test_prune_keeps_newest(empty_repo, monkeypatch):
+    commit(empty_repo, "a.txt", "one")
+    stamps = iter(["20260101-000001", "20260101-000002", "20260101-000003"])
+    monkeypatch.setattr(backup.time, "strftime", lambda fmt: next(stamps))
+    made = [backup.create() for _ in range(3)]
+    assert backup.prune(1) == made[:2]
+    assert backup.list_backups() == made[2:]
+    assert backup.prune(5) == []

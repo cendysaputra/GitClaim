@@ -57,3 +57,12 @@ def restore(ts: str) -> list[str]:
         git("update-ref", target, sha)
         restored.append(target)
     return restored
+
+
+def prune(keep: int) -> list[str]:
+    """Hapus backup lama, sisakan `keep` yang terbaru. Return daftar yang dihapus."""
+    names = list_backups()
+    old = names[: max(len(names) - keep, 0)]
+    for ts in old:
+        delete(ts)
+    return old
