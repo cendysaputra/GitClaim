@@ -48,3 +48,11 @@ def test_repo_config_overrides_user_config(tmp_path, monkeypatch):
 def test_load_without_any_file(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "user_config_path", lambda: tmp_path / "missing.toml")
     assert config.load(tmp_path).values == {}
+
+
+def test_template_keys_are_all_valid(tmp_path):
+    f = tmp_path / "c.toml"
+    lines = [ln.removeprefix("# ") for ln in config.TEMPLATE.splitlines() if "=" in ln]
+    f.write_text("\n".join(ln.split("  #")[0] for ln in lines) + "\n")
+    data = config.read_file(f)
+    assert set(data) == set(config.KEYS)
