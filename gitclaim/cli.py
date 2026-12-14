@@ -554,6 +554,9 @@ def cmd_config(args: argparse.Namespace) -> int:
         print(c("32", f"✓ Template config ditulis ke {path}"))
         return 0
     cfg = cfgmod.load(toplevel())
+    if args.json:
+        print(json.dumps({k: {"value": v, "source": str(cfg.sources[k])} for k, v in cfg.values.items()}, indent=2))
+        return 0
     if not cfg.values:
         print("Tidak ada config. Buat dengan: gitclaim config init")
     for key, value in cfg.values.items():
@@ -729,6 +732,7 @@ def build_parser() -> argparse.ArgumentParser:
     cf = sub.add_parser("config", help="lihat atau buat file config")
     cf.add_argument("action", nargs="?", choices=["show", "path", "init"], default="show")
     cf.add_argument("--user", action="store_true", help="init di config user, bukan repo")
+    cf.add_argument("--json", action="store_true", help="show dalam format JSON")
     cf.set_defaults(func=cmd_config)
 
     b = sub.add_parser("backup", help="kelola backup (list, prune, drop)")

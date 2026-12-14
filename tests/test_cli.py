@@ -281,6 +281,16 @@ def test_config_init_show_and_path(repo, capsys, isolated_user_config):
     assert isolated_user_config.exists()
 
 
+def test_config_show_json(repo, capsys):
+    assert main(["config", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {}
+    (repo / ".gitclaim.toml").write_text('only = ["claude"]\nno_tags = true\n')
+    assert main(["config", "show", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["only"]["value"] == ["claude"] and data["no_tags"]["value"] is True
+    assert data["only"]["source"].endswith(".gitclaim.toml")
+
+
 def test_mailmap_prints_and_writes(repo, capsys):
     head = sh("git", "rev-parse", "HEAD", cwd=repo)
     assert main(["mailmap"]) == 0
