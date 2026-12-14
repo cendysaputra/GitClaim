@@ -104,10 +104,11 @@ def restore(ts: str) -> list[str]:
     return restored
 
 
-def prune(keep: int) -> list[str]:
-    """Hapus backup lama, sisakan `keep` yang terbaru. Return daftar yang dihapus."""
+def prune(keep: int, dry_run: bool = False) -> list[str]:
+    """Hapus backup lama, sisakan `keep` yang terbaru. Return daftar yang (akan) dihapus."""
     names = list_backups()
     old = names[: max(len(names) - keep, 0)]
-    for ts in old:
-        delete(ts)
+    if not dry_run:
+        for ts in old:
+            delete(ts)
     return old

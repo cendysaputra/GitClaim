@@ -581,7 +581,12 @@ def cmd_backup(args: argparse.Namespace) -> int:
             print("Belum ada backup.")
         return 0
     if args.action == "prune":
-        removed = backup.prune(args.keep)
+        removed = backup.prune(args.keep, dry_run=args.dry_run)
+        if args.dry_run:
+            for ts in removed:
+                print(f"akan dihapus: {ts}")
+            print(f"{len(removed)} backup akan dihapus, {len(backup.list_backups()) - len(removed)} tersisa.")
+            return 0
         print(f"{len(removed)} backup dihapus, {len(backup.list_backups())} tersisa.")
         return 0
     # drop
@@ -732,6 +737,7 @@ def build_parser() -> argparse.ArgumentParser:
     bl.add_argument("--json", action="store_true", help="output dalam format JSON")
     bp = bsub.add_parser("prune", help="hapus backup lama")
     bp.add_argument("--keep", type=non_negative, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
+    bp.add_argument("--dry-run", action="store_true", help="tampilkan backup yang akan dihapus saja")
     bd = bsub.add_parser("drop", help="hapus satu backup")
     bd.add_argument("backup", help="timestamp backup")
     bd.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")

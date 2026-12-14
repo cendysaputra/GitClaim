@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from gitclaim import backup
 from gitclaim.cli import main
 
 from .helpers import commit, log, sh
@@ -346,6 +347,18 @@ def test_backup_list_shows_ref_count(repo, capsys):
     capsys.readouterr()
     main(["backup", "list"])
     assert " ref, " in capsys.readouterr().out
+
+
+def test_backup_prune_dry_run_keeps_everything(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    assert main(["rewrite", "--yes", "--include-bots"]) == 0
+    first, second = backup.list_backups()
+    capsys.readouterr()
+    assert main(["backup", "prune", "--keep", "1", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert f"akan dihapus: {first}" in out and second not in out
+    assert "1 backup akan dihapus, 1 tersisa." in out
+    assert backup.list_backups() == [first, second]
 
 
 def test_backup_list_json(repo, capsys):
