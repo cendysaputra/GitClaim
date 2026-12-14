@@ -266,3 +266,24 @@ def test_unknown_tool_suggests_the_closest_name():
     with pytest.raises(PatternError) as e:
         Rules.load().restrict(exclude=["zzz"])
     assert "Mungkin" not in str(e.value)
+
+
+IDEMPOTENCE_SAMPLES = [
+    "feat: x\n\nCo-authored-by: Claude <noreply@anthropic.com>\n",
+    "feat: x\n\nbody\n\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n"
+    "Co-authored-by: Claude <noreply@anthropic.com>",
+    "aider: fix\n\nCo-authored-by: x (aider) <noreply@aider.chat>\n",
+    "a\r\n\r\nb\r\n\r\nCo-authored-by: Claude <noreply@anthropic.com>\r\n",
+    "Co-authored-by: Claude <noreply@anthropic.com>",
+    "x\n\nAmp-Thread: https://ampcode.com/threads/T-1\nCo-authored-by: Amp <amp@ampcode.com>\n\nmore\n",
+    "plain human message\n\n\n\nwith gaps\n",
+]
+
+
+@pytest.mark.parametrize("message", IDEMPOTENCE_SAMPLES)
+def test_cleaning_twice_changes_nothing_more(message):
+    rules = Rules.load()
+    once, _ = clean_message(message, rules)
+    twice, reasons = clean_message(once, rules)
+    assert twice == once
+    assert reasons == []
