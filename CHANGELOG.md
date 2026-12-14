@@ -24,9 +24,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `--color auto|always|never`, `--no-config`, dan variabel `GITCLAIM_CONFIG`.
 - Salah ketik nama tool (`--only`) atau key config dijawab dengan saran nama yang paling mirip.
 - `gitclaim completion bash|zsh` untuk tab completion.
-- `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru.
+- `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru; `hook status` menyebut mode-nya.
 - Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`, dan `gitclaim-scan` untuk pre-push).
-- `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite, termasuk repo yang belum punya commit.
+- `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite, termasuk repo yang belum punya commit; baris pertamanya versi gitclaim.
 - `scan --format csv`, `scan --summary --format json`, `scan --quiet`, dan `rewrite --summary`.
 - `--range` boleh diulang untuk beberapa branch.
 - `hook install --mode check` untuk menolak commit, bukan membersihkannya.
@@ -51,6 +51,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - Rewrite ditolak kalau ada branch yang sedang di-checkout di worktree lain.
 - `patterns` dan `config` bisa dijalankan di luar repo git.
 - Repo tanpa commit memberi pesan yang jelas, bukan teks bantuan `git rev-list`.
+- `restore --list` menampilkan jumlah ref dan ukuran bundle seperti `backup list`, dan `restore` menyebut branch/tag yang dibuat setelah backup (tidak diubah).
 - `restore` mengubah semua ref dalam satu transaksi; kalau satu ref gagal, tidak ada yang berubah.
 - Hook `commit-msg` tidak lagi memblokir semua commit kalau venv tempat gitclaim dipasang sudah dihapus; `doctor` juga memberi tahu.
 - Pola reviewer Copilot tidak lagi menangkap nama lain yang hanya mirip.
