@@ -347,3 +347,13 @@ def test_backup_list_shows_ref_count(repo, capsys):
     capsys.readouterr()
     main(["backup", "list"])
     assert " ref, " in capsys.readouterr().out
+
+
+def test_push_dry_run_lists_refs_including_tags(repo, remote, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["push", "--dry-run", "--tags"]) == 0
+    out = capsys.readouterr().out
+    assert "refs/heads/main:refs/heads/main" in out
+    assert "refs/tags/v1:refs/tags/v1" in out
+    assert sh("git", "ls-remote", "--tags", str(remote), cwd=repo) == ""
