@@ -6,13 +6,17 @@ import argparse
 import json
 import os
 import sys
+from collections.abc import Mapping
 from pathlib import Path
+from typing import IO
 
 from gitclaim import __version__, backup, doctor, hook, mailmap, rewrite
 from gitclaim import config as cfgmod
-from gitclaim.detect import PatternError, Rules, clean_message, transform, transform_tag
+from gitclaim.detect import Change, Meta, PatternError, Rules, clean_message, transform, transform_tag
 from gitclaim.gitutil import (
+    Commit,
     GitError,
+    TagObj,
     config,
     current_branch,
     git,
@@ -27,8 +31,11 @@ from gitclaim.gitutil import (
     toplevel,
 )
 
+CommitHits = list[tuple[Commit, Change]]
+TagHits = list[tuple[TagObj, Change]]
 
-def use_color(stream=None, env=None) -> bool:
+
+def use_color(stream: IO[str] | None = None, env: Mapping[str, str] | None = None) -> bool:
     """Warna aktif di terminal; NO_COLOR mematikan, FORCE_COLOR memaksa (lihat no-color.org)."""
     env = os.environ if env is None else env
     if env.get("NO_COLOR"):
@@ -59,7 +66,7 @@ def die(s: str) -> int:
     return EXIT_ERROR
 
 
-def ident(meta, role: str) -> str:
+def ident(meta: Meta, role: str) -> str:
     return f"{getattr(meta, role + '_name')} <{getattr(meta, role + '_email')}>"
 
 
@@ -76,18 +83,18 @@ def split_csv(values: list[str] | None) -> list[str]:
     return [v.strip() for item in values or [] for v in item.split(",") if v.strip()]
 
 
-def load_rules(args) -> Rules:
+def load_rules(args: argparse.Namespace) -> Rules:
     rules = Rules.load(args.patterns, args.include_bots)
     if args.only or args.exclude:
         rules = rules.restrict(split_csv(args.only), split_csv(args.exclude))
     return rules
 
 
-def scope_of(args) -> list[str]:
+def scope_of(args: argparse.Namespace) -> list[str]:
     return [args.range] if args.range else local_refs()
 
 
-def identity(args, rules: Rules) -> tuple[str, str]:
+def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
     name = args.name or config("user.name")
     email = args.email or config("user.email")
     if not name or not email:
@@ -98,7 +105,7 @@ def identity(args, rules: Rules) -> tuple[str, str]:
     return name, email
 
 
-def analyze(args, rules: Rules, me: tuple[str, str]):
+def analyze(args: argparse.Namespace, rules: Rules, me: tuple[str, str]) -> tuple[list[Commit], CommitHits]:
     commits = read_commits(scope_of(args))
     hits = []
     for cm in commits:
@@ -108,11 +115,11 @@ def analyze(args, rules: Rules, me: tuple[str, str]):
     return commits, hits
 
 
-def tags_in_scope(args) -> bool:
+def tags_in_scope(args: argparse.Namespace) -> bool:
     return not args.range and not args.no_tags
 
 
-def analyze_tags(args, rules: Rules, me: tuple[str, str]):
+def analyze_tags(args: argparse.Namespace, rules: Rules, me: tuple[str, str]) -> TagHits:
     if not tags_in_scope(args):
         return []
     hits = []
@@ -125,7 +132,7 @@ def analyze_tags(args, rules: Rules, me: tuple[str, str]):
 
 # ---------- commands ----------
 
-def print_summary(hits, tag_hits) -> None:
+def print_summary(hits: CommitHits, tag_hits: TagHits) -> None:
     """Ringkasan per tool: berapa commit/tag dan jenis jejaknya."""
     per_tool: dict[str, dict[str, int]] = {}
     items = [ch for _, ch in hits] + [ch for _, ch in tag_hits]
@@ -154,7 +161,7 @@ def subject(message: str, width: int | None = None) -> str:
     return line
 
 
-def scan_items(hits, tag_hits) -> list[dict]:
+def scan_items(hits: CommitHits, tag_hits: TagHits) -> list[dict[str, object]]:
     """Hasil scan sebagai list dict (dipakai --json)."""
     return [
         {"kind": "commit", "sha": cm.sha, "subject": subject(cm.meta.message),
@@ -169,7 +176,7 @@ def scan_items(hits, tag_hits) -> list[dict]:
     ]
 
 
-def print_details(hits, tag_hits) -> None:
+def print_details(hits: CommitHits, tag_hits: TagHits) -> None:
     for cm, ch in hits:
         print(f"{c('36', cm.sha[:10])}  {subject(cm.meta.message, 70)}")
         for r in ch.reasons:
@@ -184,7 +191,7 @@ def print_details(hits, tag_hits) -> None:
         print("\nLanjut: gitclaim rewrite --dry-run")
 
 
-def markdown_report(commits, hits, tag_hits) -> str:
+def markdown_report(commits: list[Commit], hits: CommitHits, tag_hits: TagHits) -> str:
     def cell(text: str) -> str:
         return text.replace("|", "\\|").replace("\n", " ")
 
@@ -200,7 +207,7 @@ def markdown_report(commits, hits, tag_hits) -> str:
     return "\n".join(lines)
 
 
-def cmd_scan(args) -> int:
+def cmd_scan(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
     commits, hits = analyze(args, rules, me)
@@ -219,7 +226,7 @@ def cmd_scan(args) -> int:
     return EXIT_FOUND if args.check and (hits or tag_hits) else EXIT_OK
 
 
-def cmd_rewrite(args) -> int:
+def cmd_rewrite(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     me = identity(args, rules)
     op = in_progress_operation()
@@ -290,7 +297,7 @@ def cmd_rewrite(args) -> int:
     return 0 if not left and not left_tags else 2
 
 
-def cmd_restore(args) -> int:
+def cmd_restore(args: argparse.Namespace) -> int:
     backups = backup.list_backups()
     if args.list or not backups:
         print("\n".join(backups) if backups else "Belum ada backup.")
@@ -308,7 +315,7 @@ def cmd_restore(args) -> int:
     return 0
 
 
-def cmd_mailmap(args) -> int:
+def cmd_mailmap(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     me = identity(args, rules)
     ids = mailmap.ai_identities(read_commits(scope_of(args)), rules)
@@ -327,7 +334,7 @@ def cmd_mailmap(args) -> int:
     return 0
 
 
-def cmd_clean_msg(args) -> int:
+def cmd_clean_msg(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     text = sys.stdin.read() if str(args.file) == "-" else args.file.read_text("utf-8")
     new, reasons = clean_message(text, rules)
@@ -340,7 +347,7 @@ def cmd_clean_msg(args) -> int:
     return EXIT_FOUND if args.check and reasons else EXIT_OK
 
 
-def cmd_hook(args) -> int:
+def cmd_hook(args: argparse.Namespace) -> int:
     if args.action == "install":
         try:
             path = hook.install(force=args.force)
@@ -360,7 +367,7 @@ def cmd_hook(args) -> int:
     return 0
 
 
-def cmd_doctor(args) -> int:
+def cmd_doctor(args: argparse.Namespace) -> int:
     checks = doctor.run(load_rules(args), args.name, args.email)
     width = max(len(ch.name) for ch in checks)
     for ch in checks:
@@ -374,7 +381,7 @@ def cmd_doctor(args) -> int:
     return 0
 
 
-def cmd_patterns(args) -> int:
+def cmd_patterns(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     groups = {"identities": rules.ai_ids, "message_lines": rules.message_lines,
               "subject_prefixes": rules.subject_prefixes}
@@ -396,7 +403,7 @@ def cmd_patterns(args) -> int:
     return 0
 
 
-def cmd_config(args) -> int:
+def cmd_config(args: argparse.Namespace) -> int:
     if args.action == "path":
         print(f"user: {cfgmod.user_config_path()}")
         print(f"repo: {Path(toplevel()) / cfgmod.REPO_FILE}")
@@ -415,7 +422,7 @@ def cmd_config(args) -> int:
     return 0
 
 
-def cmd_backup(args) -> int:
+def cmd_backup(args: argparse.Namespace) -> int:
     if args.action == "list":
         names = backup.list_backups()
         for ts in names:
@@ -440,7 +447,7 @@ def cmd_backup(args) -> int:
     return 0
 
 
-def cmd_push(args) -> int:
+def cmd_push(args: argparse.Namespace) -> int:
     if args.all:
         branches = [r.removeprefix("refs/heads/") for r in local_refs() if r.startswith("refs/heads/")]
     else:
@@ -554,7 +561,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-def apply_config(args, cfg: cfgmod.Config) -> None:
+def apply_config(args: argparse.Namespace, cfg: cfgmod.Config) -> None:
     """Isi opsi yang tidak diberikan di command line dari file config."""
     v = cfg.values
     for key in ("name", "email"):

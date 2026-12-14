@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from typing import Any
 
 from gitclaim.detect import Meta, Rules, transform, transform_tag
 from gitclaim.gitutil import GitError, git, git_text
@@ -71,7 +72,7 @@ def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, t
     changed = 0
     changed_tags = 0
 
-    def commit_callback(commit, _metadata):
+    def commit_callback(commit: Any, _metadata: Any) -> None:
         nonlocal changed
         meta = Meta(
             _d(commit.author_name), _d(commit.author_email),
@@ -86,7 +87,7 @@ def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, t
         commit.committer_name, commit.committer_email = _e(ch.new.committer_name), _e(ch.new.committer_email)
         commit.message = _e(ch.new.message)
 
-    def tag_callback(tag, _metadata):
+    def tag_callback(tag: Any, _metadata: Any) -> None:
         nonlocal changed_tags
         if not tags:
             return
