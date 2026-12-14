@@ -93,6 +93,9 @@ identities = ['coderabbitai\[bot\]']
 identities = ['amp@ampcode\.com']
 message_lines = ['^\s*amp-thread(-id)?:\s*\S+\s*$']
 
+[tools.sourcery]
+identities = ['sourcery-ai\[bot\]']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

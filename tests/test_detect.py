@@ -207,3 +207,11 @@ def test_coderabbit_is_ai_even_without_include_bots():
     ident = ("coderabbitai[bot]", "136622811+coderabbitai[bot]@users.noreply.github.com")
     assert rules.classify(*ident) == "ai"
     assert rules.tool_of(*ident) == "coderabbit"
+
+
+def test_sourcery_suggestions_are_ai():
+    rules = Rules.load()
+    ident = ("sourcery-ai[bot]", "58596630+sourcery-ai[bot]@users.noreply.github.com")
+    assert rules.tool_of(*ident) == "sourcery"
+    msg = "fix: z\n\nCo-authored-by: sourcery-ai[bot] <58596630+sourcery-ai[bot]@users.noreply.github.com>\n"
+    assert clean_message(msg, rules)[0] == "fix: z\n"
