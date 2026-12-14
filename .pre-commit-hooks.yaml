@@ -1,0 +1,17 @@
+- id: gitclaim-clean-msg
+  name: gitclaim (hapus atribusi AI dari pesan commit)
+  description: Hapus trailer dan baris atribusi AI dari pesan commit sebelum commit dibuat.
+  entry: gitclaim clean-msg
+  language: python
+  stages: [commit-msg]
+  always_run: true
+  pass_filenames: true
+
+- id: gitclaim-check-msg
+  name: gitclaim (tolak pesan commit dengan atribusi AI)
+  description: Gagalkan commit kalau pesannya masih memuat atribusi AI, tanpa mengubah pesan.
+  entry: gitclaim clean-msg --check
+  language: python
+  stages: [commit-msg]
+  always_run: true
+  pass_filenames: true
