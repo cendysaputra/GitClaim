@@ -500,7 +500,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     rs = sub.add_parser("restore", help="kembalikan refs dari backup")
     rs.add_argument("backup", nargs="?", help="timestamp backup (default: terbaru)")
-    rs.add_argument("--list", action="store_true")
+    rs.add_argument("--list", action="store_true", help="daftar backup yang ada lalu keluar")
     rs.set_defaults(func=cmd_restore)
 
     mm = sub.add_parser("mailmap", parents=[common], help="buat .mailmap (tanpa rewrite history)")
@@ -521,7 +521,7 @@ def build_parser() -> argparse.ArgumentParser:
     dr.set_defaults(func=cmd_doctor)
 
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
-    pt.add_argument("--json", action="store_true")
+    pt.add_argument("--json", action="store_true", help="output dalam format JSON")
     pt.set_defaults(func=cmd_patterns)
 
     cf = sub.add_parser("config", help="lihat atau buat file config")
@@ -536,16 +536,16 @@ def build_parser() -> argparse.ArgumentParser:
     bp.add_argument("--keep", type=int, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
     bd = bsub.add_parser("drop", help="hapus satu backup")
     bd.add_argument("backup", help="timestamp backup")
-    bd.add_argument("-y", "--yes", action="store_true")
+    bd.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
     b.set_defaults(func=cmd_backup)
 
     pu = sub.add_parser("push", help="force-push hasil rewrite")
-    pu.add_argument("--remote", default="origin")
+    pu.add_argument("--remote", default="origin", help="remote tujuan (default: origin)")
     pu.add_argument("--branch", action="append", help="branch yang di-push (default: branch aktif)")
     pu.add_argument("--all", action="store_true", help="push semua branch lokal")
     pu.add_argument("--dry-run", action="store_true", help="cek push tanpa benar-benar mengirim")
     pu.add_argument("--tags", action="store_true", help="ikut force-push semua tag")
-    pu.add_argument("-y", "--yes", action="store_true")
+    pu.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
     pu.set_defaults(func=cmd_push)
     return p
 
