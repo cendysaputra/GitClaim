@@ -1,3 +1,9 @@
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
 
 from gitclaim import hook
@@ -48,3 +54,16 @@ def test_check_mode_rejects_the_commit(empty_repo):
                        cwd=empty_repo, capture_output=True, text=True)
     assert p.returncode != 0
     assert "Co-authored-by" in p.stderr
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="PATH minimal hanya dites di Unix")
+def test_missing_python_does_not_block_commits(empty_repo):
+    path = hook.install()
+    path.write_text(path.read_text().replace(f'PY="{Path(sys.executable).as_posix()}"', 'PY="/nonexistent/python"'))
+    env = {"PATH": os.pathsep.join([os.path.dirname(shutil.which("git")), "/usr/bin", "/bin"])}
+    (empty_repo / "a.txt").write_text("a")
+    sh("git", "add", "a.txt", cwd=empty_repo)
+    p = subprocess.run(["git", "commit", "-q", "-m", "feat: a"], cwd=empty_repo, capture_output=True, text=True,
+                       env={**os.environ, **env})
+    assert p.returncode == 0
+    assert "gitclaim: tidak ditemukan" in p.stderr

@@ -28,11 +28,16 @@ MODES = {
 def script(mode: str = "clean") -> str:
     python = Path(sys.executable).as_posix()
     comment, flag = MODES[mode]
+    # Kalau venv tempat gitclaim dipasang sudah dihapus, jangan sampai semua commit ikut gagal.
     return (
         "#!/bin/sh\n"
         f"{MARKER}\n"
         f"{comment}\n"
-        f'exec "{python}" -m gitclaim clean-msg{flag} "$1"\n'
+        f'PY="{python}"\n'
+        f'if [ -x "$PY" ]; then exec "$PY" -m gitclaim clean-msg{flag} "$1"; fi\n'
+        f'if command -v gitclaim >/dev/null 2>&1; then exec gitclaim clean-msg{flag} "$1"; fi\n'
+        'echo "gitclaim: tidak ditemukan, pesan commit tidak dicek. Pasang ulang: gitclaim hook install" >&2\n'
+        "exit 0\n"
     )
 
 
