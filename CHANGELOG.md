@@ -23,7 +23,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `gitclaim mailmap` sebagai alternatif tanpa rewrite, dengan `--check` untuk CI.
 - `--color auto|always|never`, `--no-config`, dan variabel `GITCLAIM_CONFIG`.
 - Salah ketik nama tool (`--only`) atau key config dijawab dengan saran nama yang paling mirip.
-- `gitclaim completion bash|zsh` untuk tab completion.
+- `gitclaim completion bash|zsh|fish` untuk tab completion.
 - `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru; `hook status` menyebut mode-nya.
 - Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`, dan `gitclaim-scan` untuk pre-push).
 - `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite, termasuk repo yang belum punya commit; baris pertamanya versi gitclaim.

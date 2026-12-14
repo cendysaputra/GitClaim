@@ -169,6 +169,7 @@ gitclaim mailmap --check  # exit 1 kalau ada identitas AI yang belum dipetakan (
 ```bash
 eval "$(gitclaim completion bash)"   # taruh di ~/.bashrc
 eval "$(gitclaim completion zsh)"    # atau di ~/.zshrc
+gitclaim completion fish > ~/.config/fish/completions/gitclaim.fish
 ```
 
 ## Config
