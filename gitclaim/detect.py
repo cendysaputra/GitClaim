@@ -55,13 +55,11 @@ class Rules:
 
         def collect(key: str) -> list[tuple[str, re.Pattern]]:
             """Pola AI dari [ai] (format lama) dan [tools.<nama>] (format baru), diberi label tool."""
-            out = []
+            out: list[tuple[str, re.Pattern]] = []
             for d, src in zip(data, sources, strict=True):
-                for pat in d.get("ai", {}).get(key, []):
-                    out.append((FLAT_TOOL, compile_(pat, src, f"ai].{key}")))
+                out.extend((FLAT_TOOL, compile_(pat, src, f"ai].{key}")) for pat in d.get("ai", {}).get(key, []))
                 for tool, section in d.get("tools", {}).items():
-                    for pat in section.get(key, []):
-                        out.append((tool, compile_(pat, src, f"tools.{tool}].{key}")))
+                    out.extend((tool, compile_(pat, src, f"tools.{tool}].{key}")) for pat in section.get(key, []))
             return out
 
         bots = [compile_(pat, src, "bots].identities")
