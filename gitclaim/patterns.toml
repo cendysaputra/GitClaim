@@ -96,6 +96,9 @@ message_lines = ['^\s*amp-thread(-id)?:\s*\S+\s*$']
 [tools.sourcery]
 identities = ['sourcery-ai\[bot\]']
 
+[tools.greptile]
+identities = ['greptile-apps\[bot\]']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

@@ -215,3 +215,11 @@ def test_sourcery_suggestions_are_ai():
     assert rules.tool_of(*ident) == "sourcery"
     msg = "fix: z\n\nCo-authored-by: sourcery-ai[bot] <58596630+sourcery-ai[bot]@users.noreply.github.com>\n"
     assert clean_message(msg, rules)[0] == "fix: z\n"
+
+
+def test_greptile_suggestions_are_ai():
+    rules = Rules.load()
+    ident = ("greptile-apps[bot]", "12345+greptile-apps[bot]@users.noreply.github.com")
+    assert rules.tool_of(*ident) == "greptile"
+    msg = "fix: z\n\nCo-authored-by: greptile-apps[bot] <12345+greptile-apps[bot]@users.noreply.github.com>\n"
+    assert clean_message(msg, rules)[0] == "fix: z\n"

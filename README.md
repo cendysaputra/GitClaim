@@ -28,6 +28,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `devin` | Devin |
 | `factory` | Factory Droid |
 | `gemini` | Gemini Code Assist |
+| `greptile` | Greptile |
 | `jules` | Google Jules |
 | `lovable` | Lovable |
 | `openhands` | OpenHands |
