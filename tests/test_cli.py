@@ -357,3 +357,14 @@ def test_push_dry_run_lists_refs_including_tags(repo, remote, capsys):
     assert "refs/heads/main:refs/heads/main" in out
     assert "refs/tags/v1:refs/tags/v1" in out
     assert sh("git", "ls-remote", "--tags", str(remote), cwd=repo) == ""
+
+
+def test_push_all_without_branches_is_an_error(empty_repo, capsys):
+    assert main(["push", "--all", "--yes"]) == 2
+    assert "Belum ada branch" in capsys.readouterr().err
+
+
+def test_push_detached_head_needs_branch(repo, remote, capsys):
+    sh("git", "checkout", "-q", "--detach", "HEAD", cwd=repo)
+    assert main(["push", "--yes"]) == 2
+    assert "--branch" in capsys.readouterr().err
