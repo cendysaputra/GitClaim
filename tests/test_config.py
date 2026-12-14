@@ -26,3 +26,23 @@ def test_user_config_path_honours_xdg(monkeypatch, tmp_path):
     monkeypatch.setattr(config.sys, "platform", "linux")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     assert config.user_config_path() == tmp_path / "gitclaim" / "config.toml"
+
+
+def test_repo_config_overrides_user_config(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    monkeypatch.setattr(config, "user_config_path", lambda: home / "config.toml")
+    home.mkdir()
+    (home / "config.toml").write_text('name = "User"\nemail = "user@example.com"\n')
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / ".gitclaim.toml").write_text('email = "repo@example.com"\npatterns = ["extra.toml"]\n')
+    cfg = config.load(repo)
+    assert cfg.values["name"] == "User"
+    assert cfg.values["email"] == "repo@example.com"
+    assert cfg.sources["email"] == repo / ".gitclaim.toml"
+    assert cfg.values["patterns"] == [str((repo / "extra.toml").resolve())]
+
+
+def test_load_without_any_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "user_config_path", lambda: tmp_path / "missing.toml")
+    assert config.load(tmp_path).values == {}

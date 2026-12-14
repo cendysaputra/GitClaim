@@ -50,3 +50,21 @@ def read_file(path: Path) -> dict:
         if not isinstance(value, KEYS[key]):
             raise ConfigError(f"Config {path}: '{key}' harus bertipe {KEYS[key].__name__}")
     return data
+
+
+def load(repo_root: str | Path | None) -> Config:
+    """Gabungkan config user lalu config repo (repo menang kalau key-nya sama)."""
+    cfg = Config()
+    files = [user_config_path()]
+    if repo_root:
+        files.append(Path(repo_root) / REPO_FILE)
+    for path in files:
+        if not path.is_file():
+            continue
+        for key, value in read_file(path).items():
+            if key == "patterns":
+                # path pola relatif terhadap file config-nya
+                value = [str((path.parent / p).resolve()) if not Path(p).is_absolute() else p for p in value]
+            cfg.values[key] = value
+            cfg.sources[key] = path
+    return cfg
