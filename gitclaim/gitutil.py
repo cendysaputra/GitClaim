@@ -81,6 +81,7 @@ class Commit:
     sha: str
     meta: Meta
     signed: bool
+    committed_at: int = 0  # unix timestamp committer
 
 
 def _decode(b: bytes) -> str:
@@ -91,6 +92,7 @@ def parse_raw_commit(sha: str, raw: bytes) -> Commit:
     head, _, body = raw.partition(b"\n\n")
     an = ae = cn = ce = ""
     signed = False
+    when = 0
     for line in head.split(b"\n"):
         if line.startswith(b"gpgsig"):
             signed = True
@@ -99,8 +101,8 @@ def parse_raw_commit(sha: str, raw: bytes) -> Commit:
             if m.group(1) == "author":
                 an, ae = m.group(2), m.group(3)
             else:
-                cn, ce = m.group(2), m.group(3)
-    return Commit(sha=sha, meta=Meta(an, ae, cn, ce, _decode(body)), signed=signed)
+                cn, ce, when = m.group(2), m.group(3), int(m.group(4))
+    return Commit(sha=sha, meta=Meta(an, ae, cn, ce, _decode(body)), signed=signed, committed_at=when)
 
 
 def read_commits(scope: list[str]) -> list[Commit]:

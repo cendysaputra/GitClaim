@@ -42,3 +42,10 @@ def test_other_worktrees_lists_linked_checkouts(repo, tmp_path_factory):
     sh("git", "worktree", "add", "-q", "-b", "feature", str(wt), cwd=repo)
     [(path, branch)] = other_worktrees()
     assert Path(path).resolve() == wt.resolve() and branch == "feature"
+
+
+def test_parse_raw_commit_keeps_committer_timestamp():
+    raw = (b"tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904\n"
+           b"author A <a@x> 1700000000 +0700\n"
+           b"committer C <c@x> 1700000123 +0000\n\nmsg\n")
+    assert parse_raw_commit("abc", raw).committed_at == 1700000123
