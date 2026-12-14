@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from importlib import resources
 from pathlib import Path
 
@@ -90,12 +90,10 @@ class Rules:
         def keep(tool: str) -> bool:
             return (not only or tool in only) and tool not in (exclude or [])
 
-        return Rules(
+        return replace(
+            self,
             ai_ids=[x for x in self.ai_ids if keep(x[0])],
-            bot_ids=self.bot_ids,
             message_lines=[x for x in self.message_lines if keep(x[0])],
-            include_bots=self.include_bots,
-            trailer_keys=self.trailer_keys,
             subject_prefixes=[x for x in self.subject_prefixes if keep(x[0])],
         )
 
