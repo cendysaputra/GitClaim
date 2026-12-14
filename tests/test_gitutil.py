@@ -1,0 +1,32 @@
+from gitclaim.gitutil import parse_raw_commit, read_commits, read_tags
+
+from .helpers import CLAUDE, commit, sh
+
+
+def test_read_tags_only_returns_annotated_tags(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    sh("git", "tag", "light", cwd=empty_repo)
+    sh("git", "tag", "-a", "v1", "-m", "release 1\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+       cwd=empty_repo, env={"GIT_COMMITTER_NAME": CLAUDE[0], "GIT_COMMITTER_EMAIL": CLAUDE[1]})
+    tags = read_tags()
+    assert [t.name for t in tags] == ["v1"]
+    assert (tags[0].tagger_name, tags[0].tagger_email) == CLAUDE
+    assert "Co-authored-by: Claude" in tags[0].message
+    assert not tags[0].signed
+
+
+def test_read_commits_oldest_first(empty_repo):
+    commit(empty_repo, "a.txt", "one")
+    commit(empty_repo, "b.txt", "two")
+    commits = read_commits(["main"])
+    assert [c.meta.message.strip() for c in commits] == ["one", "two"]
+
+
+def test_parse_raw_commit_detects_signature():
+    raw = (b"tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904\n"
+           b"author A <a@x> 1700000000 +0000\ncommitter B <b@x> 1700000000 +0700\n"
+           b"gpgsig -----BEGIN SSH SIGNATURE-----\n abc\n -----END SSH SIGNATURE-----\n\nmsg\n")
+    c = parse_raw_commit("deadbeef", raw)
+    assert c.signed
+    assert (c.meta.author_name, c.meta.committer_email) == ("A", "b@x")
+    assert c.meta.message == "msg\n"

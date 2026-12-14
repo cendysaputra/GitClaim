@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from gitclaim.detect import Meta
 
-IDENT_RE = re.compile(r"^(author|committer) (.*) <(.*)> (\d+) ([+-]\d{4})$")
+IDENT_RE = re.compile(r"^(author|committer|tagger) (.*) <(.*)> (\d+) ([+-]\d{4})$")
 
 
 class GitError(RuntimeError):
@@ -90,3 +90,40 @@ def read_commits(scope: list[str]) -> list[Commit]:
         pos = nl + 1 + size + 1
         commits.append(parse_raw_commit(sha, raw))
     return commits
+
+
+@dataclass
+class TagObj:
+    """Tag annotated (lightweight tag tidak punya tagger/pesan, jadi tidak dibaca)."""
+
+    name: str
+    sha: str
+    tagger_name: str
+    tagger_email: str
+    message: str
+    signed: bool
+
+
+def parse_raw_tag(name: str, sha: str, raw: bytes) -> TagObj:
+    head, _, body = raw.partition(b"\n\n")
+    tn = te = ""
+    for line in head.split(b"\n"):
+        m = IDENT_RE.match(_decode(line))
+        if m and m.group(1) == "tagger":
+            tn, te = m.group(2), m.group(3)
+    message = _decode(body)
+    signed = "-----BEGIN PGP SIGNATURE-----" in message or "-----BEGIN SSH SIGNATURE-----" in message
+    return TagObj(name=name, sha=sha, tagger_name=tn, tagger_email=te, message=message, signed=signed)
+
+
+def read_tags() -> list[TagObj]:
+    """Baca semua tag annotated lokal."""
+    out = git_text("for-each-ref", "--format=%(objecttype) %(objectname) %(refname:strip=2)", "refs/tags")
+    tags = []
+    for line in out.splitlines():
+        kind, sha, name = line.split(" ", 2)
+        if kind != "tag":
+            continue
+        raw = git("cat-file", "tag", sha)
+        tags.append(parse_raw_tag(name, sha, raw))
+    return tags
