@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from collections.abc import Mapping
 from dataclasses import replace
@@ -379,10 +380,17 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
     return 0
 
 
+SCISSORS_RE = re.compile(r"^# -+ >8 -+\r?$", re.MULTILINE)
+
+
 def cmd_clean_msg(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     text = sys.stdin.read() if str(args.file) == "-" else args.file.read_text("utf-8")
-    new, reasons = clean_message(text, rules)
+    # `git commit -v` menaruh diff di bawah garis gunting; bagian itu dibuang git, jangan disentuh.
+    m = SCISSORS_RE.search(text)
+    head, tail = (text[: m.start()], text[m.start():]) if m else (text, "")
+    new, reasons = clean_message(head, rules)
+    new += tail
     if str(args.file) == "-":
         sys.stdout.write(new)
     elif reasons and not args.check:

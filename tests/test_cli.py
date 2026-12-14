@@ -449,3 +449,14 @@ def test_rewrite_dry_run_summary(repo, capsys):
     assert main(["rewrite", "--dry-run", "--summary"]) == 0
     out = capsys.readouterr().out
     assert "commit/tag" in out and "→" not in out
+
+
+def test_clean_msg_leaves_the_verbose_diff_alone(tmp_path):
+    f = tmp_path / "COMMIT_EDITMSG"
+    diff = (" # ------------------------ >8 ------------------------\n").lstrip()
+    f.write_text("feat: x\n\nCo-authored-by: Claude <noreply@anthropic.com>\n"
+                 + diff + "diff --git a/x b/x\n Co-authored-by: Claude <noreply@anthropic.com>\n")
+    assert main(["clean-msg", str(f)]) == 0
+    text = f.read_text()
+    assert text.startswith("feat: x\n#")
+    assert text.endswith(" Co-authored-by: Claude <noreply@anthropic.com>\n")
