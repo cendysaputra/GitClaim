@@ -96,6 +96,15 @@ Kalau pakai [pre-commit](https://pre-commit.com):
 
 `gitclaim clean-msg FILE` (atau `-` untuk stdin) bisa juga dipakai langsung dari script lain.
 
+## Tanpa rewrite: .mailmap
+
+Kalau history tidak boleh diubah, `.mailmap` bisa memetakan identitas AI ke kamu. Ini cuma memengaruhi tampilan `git log`, `git shortlog` dan `git blame`; commit dan trailer tetap apa adanya.
+
+```bash
+gitclaim mailmap          # tampilkan entri
+gitclaim mailmap --write  # tambahkan ke .mailmap di root repo
+```
+
 ## Perlu diketahui
 
 - Rewrite mengubah hash commit yang diubah **dan semua commit sesudahnya**. Collaborator harus clone ulang atau rebase.
