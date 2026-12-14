@@ -189,5 +189,8 @@ Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`
 ## Dev
 
 ```bash
-pip install -e '.[dev]' && pytest
+pip install -e '.[dev]'
+make check   # ruff, mypy, pytest
 ```
+
+Detailnya di [CONTRIBUTING.md](CONTRIBUTING.md).
