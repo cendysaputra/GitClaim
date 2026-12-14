@@ -23,7 +23,7 @@ classifiers = [
 dependencies = ["git-filter-repo>=2.38"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "mypy"]
 
 [project.urls]
 Homepage = "https://github.com/cendysaputra/GitClaim"
@@ -48,3 +48,14 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["gitclaim"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = ["git_filter_repo"]
+ignore_missing_imports = true
