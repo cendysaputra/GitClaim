@@ -5,7 +5,9 @@ CLI buat menghapus jejak AI contributor (Claude, Copilot, Devin, Cursor, Aider, 
 Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadata:
 
 - Author/committer AI diganti jadi identitas kamu (`git config user.name/email`).
-- Trailer `Co-authored-by:` milik AI dihapus. Co-author manusia tetap dipertahankan.
+- Trailer milik AI (`Co-authored-by:`, `Signed-off-by:`, `Reviewed-by:`, dll) dihapus. Trailer manusia tetap dipertahankan.
+- Prefix subject seperti `aider: ` dibuang, sisa subject-nya tetap.
+- Tag annotated ikut dibersihkan: tagger AI diganti, trailer AI di pesan tag dihapus.
 - Baris seperti `🤖 Generated with [Claude Code]` dan `Claude-Session:` dihapus.
 - Bot non-AI (dependabot, github-actions) dilewati, kecuali kamu pakai `--include-bots`.
 
@@ -31,6 +33,7 @@ Opsi umum:
 - `--name` / `--email`: identitas pengganti.
 - `--patterns file.toml`: pola tambahan, formatnya sama dengan `gitclaim/patterns.toml`.
 - `--include-bots`: ikut proses bot non-AI.
+- `--no-tags`: jangan ubah tagger/pesan tag annotated.
 - `scan --json`: output dalam format JSON.
 
 ## Perlu diketahui
