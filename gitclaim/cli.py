@@ -129,32 +129,28 @@ def print_summary(hits, tag_hits) -> None:
         print(f"  {c('1', tool.ljust(width))}  {row['item']:>4} commit/tag  ({detail})")
 
 
-def cmd_scan(args) -> int:
-    rules = load_rules(args)
-    me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
-    commits, hits = analyze(args, rules, me)
-    tag_hits = analyze_tags(args, rules, me)
-    if args.json:
-        items = [
-            {"kind": "commit", "sha": cm.sha, "subject": cm.meta.message.split("\n", 1)[0],
-             "author": ident(cm.meta, "author"), "committer": ident(cm.meta, "committer"),
-             "tools": ch.tools, "reasons": [str(r) for r in ch.reasons], "signed": cm.signed}
-            for cm, ch in hits
-        ] + [
-            {"kind": "tag", "name": t.name, "sha": t.sha, "subject": t.message.split("\n", 1)[0],
-             "tagger": f"{t.tagger_name} <{t.tagger_email}>", "tools": ch.tools,
-             "reasons": [str(r) for r in ch.reasons],
-             "signed": t.signed}
-            for t, ch in tag_hits
-        ]
-        print(json.dumps(items, ensure_ascii=False, indent=2))
-        return 0
-    print(f"Dicek {len(commits)} commit, {c('1', str(len(hits)))} ada jejak AI.\n")
-    if args.summary:
-        print_summary(hits, tag_hits)
-        return 0
+def subject(message: str) -> str:
+    return message.split("\n", 1)[0]
+
+
+def scan_items(hits, tag_hits) -> list[dict]:
+    """Hasil scan sebagai list dict (dipakai --json)."""
+    return [
+        {"kind": "commit", "sha": cm.sha, "subject": subject(cm.meta.message),
+         "author": ident(cm.meta, "author"), "committer": ident(cm.meta, "committer"),
+         "tools": ch.tools, "reasons": [str(r) for r in ch.reasons], "signed": cm.signed}
+        for cm, ch in hits
+    ] + [
+        {"kind": "tag", "name": t.name, "sha": t.sha, "subject": subject(t.message),
+         "tagger": f"{t.tagger_name} <{t.tagger_email}>", "tools": ch.tools,
+         "reasons": [str(r) for r in ch.reasons], "signed": t.signed}
+        for t, ch in tag_hits
+    ]
+
+
+def print_details(hits, tag_hits) -> None:
     for cm, ch in hits:
-        print(f"{c('36', cm.sha[:10])}  {cm.meta.message.split(chr(10), 1)[0][:70]}")
+        print(f"{c('36', cm.sha[:10])}  {subject(cm.meta.message)[:70]}")
         for r in ch.reasons:
             print(f"    - {r}")
     if tag_hits:
@@ -165,7 +161,22 @@ def cmd_scan(args) -> int:
                 print(f"    - {r}")
     if hits or tag_hits:
         print("\nLanjut: gitclaim rewrite --dry-run")
-    return 0
+
+
+def cmd_scan(args) -> int:
+    rules = load_rules(args)
+    me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
+    commits, hits = analyze(args, rules, me)
+    tag_hits = analyze_tags(args, rules, me)
+    if args.json:
+        print(json.dumps(scan_items(hits, tag_hits), ensure_ascii=False, indent=2))
+    else:
+        print(f"Dicek {len(commits)} commit, {c('1', str(len(hits)))} ada jejak AI.\n")
+        if args.summary:
+            print_summary(hits, tag_hits)
+        else:
+            print_details(hits, tag_hits)
+    return 1 if args.check and (hits or tag_hits) else 0
 
 
 def cmd_rewrite(args) -> int:
@@ -357,6 +368,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("scan", parents=[common], help="lapor commit yang ada jejak AI (read-only)")
     s.add_argument("--json", action="store_true", help="output JSON")
     s.add_argument("--summary", action="store_true", help="ringkasan per tool AI saja")
+    s.add_argument("--check", action="store_true", help="exit code 1 kalau ada jejak AI (untuk CI)")
     s.set_defaults(func=cmd_scan)
 
     r = sub.add_parser("rewrite", parents=[common], help="rewrite history lokal (dengan backup)")
