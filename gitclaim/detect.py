@@ -89,8 +89,8 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
 
     new = "\n".join(kept)
     new = re.sub(r"\n{3,}", "\n\n", new).rstrip()
-    if not new:  # jangan sampai pesan kosong
-        new = message.split("\n", 1)[0].rstrip() or "(no message)"
+    if not new.strip():  # jangan sampai pesan kosong
+        new = "(no message)"
     if message.endswith("\n"):
         new += "\n"
     return new, reasons

@@ -1,4 +1,4 @@
-from gitclaim.detect import Meta, Rules, transform
+from gitclaim.detect import Meta, Rules, clean_message, transform
 
 from .helpers import ME
 
@@ -21,3 +21,9 @@ def test_bots_only_with_flag():
     m = Meta("dependabot[bot]", "x@users.noreply.github.com", "a", "b", "bump\n")
     assert not transform(m, Rules.load(), *ME).changed
     assert transform(m, Rules.load(include_bots=True), *ME).changed
+
+
+def test_message_made_only_of_ai_trailer_gets_placeholder():
+    msg, reasons = clean_message("Co-authored-by: Claude <noreply@anthropic.com>\n", Rules.load())
+    assert msg == "(no message)\n"
+    assert reasons
