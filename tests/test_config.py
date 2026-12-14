@@ -56,3 +56,10 @@ def test_template_keys_are_all_valid(tmp_path):
     f.write_text("\n".join(ln.split("  #")[0] for ln in lines) + "\n")
     data = config.read_file(f)
     assert set(data) == set(config.KEYS)
+
+
+def test_list_items_must_be_strings(tmp_path):
+    f = tmp_path / "c.toml"
+    f.write_text("only = ['claude', 1]\n")
+    with pytest.raises(config.ConfigError, match="harus string"):
+        config.read_file(f)

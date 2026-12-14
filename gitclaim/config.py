@@ -49,6 +49,8 @@ def read_file(path: Path) -> dict:
             raise ConfigError(f"Config {path}: key '{key}' tidak dikenal. Pilihan: {', '.join(KEYS)}")
         if not isinstance(value, KEYS[key]):
             raise ConfigError(f"Config {path}: '{key}' harus bertipe {KEYS[key].__name__}")
+        if isinstance(value, list) and not all(isinstance(item, str) for item in value):
+            raise ConfigError(f"Config {path}: semua isi '{key}' harus string")
     return data
 
 
