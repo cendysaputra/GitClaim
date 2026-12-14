@@ -245,7 +245,7 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
 
     for cm, ch in hits:
         o, n = cm.meta, ch.new
-        print(c("36", cm.sha[:10]), o.message.split("\n", 1)[0][:70])
+        print(c("36", cm.sha[:10]), subject(o.message, 70))
         for role in ("author", "committer"):
             before, after = ident(o, role), ident(n, role)
             if before != after:
@@ -294,7 +294,7 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     print(c("32", f"✓ {changed} commit dan {changed_tags} tag di-rewrite."),
           f"Sisa jejak AI: {len(left) + len(left_tags)}.")
     print("Cek dulu (git log), lalu: gitclaim push")
-    return 0 if not left and not left_tags else 2
+    return EXIT_OK if not left and not left_tags else EXIT_FOUND
 
 
 def cmd_restore(args: argparse.Namespace) -> int:
