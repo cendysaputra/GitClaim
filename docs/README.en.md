@@ -41,7 +41,7 @@ Common options:
 | Option | Meaning |
 | --- | --- |
 | `--range main~20..main` | limit the commits (default: all local branches and tags); repeat it for several branches |
-| `--since 2026-01-01` | only commits/tags from that date; older history keeps its hashes |
+| `--since 2026-01-01` | only commits/tags from that date (or an age: `30d`, `2w`, `12h`); older history keeps its hashes |
 | `--only claude,copilot`, `--exclude devin` | limit the AI tools (see `gitclaim patterns`) |
 | `--identities-only` / `--messages-only` | only fix authors, or only clean messages |
 | `--name`, `--email` | replacement identity |
