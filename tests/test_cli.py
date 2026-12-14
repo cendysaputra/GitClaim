@@ -426,3 +426,15 @@ def test_messages_only_rewrite_keeps_ai_authors(repo):
     out = sh("git", "log", "--format=%an|%B", cwd=repo)
     assert "Copilot|" in out
     assert "noreply@anthropic.com" not in out
+
+
+def test_config_messages_only_and_since(repo, capsys):
+    (repo / ".gitclaim.toml").write_text("messages_only = true\nsince = '2000-01-01'\n")
+    sh("git", "add", ".gitclaim.toml", cwd=repo)
+    sh("git", "commit", "-qm", "config", cwd=repo)
+    assert main(["scan", "--json"]) == 0
+    items = json.loads(capsys.readouterr().out)
+    assert all(not r.startswith(("author", "committer")) for i in items for r in i["reasons"])
+    assert main(["scan", "--json", "--identities-only"]) == 0
+    items = json.loads(capsys.readouterr().out)
+    assert any(r.startswith("author") for i in items for r in i["reasons"])

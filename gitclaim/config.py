@@ -8,6 +8,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from gitclaim.dates import parse_since
+
 REPO_FILE = ".gitclaim.toml"
 
 # key -> tipe yang diterima
@@ -19,6 +21,9 @@ KEYS: dict[str, type] = {
     "only": list,
     "exclude": list,
     "no_tags": bool,
+    "identities_only": bool,
+    "messages_only": bool,
+    "since": str,
 }
 
 
@@ -51,6 +56,13 @@ def read_file(path: Path) -> dict:
             raise ConfigError(f"Config {path}: '{key}' harus bertipe {KEYS[key].__name__}")
         if isinstance(value, list) and not all(isinstance(item, str) for item in value):
             raise ConfigError(f"Config {path}: semua isi '{key}' harus string")
+    if data.get("identities_only") and data.get("messages_only"):
+        raise ConfigError(f"Config {path}: identities_only dan messages_only tidak bisa dipakai bersamaan")
+    if "since" in data:
+        try:
+            parse_since(data["since"])
+        except ValueError as e:
+            raise ConfigError(f"Config {path}: {e}") from None
     return data
 
 
@@ -81,6 +93,9 @@ TEMPLATE = """\
 # only = ["claude", "copilot"]
 # exclude = []
 # no_tags = false
+# identities_only = false
+# messages_only = false
+# since = "2026-01-01"
 """
 
 

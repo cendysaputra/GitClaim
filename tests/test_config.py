@@ -63,3 +63,13 @@ def test_list_items_must_be_strings(tmp_path):
     f.write_text("only = ['claude', 1]\n")
     with pytest.raises(config.ConfigError, match="harus string"):
         config.read_file(f)
+
+
+def test_part_flags_conflict_and_since_is_validated(tmp_path):
+    f = tmp_path / "c.toml"
+    f.write_text("identities_only = true\nmessages_only = true\n")
+    with pytest.raises(config.ConfigError, match="bersamaan"):
+        config.read_file(f)
+    f.write_text("since = 'kemarin'\n")
+    with pytest.raises(config.ConfigError, match="tidak dikenali"):
+        config.read_file(f)

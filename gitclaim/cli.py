@@ -624,9 +624,15 @@ def apply_config(args: argparse.Namespace, cfg: cfgmod.Config) -> None:
             setattr(args, key, v[key])
     if hasattr(args, "patterns") and "patterns" in v:
         args.patterns = [Path(p) for p in v["patterns"]] + list(args.patterns)
-    for key in ("include_bots", "no_tags"):
+    exclusive = ("identities_only", "messages_only")
+    given = [k for k in exclusive if getattr(args, k, False)]
+    for key in ("include_bots", "no_tags", *exclusive):
+        if key in exclusive and given:
+            continue  # pilihan di command line menang atas config
         if hasattr(args, key) and v.get(key):
             setattr(args, key, True)
+    if hasattr(args, "since") and args.since is None and "since" in v:
+        args.since = parse_since(v["since"])
     for key in ("only", "exclude"):
         if hasattr(args, key) and getattr(args, key) is None and key in v:
             setattr(args, key, list(v[key]))
