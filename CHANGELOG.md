@@ -37,6 +37,11 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - Backup dalam detik yang sama tidak saling menimpa.
 - Konsol non-UTF-8 (Windows lama) tidak lagi crash saat mencetak simbol.
 - Subject panjang dipotong dengan `…`.
+- Urutan backup kronologis, jadi `restore` tanpa argumen benar-benar memakai backup terbaru.
+- `backup prune --keep` menolak angka negatif (sebelumnya menghapus semua backup).
+- `push --dry-run --tags` ikut mengecek tag dan menampilkan ref yang akan di-push.
+- Rewrite ditolak kalau ada branch yang sedang di-checkout di worktree lain.
+- `patterns` dan `config` bisa dijalankan di luar repo git.
 
 ### Changed
 
