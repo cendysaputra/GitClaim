@@ -460,3 +460,11 @@ def test_clean_msg_leaves_the_verbose_diff_alone(tmp_path):
     text = f.read_text()
     assert text.startswith("feat: x\n#")
     assert text.endswith(" Co-authored-by: Claude <noreply@anthropic.com>\n")
+
+
+def test_clean_msg_check_explains_what_to_do(tmp_path, capsys):
+    f = tmp_path / "MSG"
+    f.write_text("feat: x\n\nCo-authored-by: Claude <noreply@anthropic.com>\n")
+    assert main(["clean-msg", "--check", str(f)]) == 1
+    err = capsys.readouterr().err
+    assert "ditemukan trailer" in err and "commit lagi" in err

@@ -395,9 +395,14 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
         sys.stdout.write(new)
     elif reasons and not args.check:
         args.file.write_text(new, "utf-8")
+    verb = "ditemukan" if args.check else "hapus"
     for r in reasons:
-        print(f"gitclaim: hapus {r}", file=sys.stderr)
-    return EXIT_FOUND if args.check and reasons else EXIT_OK
+        print(f"gitclaim: {verb} {r}", file=sys.stderr)
+    if args.check and reasons:
+        print("gitclaim: pesan commit masih memuat atribusi AI. Hapus baris di atas lalu commit lagi.",
+              file=sys.stderr)
+        return EXIT_FOUND
+    return EXIT_OK
 
 
 def cmd_hook(args: argparse.Namespace) -> int:
