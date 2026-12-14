@@ -1,54 +1,9 @@
-import os
-import subprocess
-
 import pytest
 
 from gitclaim.cli import main
 from gitclaim.detect import Meta, Rules, transform
 
-ME = ("Budi", "budi@example.com")
-
-
-def sh(*args, cwd, env=None):
-    return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True,
-                          env={**os.environ, **(env or {})}).stdout.strip()
-
-
-def commit(repo, fname, msg, author=None, committer=None):
-    (repo / fname).write_text(fname)
-    sh("git", "add", fname, cwd=repo)
-    env = {}
-    if author:
-        env.update(GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1])
-    if committer:
-        env.update(GIT_COMMITTER_NAME=committer[0], GIT_COMMITTER_EMAIL=committer[1])
-    sh("git", "commit", "-q", "-m", msg, cwd=repo, env=env)
-
-
-@pytest.fixture
-def repo(tmp_path, monkeypatch):
-    sh("git", "init", "-q", "-b", "main", cwd=tmp_path)
-    sh("git", "config", "user.name", ME[0], cwd=tmp_path)
-    sh("git", "config", "user.email", ME[1], cwd=tmp_path)
-    sh("git", "config", "commit.gpgsign", "false", cwd=tmp_path)
-    commit(tmp_path, "a.txt", "init")
-    commit(tmp_path, "b.txt", "feat: b\n\nbody\n\n"
-           "Co-authored-by: Claude <noreply@anthropic.com>\n"
-           "Co-authored-by: Ani <ani@example.com>\n"
-           "Claude-Session: https://claude.ai/code/session_abc")
-    commit(tmp_path, "c.txt", "fix: c",
-           author=("Copilot", "198982749+Copilot@users.noreply.github.com"),
-           committer=("Copilot", "198982749+Copilot@users.noreply.github.com"))
-    commit(tmp_path, "d.txt", "chore(deps): bump",
-           author=("dependabot[bot]", "49699333+dependabot[bot]@users.noreply.github.com"))
-    commit(tmp_path, "e.txt", "docs: e\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
-    sh("git", "tag", "v1", cwd=tmp_path)
-    monkeypatch.chdir(tmp_path)
-    return tmp_path
-
-
-def log(repo):
-    return sh("git", "log", "--format=%an|%ae|%cn|%ce|%B%x00", cwd=repo)
+from .helpers import ME, log, sh
 
 
 def test_transform_keeps_human_coauthor():

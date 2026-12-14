@@ -1,0 +1,25 @@
+import pytest
+
+from .helpers import COPILOT, DEPENDABOT, commit, init_repo, sh
+
+
+@pytest.fixture
+def empty_repo(tmp_path, monkeypatch):
+    init_repo(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+@pytest.fixture
+def repo(empty_repo):
+    r = empty_repo
+    commit(r, "a.txt", "init")
+    commit(r, "b.txt", "feat: b\n\nbody\n\n"
+           "Co-authored-by: Claude <noreply@anthropic.com>\n"
+           "Co-authored-by: Ani <ani@example.com>\n"
+           "Claude-Session: https://claude.ai/code/session_abc")
+    commit(r, "c.txt", "fix: c", author=COPILOT, committer=COPILOT)
+    commit(r, "d.txt", "chore(deps): bump", author=DEPENDABOT)
+    commit(r, "e.txt", "docs: e\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
+    sh("git", "tag", "v1", cwd=r)
+    return r
