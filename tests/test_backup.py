@@ -32,3 +32,9 @@ def test_prune_keeps_newest(empty_repo, monkeypatch):
     assert backup.prune(1) == made[:2]
     assert backup.list_backups() == made[2:]
     assert backup.prune(5) == []
+
+
+def test_backups_are_listed_in_creation_order(repo):
+    for ts in ["20261214-103000-10", "20261214-103000", "20261214-103000-2", "20261213-235959"]:
+        sh("git", "update-ref", f"{backup.NS}/{ts}/heads/main", "HEAD", cwd=repo)
+    assert backup.list_backups() == ["20261213-235959", "20261214-103000", "20261214-103000-2", "20261214-103000-10"]

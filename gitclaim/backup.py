@@ -41,10 +41,18 @@ def delete(ts: str) -> int:
     return len(refs)
 
 
+def _order(ts: str) -> tuple[str, int]:
+    """Urutan kronologis: 20261214-103000 < ...-2 < ...-10 (bukan urutan string biasa)."""
+    parts = ts.split("-")
+    n = parts[2] if len(parts) > 2 else ""
+    return "-".join(parts[:2]), int(n) if n.isdigit() else 1
+
+
 def list_backups() -> list[str]:
+    """Nama backup, dari yang terlama ke yang terbaru."""
     out = git_text("for-each-ref", "--format=%(refname)", NS)
     names = {r.removeprefix(NS + "/").split("/", 1)[0] for r in out.splitlines() if r}
-    return sorted(names)
+    return sorted(names, key=_order)
 
 
 def restore(ts: str) -> list[str]:
