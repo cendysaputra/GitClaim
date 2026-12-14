@@ -123,6 +123,15 @@ gitclaim config path          # lokasi file yang dibaca
 
 Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`, `no_tags`.
 
+## Exit code
+
+| Kode | Arti |
+| --- | --- |
+| 0 | Beres, atau tidak ada temuan |
+| 1 | Ada jejak AI (`scan --check`, `clean-msg --check`), `doctor` menemukan masalah, atau konfirmasi dibatalkan |
+| 2 | Error: argumen salah, bukan repo git, pola tidak valid, repo belum siap di-rewrite, dll |
+| 130 | Dihentikan dengan Ctrl+C |
+
 ## Perlu diketahui
 
 - Rewrite mengubah hash commit yang diubah **dan semua commit sesudahnya**. Collaborator harus clone ulang atau rebase.

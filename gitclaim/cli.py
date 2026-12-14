@@ -50,9 +50,13 @@ def warn(s: str) -> None:
     print(c("33", "! " + s))
 
 
+# Exit code: 0 = beres, 1 = ada temuan (--check, doctor) atau dibatalkan, 2 = error.
+EXIT_OK, EXIT_FOUND, EXIT_ERROR = 0, 1, 2
+
+
 def die(s: str) -> int:
     print(c("31", "✗ " + s), file=sys.stderr)
-    return 1
+    return EXIT_ERROR
 
 
 def ident(meta, role: str) -> str:
@@ -212,7 +216,7 @@ def cmd_scan(args) -> int:
             print_summary(hits, tag_hits)
         else:
             print_details(hits, tag_hits)
-    return 1 if args.check and (hits or tag_hits) else 0
+    return EXIT_FOUND if args.check and (hits or tag_hits) else EXIT_OK
 
 
 def cmd_rewrite(args) -> int:
@@ -333,7 +337,7 @@ def cmd_clean_msg(args) -> int:
         args.file.write_text(new, "utf-8")
     for r in reasons:
         print(f"gitclaim: hapus {r}", file=sys.stderr)
-    return 1 if args.check and reasons else 0
+    return EXIT_FOUND if args.check and reasons else EXIT_OK
 
 
 def cmd_hook(args) -> int:

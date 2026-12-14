@@ -48,31 +48,31 @@ def test_refuses_ai_identity(repo):
 
 def test_refuses_dirty_tree(repo):
     (repo / "a.txt").write_text("dirty")
-    assert main(["rewrite", "--yes"]) == 1
+    assert main(["rewrite", "--yes"]) == 2
 
 
 def test_outside_git_repo_fails_cleanly(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
-    assert main(["scan"]) == 1
+    assert main(["scan"]) == 2
     assert "gagal" in capsys.readouterr().err
 
 
 def test_invalid_regex_in_patterns_file(repo, capsys):
     (repo / "bad.toml").write_text("[ai]\nidentities = ['(unclosed']\n")
-    assert main(["scan", "--patterns", "bad.toml"]) == 1
+    assert main(["scan", "--patterns", "bad.toml"]) == 2
     err = capsys.readouterr().err
     assert "Regex tidak valid" in err and "bad.toml" in err
 
 
 def test_invalid_toml_patterns_file(repo, capsys):
     (repo / "bad.toml").write_text("[ai\n")
-    assert main(["scan", "--patterns", "bad.toml"]) == 1
+    assert main(["scan", "--patterns", "bad.toml"]) == 2
     assert "bukan TOML yang valid" in capsys.readouterr().err
 
 
 def test_missing_patterns_file(repo, capsys):
-    assert main(["scan", "--patterns", "nope.toml"]) == 1
+    assert main(["scan", "--patterns", "nope.toml"]) == 2
     assert "tidak ditemukan" in capsys.readouterr().err
 
 
@@ -136,7 +136,7 @@ def test_rewrite_no_tags_keeps_tag_object_metadata(repo):
 def test_refuses_during_unfinished_merge(repo, capsys):
     git_dir = repo / ".git"
     (git_dir / "MERGE_HEAD").write_text(sh("git", "rev-parse", "HEAD", cwd=repo) + "\n")
-    assert main(["rewrite", "--yes"]) == 1
+    assert main(["rewrite", "--yes"]) == 2
     assert "merge yang belum selesai" in capsys.readouterr().err
 
 
@@ -146,7 +146,7 @@ def test_refuses_shallow_clone(repo, tmp_path_factory, monkeypatch, capsys):
     monkeypatch.chdir(dest)
     sh("git", "config", "user.name", "Budi", cwd=dest)
     sh("git", "config", "user.email", "budi@example.com", cwd=dest)
-    assert main(["rewrite", "--yes"]) == 1
+    assert main(["rewrite", "--yes"]) == 2
     assert "shallow" in capsys.readouterr().err
 
 
@@ -163,14 +163,14 @@ def test_backup_command_list_prune_drop(repo, capsys):
     listing = capsys.readouterr().out
     assert "KB" in listing
     first = listing.split()[0]
-    assert main(["backup", "drop", "nope", "--yes"]) == 1
+    assert main(["backup", "drop", "nope", "--yes"]) == 2
     assert main(["backup", "drop", first, "--yes"]) == 0
     assert main(["backup", "prune", "--keep", "0"]) == 0
     assert "0 backup dihapus" in capsys.readouterr().out.splitlines()[-1]
 
 
 def test_push_unknown_remote(repo, capsys):
-    assert main(["push", "--remote", "nope", "--yes"]) == 1
+    assert main(["push", "--remote", "nope", "--yes"]) == 2
     assert "Remote 'nope' tidak ada" in capsys.readouterr().err
 
 
@@ -212,7 +212,7 @@ def test_exclude_skips_a_tool(repo, capsys):
 
 
 def test_unknown_tool_is_an_error(repo, capsys):
-    assert main(["scan", "--only", "nope"]) == 1
+    assert main(["scan", "--only", "nope"]) == 2
     assert "Tool tidak dikenal" in capsys.readouterr().err
 
 
@@ -261,7 +261,7 @@ def test_command_line_beats_config(repo, capsys):
 
 def test_bad_config_is_reported(repo, capsys):
     (repo / ".gitclaim.toml").write_text("oops = 1\n")
-    assert main(["scan"]) == 1
+    assert main(["scan"]) == 2
     assert "tidak dikenal" in capsys.readouterr().err
 
 
@@ -270,7 +270,7 @@ def test_config_init_show_and_path(repo, capsys, isolated_user_config):
     assert "Tidak ada config" in capsys.readouterr().out
     assert main(["config", "init"]) == 0
     assert (repo / ".gitclaim.toml").exists()
-    assert main(["config", "init"]) == 1  # tidak menimpa
+    assert main(["config", "init"]) == 2  # tidak menimpa
     (repo / ".gitclaim.toml").write_text('email = "x@example.com"\n')
     capsys.readouterr()
     main(["config"])
