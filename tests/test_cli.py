@@ -47,3 +47,10 @@ def test_refuses_ai_identity(repo):
 def test_refuses_dirty_tree(repo):
     (repo / "a.txt").write_text("dirty")
     assert main(["rewrite", "--yes"]) == 1
+
+
+def test_outside_git_repo_fails_cleanly(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert main(["scan"]) == 1
+    assert "gagal" in capsys.readouterr().err
