@@ -69,7 +69,7 @@ def test_unknown_trailer_key_is_left_alone():
 def test_aider_subject_prefix_is_removed():
     new, reasons = clean_message("aider: add retry to fetch\n\nbody\n", Rules.load())
     assert new == "add retry to fetch\n\nbody\n"
-    assert reasons == ["prefix subject: aider:"]
+    assert [str(r) for r in reasons] == ["prefix subject: aider:"]
 
 
 def test_prefix_alone_is_not_stripped_to_empty_subject():

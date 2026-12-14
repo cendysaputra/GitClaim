@@ -106,11 +106,12 @@ def cmd_scan(args) -> int:
         items = [
             {"kind": "commit", "sha": cm.sha, "subject": cm.meta.message.split("\n", 1)[0],
              "author": ident(cm.meta, "author"), "committer": ident(cm.meta, "committer"),
-             "reasons": ch.reasons, "signed": cm.signed}
+             "reasons": [str(r) for r in ch.reasons], "signed": cm.signed}
             for cm, ch in hits
         ] + [
             {"kind": "tag", "name": t.name, "sha": t.sha, "subject": t.message.split("\n", 1)[0],
-             "tagger": f"{t.tagger_name} <{t.tagger_email}>", "reasons": ch.reasons, "signed": t.signed}
+             "tagger": f"{t.tagger_name} <{t.tagger_email}>", "reasons": [str(r) for r in ch.reasons],
+             "signed": t.signed}
             for t, ch in tag_hits
         ]
         print(json.dumps(items, ensure_ascii=False, indent=2))
@@ -156,12 +157,12 @@ def cmd_rewrite(args) -> int:
             if before != after:
                 print(f"    {role + ':':<10} {before}  →  {after}")
         for r in ch.reasons:
-            if not r.startswith(("author", "committer")):
+            if not r.is_identity:
                 print(f"    hapus {r}")
     for t, ch in tag_hits:
         print(c("36", f"tag {t.name}"))
         for r in ch.reasons:
-            print(f"    {r if r.startswith('tagger') else 'hapus ' + r}")
+            print(f"    {r}" if r.is_identity else f"    hapus {r}")
     print(f"\n{len(hits)} dari {len(commits)} commit akan diubah. Hash commit setelahnya ikut berubah.")
     if tag_hits:
         print(f"{len(tag_hits)} tag annotated akan diubah.")

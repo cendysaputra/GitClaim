@@ -95,9 +95,12 @@ class Rules:
 
     def identity_matches(self, value: str) -> bool:
         """True kalau string "Nama <email>" (atau nama saja) termasuk identitas yang diproses."""
-        m = re.match(r"^(.*?)\s*<([^>]*)>\s*$", value)
-        name, email = (m.group(1), m.group(2)) if m else (value, "")
-        return self.classify(name, email) is not None
+        return self.classify(*_split_ident(value)) is not None
+
+
+def _split_ident(value: str) -> tuple[str, str]:
+    m = re.match(r"^(.*?)\s*<([^>]*)>\s*$", value)
+    return (m.group(1), m.group(2)) if m else (value, "")
 
 
 @dataclass
@@ -109,10 +112,29 @@ class Meta:
     message: str
 
 
+@dataclass(frozen=True)
+class Reason:
+    """Satu alasan kenapa commit/tag diubah."""
+
+    kind: str  # author, committer, tagger, trailer, baris, prefix subject
+    tool: str | None  # nama tool AI, None untuk bot non-AI
+    text: str  # identitas atau baris yang dihapus
+
+    def __str__(self) -> str:
+        label = self.kind
+        if self.kind in ("author", "committer", "tagger"):
+            label += f" ({'ai' if self.tool else 'bot'})"
+        return f"{label}: {self.text}"
+
+    @property
+    def is_identity(self) -> bool:
+        return self.kind in ("author", "committer", "tagger")
+
+
 @dataclass
 class Change:
     new: Meta
-    reasons: list[str] = field(default_factory=list)
+    reasons: list[Reason] = field(default_factory=list)
 
     @property
     def changed(self) -> bool:
@@ -123,31 +145,32 @@ def _is_blank(line: str) -> bool:
     return not line.strip()
 
 
-def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
-    reasons: list[str] = []
+def clean_message(message: str, rules: Rules) -> tuple[str, list[Reason]]:
+    reasons: list[Reason] = []
     kept: list[str] = []
     removed_at: set[int] = set()  # index di `kept` tempat baris dihapus
     lines = message.split("\n")
-    for _tool, p in rules.subject_prefixes:
+    for tool, p in rules.subject_prefixes:
         m = p.match(lines[0])
         if m and lines[0][m.end():].strip():
-            reasons.append(f"prefix subject: {m.group(0).strip()}")
+            reasons.append(Reason("prefix subject", tool, m.group(0).strip()))
             lines[0] = lines[0][m.end():]
             break
     for line in lines:
         m = TRAILER_RE.match(line)
         if m and m.group(1).lower() in rules.trailer_keys and rules.identity_matches(m.group(2)):
-            reasons.append(f"trailer: {line.strip()}")
+            reasons.append(Reason("trailer", rules.tool_of(*_split_ident(m.group(2))), line.strip()))
             removed_at.add(len(kept))
             continue
-        if any(p.match(line) for _tool, p in rules.message_lines):
-            reasons.append(f"baris: {line.strip()}")
+        tool = next((t for t, p in rules.message_lines if p.match(line)), None)
+        if tool:
+            reasons.append(Reason("baris", tool, line.strip()))
             removed_at.add(len(kept))
             continue
         kept.append(line)
     if not reasons:
         return message, reasons
-    if len(reasons) == 1 and reasons[0].startswith("prefix subject"):
+    if len(reasons) == 1 and reasons[0].kind == "prefix subject":
         return "\n".join(lines), reasons
 
     # Rapikan baris kosong hanya di titik penghapusan, spasi lain milik user tidak disentuh.
@@ -181,17 +204,14 @@ def _gap_from_removal(i: int, removed_at: set[int], kept: list[str]) -> bool:
 
 def transform(meta: Meta, rules: Rules, me_name: str, me_email: str) -> Change:
     new = Meta(**vars(meta))
-    reasons: list[str] = []
+    reasons: list[Reason] = []
 
-    kind = rules.classify(meta.author_name, meta.author_email)
-    if kind:
-        reasons.append(f"author ({kind}): {meta.author_name} <{meta.author_email}>")
-        new.author_name, new.author_email = me_name, me_email
-
-    kind = rules.classify(meta.committer_name, meta.committer_email)
-    if kind:
-        reasons.append(f"committer ({kind}): {meta.committer_name} <{meta.committer_email}>")
-        new.committer_name, new.committer_email = me_name, me_email
+    for role in ("author", "committer"):
+        name, email = getattr(meta, f"{role}_name"), getattr(meta, f"{role}_email")
+        if rules.classify(name, email):
+            reasons.append(Reason(role, rules.tool_of(name, email), f"{name} <{email}>"))
+            setattr(new, f"{role}_name", me_name)
+            setattr(new, f"{role}_email", me_email)
 
     new.message, msg_reasons = clean_message(meta.message, rules)
     reasons.extend(msg_reasons)
@@ -203,10 +223,9 @@ def transform_tag(tagger_name: str, tagger_email: str, message: str, rules: Rule
     """Sama seperti transform(), tapi untuk tag annotated (hanya tagger + pesan)."""
     meta = Meta(tagger_name, tagger_email, tagger_name, tagger_email, message)
     new = Meta(**vars(meta))
-    reasons: list[str] = []
-    kind = rules.classify(tagger_name, tagger_email) if tagger_name or tagger_email else None
-    if kind:
-        reasons.append(f"tagger ({kind}): {tagger_name} <{tagger_email}>")
+    reasons: list[Reason] = []
+    if (tagger_name or tagger_email) and rules.classify(tagger_name, tagger_email):
+        reasons.append(Reason("tagger", rules.tool_of(tagger_name, tagger_email), f"{tagger_name} <{tagger_email}>"))
         new.author_name = new.committer_name = me_name
         new.author_email = new.committer_email = me_email
     new.message, msg_reasons = clean_message(message, rules)
