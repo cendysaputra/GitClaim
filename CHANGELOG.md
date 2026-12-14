@@ -22,6 +22,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - File config `.gitclaim.toml` (repo) dan config user, plus `gitclaim config show|path|init` (`show --json`).
 - `gitclaim mailmap` sebagai alternatif tanpa rewrite, dengan `--check` untuk CI.
 - `--color auto|always|never`.
+- Salah ketik nama tool (`--only`) atau key config dijawab dengan saran nama yang paling mirip.
 - `gitclaim completion bash|zsh` untuk tab completion.
 - `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru.
 - Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`, dan `gitclaim-scan` untuk pre-push).
@@ -51,12 +52,16 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `patterns` dan `config` bisa dijalankan di luar repo git.
 - Repo tanpa commit memberi pesan yang jelas, bukan teks bantuan `git rev-list`.
 - `restore` mengubah semua ref dalam satu transaksi; kalau satu ref gagal, tidak ada yang berubah.
+- Hook `commit-msg` tidak lagi memblokir semua commit kalau venv tempat gitclaim dipasang sudah dihapus; `doctor` juga memberi tahu.
+- Pola reviewer Copilot tidak lagi menangkap nama lain yang hanya mirip.
 
 ### Changed
 
 - Exit code 2 untuk error; 1 hanya untuk temuan (`--check`, `doctor`) atau konfirmasi yang dibatalkan.
 - Tag annotated dibaca dengan satu proses git, dan backup dibuat/dihapus dalam satu transaksi ref: lebih cepat di repo dengan banyak tag.
 - mypy jalan dalam mode strict; aturan ruff diperluas (simplify, pytest-style, performa).
+- CI juga menguji Python 3.14, memakai action versi Node 24, dan menyimpan wheel hasil build sebagai artifact.
+- `make check` menjalankan ruff, mypy, dan pytest; ruff dan build masuk ke extra `dev`.
 
 ## [0.1.0]
 
