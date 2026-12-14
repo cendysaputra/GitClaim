@@ -486,3 +486,18 @@ def test_scan_csv(repo, capsys):
     assert {r["kind"] for r in rows} == {"commit"}
     claude = next(r for r in rows if r["tools"] == "claude")
     assert " | " in claude["reasons"]
+
+
+def test_range_can_name_several_branches(repo, capsys):
+    sh("git", "checkout", "-q", "-b", "side", "HEAD~3", cwd=repo)
+    commit(repo, "s.txt", "side\n\nCo-authored-by: Claude <noreply@anthropic.com>")
+    sh("git", "checkout", "-q", "main", cwd=repo)
+    sh("git", "branch", "other", "HEAD~4", cwd=repo)
+    assert main(["scan", "--json", "--range", "other", "--range", "side"]) == 0
+    subjects = sorted(i["subject"] for i in json.loads(capsys.readouterr().out))
+    assert subjects == ["feat: b", "side"]
+
+
+def test_several_ranges_with_dots_are_refused(repo, capsys):
+    assert main(["scan", "--range", "main~1..main", "--range", "main~3..main~2"]) == 2
+    assert "rentang" in capsys.readouterr().err

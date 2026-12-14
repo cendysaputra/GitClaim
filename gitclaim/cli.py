@@ -118,7 +118,12 @@ def load_rules(args: argparse.Namespace) -> Rules:
 
 
 def scope_of(args: argparse.Namespace) -> list[str]:
-    return [args.range] if args.range else local_refs()
+    if not args.range:
+        return local_refs()
+    if len(args.range) > 1 and any(".." in r or r.startswith("^") for r in args.range):
+        # git menggabungkan semua batas bawah, jadi `a..b c..d` tidak sama dengan gabungan dua range.
+        raise CliError("--range berkali-kali hanya untuk nama branch/ref. Pakai satu --range untuk rentang a..b.")
+    return list(args.range)
 
 
 def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
@@ -605,7 +610,9 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--only", action="append", metavar="TOOL",
                         help="hanya proses tool ini (koma atau berkali-kali), mis. --only claude,copilot")
     common.add_argument("--exclude", action="append", metavar="TOOL", help="lewati tool ini")
-    common.add_argument("--range", help="batasi ke rev-range, mis. main~20..main (default: semua branch & tag lokal)")
+    common.add_argument("--range", action="append", metavar="REV",
+                        help="batasi ke rev-range (mis. main~20..main) atau ke branch tertentu; nama branch boleh "
+                             "berkali-kali, mis. --range main --range dev (default: semua branch & tag lokal)")
     common.add_argument("--since", type=since_date, metavar="TANGGAL",
                         help="hanya commit/tag sejak tanggal ini (ISO 8601, mis. 2026-01-31, atau @unix)")
     common.add_argument("--no-tags", action="store_true",
