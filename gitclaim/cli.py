@@ -73,13 +73,20 @@ def ident(meta: Meta, role: str) -> str:
     return f"{getattr(meta, role + '_name')} <{getattr(meta, role + '_email')}>"
 
 
+YES = {"ya", "y", "yes", "iya"}
+
+
 def confirm(prompt: str, assume_yes: bool) -> bool:
     if assume_yes:
         return True
     if not sys.stdin.isatty():
         print("Butuh konfirmasi tapi stdin bukan terminal. Pakai --yes.")
         return False
-    return input(f"{prompt} Ketik 'ya' untuk lanjut: ").strip().lower() == "ya"
+    try:
+        answer = input(f"{prompt} Ketik 'ya' untuk lanjut: ")
+    except EOFError:
+        return False
+    return answer.strip().lower() in YES
 
 
 def split_csv(values: list[str] | None) -> list[str]:

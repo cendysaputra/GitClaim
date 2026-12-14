@@ -42,3 +42,24 @@ def test_subject_truncates_with_ellipsis():
     assert subject("short\nbody") == "short"
     assert subject("a" * 80, 70) == "a" * 69 + "…"
     assert subject("crlf\r\nbody") == "crlf"
+
+
+def test_confirm_accepts_common_yes_answers(monkeypatch):
+    import sys
+
+    from gitclaim import cli
+
+    class FakeTty(io.StringIO):
+        def isatty(self):
+            return True
+
+    monkeypatch.setattr(sys, "stdin", FakeTty())
+    for answer, expected in [("ya", True), ("Y", True), ("yes", True), ("tidak", False), ("", False)]:
+        monkeypatch.setattr("builtins.input", lambda _p, a=answer: a)
+        assert cli.confirm("Lanjut?", False) is expected
+
+    def eof(_p):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", eof)
+    assert cli.confirm("Lanjut?", False) is False
