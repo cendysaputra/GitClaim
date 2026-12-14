@@ -31,7 +31,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `--range` boleh diulang untuk beberapa branch.
 - `hook install --mode check` untuk menolak commit, bukan membersihkannya.
 - `--identities-only` dan `--messages-only` (juga sebagai key config).
-- `--since TANGGAL` untuk membatasi scan dan rewrite ke commit/tag terbaru, juga umur relatif (`30d`, `2w`, `12h`).
+- `--since TANGGAL` untuk membatasi scan dan rewrite ke commit/tag terbaru, juga umur relatif (`30d`, `2w`, `12h`, `1y`).
 - `restore --dry-run`, dan restore dari bundle kalau refs backup terhapus.
 - `doctor --json`; `doctor` juga mengecek worktree lain dan hook commit-msg.
 - `FORCE_COLOR` dan `TERM=dumb` dihormati untuk output berwarna.

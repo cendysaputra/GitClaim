@@ -33,7 +33,9 @@ def test_garbage_is_rejected():
         parse_since("kemarin")
 
 
-@pytest.mark.parametrize(("value", "ago"), [("12h", 12 * 3600), ("30d", 30 * 86400), ("2W", 14 * 86400), ("0d", 0)])
+@pytest.mark.parametrize(("value", "ago"), [
+    ("12h", 12 * 3600), ("30d", 30 * 86400), ("2W", 14 * 86400), ("0d", 0), ("1y", 365 * 86400),
+])
 def test_relative_dates(value, ago):
     assert parse_since(value, now=2_000_000_000) == 2_000_000_000 - ago
 

@@ -726,7 +726,7 @@ def build_parser() -> argparse.ArgumentParser:
                              "berkali-kali, mis. --range main --range dev (default: semua branch & tag lokal)")
     common.add_argument("--since", type=since_date, metavar="TANGGAL",
                         help="hanya commit/tag sejak tanggal ini: ISO 8601 (2026-01-31), @unix, "
-                             "atau umur relatif (12h, 30d, 2w)")
+                             "atau umur relatif (12h, 30d, 2w, 1y)")
     common.add_argument("--until", type=until_date, metavar="TANGGAL",
                         help="hanya commit/tag sampai tanggal ini (inklusif); tanggal tanpa jam berarti "
                              "sampai akhir hari itu")
