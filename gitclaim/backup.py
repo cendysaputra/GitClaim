@@ -55,13 +55,25 @@ def list_backups() -> list[str]:
     return sorted(names, key=_order)
 
 
-def restore(ts: str) -> list[str]:
+def saved_refs(ts: str) -> dict[str, str]:
+    """Ref yang disimpan di backup ini: {"refs/heads/main": sha, ...}."""
     prefix = f"{NS}/{ts}/"
     out = git_text("for-each-ref", "--format=%(refname) %(objectname)", prefix)
+    pairs = (line.split() for line in out.splitlines() if line)
+    return {"refs/" + ref.removeprefix(prefix): sha for ref, sha in pairs}
+
+
+def plan_restore(ts: str) -> list[tuple[str, str | None, str]]:
+    """(ref, sha sekarang atau None, sha di backup) untuk ref yang akan berubah."""
+    current = dict(line.split()[::-1] for line in
+                   git_text("for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/tags")
+                   .splitlines() if line)
+    return [(ref, current.get(ref), sha) for ref, sha in saved_refs(ts).items() if current.get(ref) != sha]
+
+
+def restore(ts: str) -> list[str]:
     restored = []
-    for line in out.splitlines():
-        ref, sha = line.split()
-        target = "refs/" + ref.removeprefix(prefix)
+    for target, sha in saved_refs(ts).items():
         git("update-ref", target, sha)
         restored.append(target)
     return restored

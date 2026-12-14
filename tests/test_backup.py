@@ -38,3 +38,12 @@ def test_backups_are_listed_in_creation_order(repo):
     for ts in ["20261214-103000-10", "20261214-103000", "20261214-103000-2", "20261213-235959"]:
         sh("git", "update-ref", f"{backup.NS}/{ts}/heads/main", "HEAD", cwd=repo)
     assert backup.list_backups() == ["20261213-235959", "20261214-103000", "20261214-103000-2", "20261214-103000-10"]
+
+
+def test_plan_restore_lists_only_changed_refs(repo):
+    ts = backup.create()
+    assert backup.plan_restore(ts) == []
+    commit(repo, "z.txt", "after backup")
+    plan = backup.plan_restore(ts)
+    assert [ref for ref, _, _ in plan] == ["refs/heads/main"]
+    assert plan[0][1] != plan[0][2]
