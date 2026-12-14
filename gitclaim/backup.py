@@ -16,11 +16,24 @@ def create() -> str:
     for ref in refs:
         sha = git_text("rev-parse", ref)
         git("update-ref", f"{NS}/{ts}/{ref.removeprefix('refs/')}", sha)
-    git_dir = Path(git_text("rev-parse", "--absolute-git-dir"))
-    bundle = git_dir / "gitclaim" / f"{ts}.bundle"
+    bundle = bundle_path(ts)
     bundle.parent.mkdir(exist_ok=True)
     git("bundle", "create", str(bundle), *refs)
     return ts
+
+
+def bundle_path(ts: str) -> Path:
+    return Path(git_text("rev-parse", "--absolute-git-dir")) / "gitclaim" / f"{ts}.bundle"
+
+
+def delete(ts: str) -> int:
+    """Hapus satu backup (refs + bundle). Return jumlah ref yang dihapus."""
+    prefix = f"{NS}/{ts}/"
+    refs = [r for r in git_text("for-each-ref", "--format=%(refname)", prefix).splitlines() if r]
+    for ref in refs:
+        git("update-ref", "-d", ref)
+    bundle_path(ts).unlink(missing_ok=True)
+    return len(refs)
 
 
 def list_backups() -> list[str]:
