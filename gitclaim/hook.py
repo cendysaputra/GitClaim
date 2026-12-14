@@ -49,6 +49,14 @@ def status() -> str:
     return "installed" if MARKER in path.read_text("utf-8", errors="replace") else "foreign"
 
 
+def installed_mode() -> str | None:
+    """'clean' atau 'check' untuk hook gitclaim yang terpasang, None kalau tidak ada."""
+    if status() != "installed":
+        return None
+    text = (hooks_dir() / "commit-msg").read_text("utf-8", errors="replace")
+    return "check" if "clean-msg --check" in text else "clean"
+
+
 def python_missing() -> bool:
     """True kalau hook gitclaim terpasang tapi Python yang ditulis di dalamnya sudah tidak ada."""
     path = hooks_dir() / "commit-msg"

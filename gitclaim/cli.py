@@ -491,7 +491,11 @@ def cmd_hook(args: argparse.Namespace) -> int:
             print("Hook GitClaim tidak terpasang.")
         return 0
     labels = {"installed": "terpasang", "foreign": "ada hook commit-msg lain (bukan GitClaim)", "absent": "tidak ada"}
-    print(f"Hook commit-msg: {labels[hook.status()]} ({hook.hooks_dir() / 'commit-msg'})")
+    mode = hook.installed_mode()
+    label = labels[hook.status()] + (f", mode {mode}" if mode else "")
+    print(f"Hook commit-msg: {label} ({hook.hooks_dir() / 'commit-msg'})")
+    if hook.python_missing():
+        warn("Python yang dipakai hook ini sudah tidak ada. Pasang ulang: gitclaim hook install")
     return 0
 
 

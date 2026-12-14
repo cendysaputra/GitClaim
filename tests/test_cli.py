@@ -332,7 +332,10 @@ def test_hook_command(repo, capsys):
     assert "tidak ada" in capsys.readouterr().out
     assert main(["hook", "install"]) == 0
     assert main(["hook", "status"]) == 0
-    assert "terpasang" in capsys.readouterr().out
+    assert "terpasang, mode clean" in capsys.readouterr().out
+    assert main(["hook", "install", "--mode", "check"]) == 0
+    assert main(["hook", "status"]) == 0
+    assert "terpasang, mode check" in capsys.readouterr().out
     assert main(["hook", "uninstall"]) == 0
     assert "dilepas" in capsys.readouterr().out
 
