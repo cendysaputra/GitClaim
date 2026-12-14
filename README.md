@@ -71,6 +71,7 @@ Opsi umum:
 
 - `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal. Nama branch boleh diulang: `--range main --range dev`.
 - `--since 2026-01-01`: hanya commit/tag sejak tanggal itu (tanggal committer/tagger). History sebelum tanggal itu, termasuk hash-nya, tidak berubah. Bisa juga umur relatif: `--since 30d`, `2w`, `12h`.
+- `--until 2026-06-30`: hanya commit/tag sampai tanggal itu. Tanggal tanpa jam berarti sampai akhir hari itu. Gabungkan dengan `--since` untuk satu rentang waktu.
 - `--name` / `--email`: identitas pengganti.
 - `--color auto|always|never`: warna output (taruh sebelum nama perintah, mis. `gitclaim --color never scan`). `NO_COLOR` juga dihormati.
 - `--patterns file.toml`: pola tambahan. Formatnya dijelaskan di [docs/patterns.md](docs/patterns.md).
