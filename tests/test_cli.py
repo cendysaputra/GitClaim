@@ -501,3 +501,13 @@ def test_range_can_name_several_branches(repo, capsys):
 def test_several_ranges_with_dots_are_refused(repo, capsys):
     assert main(["scan", "--range", "main~1..main", "--range", "main~3..main~2"]) == 2
     assert "rentang" in capsys.readouterr().err
+
+
+def test_patterns_match_explains_hits(repo, capsys):
+    assert main(["patterns", "--match", "Claude <noreply@anthropic.com>"]) == 0
+    assert "identitas ai (claude)" in capsys.readouterr().out
+    assert main(["patterns", "--match", "Co-authored-by: Cursor Agent <cursoragent@cursor.com>"]) == 0
+    assert "trailer (cursor)" in capsys.readouterr().out
+    assert main(["patterns", "--match", "aider: fix the thing"]) == 0
+    assert "prefix subject (aider)" in capsys.readouterr().out
+    assert main(["patterns", "--match", "Budi <budi@example.com>"]) == 1

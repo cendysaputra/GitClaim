@@ -16,7 +16,16 @@ from typing import IO
 from gitclaim import __version__, backup, doctor, hook, mailmap, rewrite
 from gitclaim import config as cfgmod
 from gitclaim.dates import parse_since
-from gitclaim.detect import Change, Meta, PatternError, Rules, clean_message, transform, transform_tag
+from gitclaim.detect import (
+    Change,
+    Meta,
+    PatternError,
+    Rules,
+    clean_message,
+    split_ident,
+    transform,
+    transform_tag,
+)
 from gitclaim.gitutil import (
     Commit,
     GitError,
@@ -483,8 +492,33 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def explain_match(text: str, rules: Rules) -> list[str]:
+    """Kenapa `text` (identitas "Nama <email>", trailer, atau satu baris pesan) dianggap jejak AI."""
+    found = []
+    name, email = split_ident(text)
+    kind = rules.classify(name, email)
+    if kind:
+        found.append(f"identitas {kind} ({rules.tool_of(name, email) or 'bot'})")
+    for tool, p in rules.message_lines:
+        if p.match(text):
+            found.append(f"baris pesan ({tool}): {p.pattern}")
+    for tool, p in rules.subject_prefixes:
+        if p.match(text):
+            found.append(f"prefix subject ({tool}): {p.pattern}")
+    _, reasons = clean_message(f"x\n\n{text}\n", rules)
+    found += [f"trailer ({r.tool or 'bot'})" for r in reasons if r.kind == "trailer"]
+    return found
+
+
 def cmd_patterns(args: argparse.Namespace) -> int:
     rules = load_rules(args)
+    if args.match is not None:
+        found = explain_match(args.match, rules)
+        for line in found:
+            print(c("32", "✓ ") + line)
+        if not found:
+            print("Tidak cocok dengan pola mana pun.")
+        return EXIT_OK if found else EXIT_FOUND
     groups = {"identities": rules.ai_ids, "message_lines": rules.message_lines,
               "subject_prefixes": rules.subject_prefixes}
     if args.json:
@@ -671,6 +705,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
     pt.add_argument("--json", action="store_true", help="output dalam format JSON")
+    pt.add_argument("--match", metavar="TEKS",
+                    help="cek apakah identitas ('Nama <email>'), trailer, atau baris pesan cocok dengan pola")
     pt.set_defaults(func=cmd_patterns)
 
     cf = sub.add_parser("config", help="lihat atau buat file config")

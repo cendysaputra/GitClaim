@@ -118,10 +118,10 @@ class Rules:
 
     def identity_matches(self, value: str) -> bool:
         """True kalau string "Nama <email>" (atau nama saja) termasuk identitas yang diproses."""
-        return self.classify(*_split_ident(value)) is not None
+        return self.classify(*split_ident(value)) is not None
 
 
-def _split_ident(value: str) -> tuple[str, str]:
+def split_ident(value: str) -> tuple[str, str]:
     m = re.match(r"^(.*?)\s*<([^>]*)>\s*$", value)
     return (m.group(1), m.group(2)) if m else (value, "")
 
@@ -184,7 +184,7 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[Reason]]:
     for line in lines:
         m = TRAILER_RE.match(line)
         if m and m.group(1).lower() in rules.trailer_keys and rules.identity_matches(m.group(2)):
-            reasons.append(Reason("trailer", rules.tool_of(*_split_ident(m.group(2))), line.strip()))
+            reasons.append(Reason("trailer", rules.tool_of(*split_ident(m.group(2))), line.strip()))
             removed_at.add(len(kept))
             continue
         line_tool = next((t for t, p in rules.message_lines if p.match(line)), None)
