@@ -54,6 +54,27 @@ gitclaim scan --format markdown   # tabel, enak ditempel di PR atau issue
 gitclaim scan --check             # exit 1 kalau ada jejak AI, untuk CI
 ```
 
+## Backup dan restore
+
+Setiap `rewrite` membuat backup dulu: semua ref disalin ke `refs/gitclaim/backup/<waktu>/` dan satu file bundle disimpan di `.git/gitclaim/`.
+
+```bash
+gitclaim backup list              # daftar backup
+gitclaim restore                  # balik ke backup terbaru
+gitclaim restore 20261214-103000  # balik ke backup tertentu
+gitclaim backup prune --keep 3    # sisakan 3 backup terbaru
+gitclaim backup drop 20261214-103000
+```
+
+## Push
+
+```bash
+gitclaim push                     # branch aktif ke origin, --force-with-lease
+gitclaim push --all --tags        # semua branch lokal dan tag
+gitclaim push --dry-run           # cek dulu tanpa mengirim
+gitclaim push --remote upstream --branch main --branch dev
+```
+
 ## Perlu diketahui
 
 - Rewrite mengubah hash commit yang diubah **dan semua commit sesudahnya**. Collaborator harus clone ulang atau rebase.
