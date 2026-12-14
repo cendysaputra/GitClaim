@@ -63,3 +63,35 @@ def test_every_command_and_option_is_in_the_completion():
         line = next(ln for ln in script.splitlines() if ln.strip().startswith(f"{name})"))
         missing = [opt for opt in _options(sub) if opt not in line.split('"')[1].split()]
         assert not missing, (name, missing)
+
+
+def test_fish_completion_covers_commands_options_and_values(capsys):
+    assert main(["completion", "fish"]) == 0
+    out = capsys.readouterr().out
+    lines = out.splitlines()
+    assert "complete -c gitclaim -f" in lines
+    assert any(ln.startswith("complete -c gitclaim -n __fish_use_subcommand -a scan -d ") for ln in lines)
+    scan = [ln for ln in lines if "'__fish_seen_subcommand_from scan'" in ln]
+    assert any("-l format -xa 'csv json markdown text'" in ln for ln in scan)
+    assert any("-s o -l output -rF" in ln for ln in scan)
+    assert any("-l only -xa '" in ln and "claude" in ln for ln in scan)
+    assert "complete -c gitclaim -n '__fish_seen_subcommand_from clean-msg' -F" in lines
+    assert "complete -c gitclaim -n '__fish_seen_subcommand_from hook' -a 'install status uninstall'" in lines
+    assert any("-l color -xa 'always auto never'" in ln for ln in lines)
+
+
+def test_fish_quotes_are_escaped():
+    from gitclaim.completion import _fish_quote
+
+    assert _fish_quote("program's") == "'program\\'s'"
+    assert _fish_quote("a\\b") == "'a\\\\b'"
+
+
+NEEDS_FISH = pytest.mark.skipif(not shutil.which("fish"), reason="butuh fish")
+
+
+@NEEDS_FISH
+def test_fish_completion_is_valid_fish():
+    from gitclaim.completion import fish
+
+    subprocess.run(["fish", "--no-execute"], input=fish(build_parser()), text=True, check=True)
