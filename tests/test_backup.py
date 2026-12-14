@@ -86,3 +86,19 @@ def test_restore_is_all_or_nothing(empty_repo):
         backup.restore(ts)
     lock.unlink()
     assert sh("git", "rev-parse", "main", cwd=empty_repo) == after  # main ikut tidak berubah
+
+
+def test_verify_accepts_a_fresh_backup(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    ts = backup.create()
+    assert backup.verify(ts) == []
+
+
+def test_verify_reports_a_missing_or_broken_bundle(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    ts = backup.create()
+    bundle = backup.bundle_path(ts)
+    bundle.write_bytes(b"bukan bundle")
+    assert any("bundle rusak" in p for p in backup.verify(ts))
+    bundle.unlink()
+    assert backup.verify(ts) == ["bundle tidak ada"]

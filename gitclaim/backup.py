@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from gitclaim.gitutil import git, git_text
+from gitclaim.gitutil import GitError, git, git_text
 
 NS = "refs/gitclaim/backup"
 
@@ -119,3 +119,26 @@ def prune(keep: int, dry_run: bool = False) -> list[str]:
         for ts in old:
             delete(ts)
     return old
+
+
+def verify(ts: str) -> list[str]:
+    """Cek bahwa backup ini masih bisa dipakai. Return daftar masalah (kosong = sehat).
+
+    Bundle harus lolos `git bundle verify`, dan setiap commit yang dicatat refs backup harus masih ada.
+    """
+    problems: list[str] = []
+    bundle = bundle_path(ts)
+    if not bundle.exists():
+        problems.append("bundle tidak ada")
+    else:
+        try:
+            git("bundle", "verify", "-q", str(bundle))
+        except GitError as e:
+            problems.append(f"bundle rusak: {str(e).splitlines()[-1]}")
+    prefix = f"{NS}/{ts}/"
+    out = git_text("for-each-ref", "--format=%(refname) %(objectname)", prefix)
+    for line in out.splitlines():
+        ref, sha = line.split()
+        if git_text("cat-file", "-t", sha, check=False) != "commit":
+            problems.append(f"commit {sha[:12]} untuk refs/{ref.removeprefix(prefix)} hilang")
+    return problems
