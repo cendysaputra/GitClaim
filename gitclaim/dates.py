@@ -1,11 +1,12 @@
-"""Parsing tanggal untuk --since."""
+"""Parsing tanggal untuk --since dan --until."""
 
 from __future__ import annotations
 
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
+DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 RELATIVE_RE = re.compile(r"^(\d+)\s*([hdw])$", re.IGNORECASE)
 UNIT_SECONDS = {"h": 3600, "d": 86400, "w": 7 * 86400}
 
@@ -32,3 +33,16 @@ def parse_since(value: str, now: float | None = None) -> int:
     if dt.tzinfo is None:
         dt = dt.astimezone()
     return int(dt.timestamp())
+
+
+def parse_until(value: str, now: float | None = None) -> int:
+    """Seperti parse_since, tapi tanggal tanpa jam (2026-01-31) berarti sampai akhir hari itu.
+
+    Hasilnya batas atas inklusif: commit pada detik terakhir hari itu masih ikut.
+    """
+    stripped = value.strip()
+    if DATE_ONLY_RE.match(stripped):
+        start = datetime.fromisoformat(stripped).astimezone()
+        end = (start.replace(tzinfo=None) + timedelta(days=1)).astimezone()
+        return int(end.timestamp()) - 1
+    return parse_since(value, now)
