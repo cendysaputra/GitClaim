@@ -106,11 +106,12 @@ def cmd_scan(args) -> int:
         items = [
             {"kind": "commit", "sha": cm.sha, "subject": cm.meta.message.split("\n", 1)[0],
              "author": ident(cm.meta, "author"), "committer": ident(cm.meta, "committer"),
-             "reasons": [str(r) for r in ch.reasons], "signed": cm.signed}
+             "tools": ch.tools, "reasons": [str(r) for r in ch.reasons], "signed": cm.signed}
             for cm, ch in hits
         ] + [
             {"kind": "tag", "name": t.name, "sha": t.sha, "subject": t.message.split("\n", 1)[0],
-             "tagger": f"{t.tagger_name} <{t.tagger_email}>", "reasons": [str(r) for r in ch.reasons],
+             "tagger": f"{t.tagger_name} <{t.tagger_email}>", "tools": ch.tools,
+             "reasons": [str(r) for r in ch.reasons],
              "signed": t.signed}
             for t, ch in tag_hits
         ]

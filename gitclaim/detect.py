@@ -137,6 +137,11 @@ class Change:
     def changed(self) -> bool:
         return bool(self.reasons)
 
+    @property
+    def tools(self) -> list[str]:
+        """Tool AI (atau 'bot') yang memicu perubahan, urut alfabet."""
+        return sorted({r.tool or "bot" for r in self.reasons})
+
 
 def _is_blank(line: str) -> bool:
     return not line.strip()

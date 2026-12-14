@@ -112,6 +112,7 @@ def test_scan_json_has_kind_and_identities(repo, capsys):
     assert kinds.count("commit") == 3 and kinds.count("tag") == 1
     copilot = next(i for i in items if i["subject"] == "fix: c")
     assert copilot["author"].startswith("Copilot <")
+    assert copilot["tools"] == ["copilot"]
     assert next(i for i in items if i["kind"] == "tag")["name"] == "v2"
 
 
