@@ -478,6 +478,23 @@ def test_until_limits_scan_and_rewrite(empty_repo, capsys):
     assert "new|Co-authored-by: Claude" in bodies
 
 
+def test_since_and_until_make_a_window(empty_repo, capsys):
+    r = empty_repo
+    trailer = "\n\nCo-authored-by: Claude <noreply@anthropic.com>"
+    for year in (2020, 2022, 2024):
+        commit(r, f"{year}.txt", f"y{year}" + trailer, date=f"{year}-06-01T00:00:00+00:00")
+    sh("git", "tag", "-a", "t2022", "-m", "rilis" + trailer, "HEAD~1", cwd=r,
+       env={"GIT_COMMITTER_DATE": "2022-06-02T00:00:00+00:00"})
+    assert main(["scan", "--json", "--since", "2021-01-01T00:00+00:00", "--until", "2023-01-01T00:00+00:00"]) == 0
+    items = json.loads(capsys.readouterr().out)
+    assert [(i["kind"], i["subject"]) for i in items] == [("commit", "y2022"), ("tag", "rilis")]
+
+
+def test_until_before_since_is_an_error(repo, capsys):
+    assert main(["scan", "--since", "2024-01-01", "--until", "2023-01-01"]) == 2
+    assert "--until lebih awal" in capsys.readouterr().err
+
+
 def test_since_rejects_bad_dates(repo):
     with pytest.raises(SystemExit) as e:
         main(["scan", "--since", "kemarin"])

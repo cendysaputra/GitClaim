@@ -878,6 +878,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if not args.no_config:
             apply_config(args, cfgmod.load(repo_root_or_none()))
+        since, until = getattr(args, "since", None), getattr(args, "until", None)
+        if since is not None and until is not None and until < since:
+            raise CliError("--until lebih awal dari --since, tidak ada commit yang bisa masuk rentang itu.")
         result: int = args.func(args)
         return result
     except (CliError, GitError, PatternError, cfgmod.ConfigError) as e:
