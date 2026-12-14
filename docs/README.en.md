@@ -37,7 +37,7 @@ Common options:
 
 | Option | Meaning |
 | --- | --- |
-| `--range main~20..main` | limit the commits (default: all local branches and tags) |
+| `--range main~20..main` | limit the commits (default: all local branches and tags); repeat it for several branches |
 | `--since 2026-01-01` | only commits/tags from that date; older history keeps its hashes |
 | `--only claude,copilot`, `--exclude devin` | limit the AI tools (see `gitclaim patterns`) |
 | `--identities-only` / `--messages-only` | only fix authors, or only clean messages |
@@ -46,7 +46,7 @@ Common options:
 | `--include-bots` | also process non-AI bots |
 | `--no-tags` | leave annotated tag objects alone |
 
-Other commands: `scan --summary|--format json|markdown|--check`, `backup list|prune|drop`,
+Other commands: `scan --summary|--format json|markdown|csv|--check|--quiet`, `backup list|prune|drop`,
 `restore --dry-run`, `push --all --tags --dry-run`, `mailmap [--write]`,
 `hook install [--mode clean|check]|uninstall|status`, `clean-msg FILE`, `config show|path|init`.
 

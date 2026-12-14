@@ -62,7 +62,7 @@ gitclaim doctor
 
 Opsi umum:
 
-- `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal.
+- `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal. Nama branch boleh diulang: `--range main --range dev`.
 - `--since 2026-01-01`: hanya commit/tag sejak tanggal itu (tanggal committer/tagger). History sebelum tanggal itu, termasuk hash-nya, tidak berubah.
 - `--name` / `--email`: identitas pengganti.
 - `--patterns file.toml`: pola tambahan. Formatnya dijelaskan di [docs/patterns.md](docs/patterns.md).
@@ -79,6 +79,9 @@ gitclaim scan                     # detail per commit
 gitclaim scan --summary           # ringkasan per tool
 gitclaim scan --format json       # untuk diproses script (--json juga bisa)
 gitclaim scan --format markdown   # tabel, enak ditempel di PR atau issue
+gitclaim scan --format csv        # untuk spreadsheet
+gitclaim scan --summary --format json   # ringkasan per tool dalam JSON
+gitclaim scan --check --quiet     # cuma exit code
 gitclaim scan --check             # exit 1 kalau ada jejak AI, untuk CI
 ```
 
