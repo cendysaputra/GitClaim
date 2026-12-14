@@ -403,6 +403,9 @@ def cmd_restore(args: argparse.Namespace) -> int:
         for ref, now, saved in plan:
             print(f"  {ref}: {(now or 'tidak ada')[:10]} -> {saved[:10]}")
         print(f"{len(plan)} ref akan dikembalikan dari backup {ts}." if plan else "Semua ref sudah sama dengan backup.")
+        extra = backup.extra_refs(ts)
+        if extra:
+            print(f"Tidak diubah (tidak ada di backup): {short_list(extra)}")
         return 0
     if not is_clean():
         return die("Working tree tidak bersih. Commit atau stash dulu.")
@@ -411,6 +414,9 @@ def cmd_restore(args: argparse.Namespace) -> int:
     if current_branch():
         git("reset", "--hard", "-q", "HEAD")
     print(c("32", f"✓ Refs dikembalikan dari backup {ts}."))
+    extra = backup.extra_refs(ts)
+    if extra:
+        warn(f"{len(extra)} ref dibuat setelah backup ini dan tidak diubah: {short_list(extra)}")
     return 0
 
 

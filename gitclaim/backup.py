@@ -96,6 +96,13 @@ def plan_restore(ts: str) -> list[tuple[str, str | None, str]]:
     return [(ref, current.get(ref), sha) for ref, sha in saved_refs(ts).items() if current.get(ref) != sha]
 
 
+def extra_refs(ts: str) -> list[str]:
+    """Branch/tag yang ada sekarang tapi tidak ada di backup; restore tidak menyentuhnya."""
+    saved = saved_refs(ts)
+    now = git_text("for-each-ref", "--format=%(refname)", "refs/heads", "refs/tags").splitlines()
+    return [ref for ref in now if ref and ref not in saved]
+
+
 def restore(ts: str) -> list[str]:
     recover(ts)
     saved = saved_refs(ts)

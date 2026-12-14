@@ -565,3 +565,15 @@ def test_patterns_match_explains_hits(repo, capsys):
     assert main(["patterns", "--match", "aider: fix the thing"]) == 0
     assert "prefix subject (aider)" in capsys.readouterr().out
     assert main(["patterns", "--match", "Budi <budi@example.com>"]) == 1
+
+
+def test_restore_mentions_refs_created_after_the_backup(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    sh("git", "branch", "later", cwd=repo)
+    capsys.readouterr()
+    assert main(["restore", "--dry-run"]) == 0
+    assert "Tidak diubah (tidak ada di backup): refs/heads/later" in capsys.readouterr().out
+    assert main(["restore"]) == 0
+    out = capsys.readouterr().out
+    assert "1 ref dibuat setelah backup ini dan tidak diubah: refs/heads/later" in out
+    assert sh("git", "rev-parse", "--verify", "later", cwd=repo)
