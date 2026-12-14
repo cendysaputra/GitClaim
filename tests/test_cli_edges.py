@@ -214,3 +214,19 @@ def test_second_rewrite_is_a_no_op(repo, capsys):
     assert "Tidak ada jejak AI" in capsys.readouterr().out
     assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
     assert backup.list_backups() == backups  # tidak ada backup baru kalau tidak ada yang diubah
+
+
+def test_rewrite_dry_run_json_plan(repo, capsys):
+    import json
+
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert main(["rewrite", "--dry-run", "--json"]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
+    by_subject = {item["subject"]: item for item in plan}
+    assert by_subject["fix: c"]["author"] == ["Copilot <198982749+Copilot@users.noreply.github.com>",
+                                              "Budi <budi@example.com>"]
+    assert by_subject["feat: b"]["removed"][0].startswith("trailer (claude)")
+    assert "Co-authored-by: Ani <ani@example.com>" in by_subject["feat: b"]["message"]
+    assert main(["rewrite", "--json"]) == 2
+    assert "hanya bisa dipakai bersama --dry-run" in capsys.readouterr().err

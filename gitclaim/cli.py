@@ -311,7 +311,24 @@ def print_plan(hits: CommitHits, tag_hits: TagHits) -> None:
             print(f"    {r}" if r.is_identity else f"    hapus {r}")
 
 
+def plan_items(hits: CommitHits, tag_hits: TagHits) -> list[dict[str, object]]:
+    """Rencana rewrite --dry-run --json: identitas sebelum/sesudah dan pesan baru per commit/tag."""
+    items: list[dict[str, object]] = []
+    for cm, ch in hits:
+        items.append({"kind": "commit", "sha": cm.sha, "subject": subject(cm.meta.message), "tools": ch.tools,
+                      "author": [ident(cm.meta, "author"), ident(ch.new, "author")],
+                      "committer": [ident(cm.meta, "committer"), ident(ch.new, "committer")],
+                      "removed": [str(r) for r in ch.reasons if not r.is_identity], "message": ch.new.message})
+    for t, ch in tag_hits:
+        items.append({"kind": "tag", "name": t.name, "sha": t.sha, "tools": ch.tools,
+                      "tagger": [f"{t.tagger_name} <{t.tagger_email}>", ident(ch.new, "author")],
+                      "removed": [str(r) for r in ch.reasons if not r.is_identity], "message": ch.new.message})
+    return items
+
+
 def cmd_rewrite(args: argparse.Namespace) -> int:
+    if args.json and not args.dry_run:
+        return die("--json hanya bisa dipakai bersama --dry-run.")
     rules = load_rules(args)
     me = identity(args, rules)
     op = in_progress_operation()
@@ -328,6 +345,9 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
                    f"{', '.join(busy)}. Tutup dulu dengan `git worktree remove`, atau checkout detached di sana.")
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
+    if args.json:
+        print(json.dumps(plan_items(hits, tag_hits), ensure_ascii=False, indent=2))
+        return 0
     if not hits and not tag_hits:
         print("Tidak ada jejak AI. Tidak ada yang diubah.")
         return 0
@@ -784,6 +804,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     r = sub.add_parser("rewrite", parents=[common], help="rewrite history lokal (dengan backup)")
     r.add_argument("--dry-run", action="store_true", help="tampilkan perubahan saja")
+    r.add_argument("--json", action="store_true", help="rencana --dry-run dalam format JSON")
     r.add_argument("--summary", action="store_true", help="ringkasan per tool, bukan daftar per commit")
     r.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
     r.set_defaults(func=cmd_rewrite)
