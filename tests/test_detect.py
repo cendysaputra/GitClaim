@@ -62,3 +62,13 @@ def test_other_trailers_with_ai_identity_are_removed():
 def test_unknown_trailer_key_is_left_alone():
     msg = "fix\n\nSee-also: Claude <noreply@anthropic.com>\n"
     assert clean_message(msg, Rules.load())[0] == msg
+
+
+def test_aider_subject_prefix_is_removed():
+    new, reasons = clean_message("aider: add retry to fetch\n\nbody\n", Rules.load())
+    assert new == "add retry to fetch\n\nbody\n"
+    assert reasons == ["prefix subject: aider:"]
+
+
+def test_prefix_alone_is_not_stripped_to_empty_subject():
+    assert clean_message("aider:\n", Rules.load())[0] == "aider:\n"

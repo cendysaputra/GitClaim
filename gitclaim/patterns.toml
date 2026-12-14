@@ -45,6 +45,11 @@ message_lines = [
   '^\s*(generated|assisted)-by:.*\b(ai|claude|copilot|gpt|codex|gemini|cursor|devin|aider|jules)\b.*$',
 ]
 
+# Prefix di baris subject yang dibuang (sisa subject-nya dipertahankan).
+subject_prefixes = [
+  '^aider:\s*',
+]
+
 # Bot non-AI. Hanya diproses kalau pakai --include-bots.
 [bots]
 identities = [

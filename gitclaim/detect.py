@@ -19,6 +19,7 @@ class Rules:
     message_lines: list[re.Pattern]
     include_bots: bool = False
     trailer_keys: frozenset[str] = frozenset(DEFAULT_TRAILER_KEYS)
+    subject_prefixes: list[re.Pattern] = field(default_factory=list)
 
     @classmethod
     def load(cls, extra: list[Path] | None = None, include_bots: bool = False) -> Rules:
@@ -37,6 +38,7 @@ class Rules:
             ai_ids=collect("ai", "identities"),
             bot_ids=collect("bots", "identities"),
             message_lines=collect("ai", "message_lines"),
+            subject_prefixes=collect("ai", "subject_prefixes"),
             include_bots=include_bots,
             trailer_keys=frozenset(
                 k.lower() for d in data for k in d.get("ai", {}).get("trailer_keys", [])
@@ -86,7 +88,14 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
     reasons: list[str] = []
     kept: list[str] = []
     removed_at: set[int] = set()  # index di `kept` tempat baris dihapus
-    for line in message.split("\n"):
+    lines = message.split("\n")
+    for p in rules.subject_prefixes:
+        m = p.match(lines[0])
+        if m and lines[0][m.end():].strip():
+            reasons.append(f"prefix subject: {m.group(0).strip()}")
+            lines[0] = lines[0][m.end():]
+            break
+    for line in lines:
         m = TRAILER_RE.match(line)
         if m and m.group(1).lower() in rules.trailer_keys and rules.identity_matches(m.group(2)):
             reasons.append(f"trailer: {line.strip()}")
@@ -99,6 +108,8 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
         kept.append(line)
     if not reasons:
         return message, reasons
+    if len(reasons) == 1 and reasons[0].startswith("prefix subject"):
+        return "\n".join(lines), reasons
 
     # Rapikan baris kosong hanya di titik penghapusan, spasi lain milik user tidak disentuh.
     out: list[str] = []
