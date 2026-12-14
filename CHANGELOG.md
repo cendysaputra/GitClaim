@@ -8,7 +8,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 - Trailer lain (`Signed-off-by`, `Reviewed-by`, `Helped-by`, dll) dengan identitas AI ikut dihapus.
 - Prefix subject AI (`aider: `) dibuang.
-- Pola baru: Lovable, Factory Droid, link task Codex.
+- Pola baru: Lovable, Factory Droid, link task Codex, Amp (trailer dan link thread), CodeRabbit.
 - Tag annotated: tagger AI dan trailer AI di pesan tag ikut di-rewrite; `--no-tags` untuk melewatinya.
 - `scan --json` memuat `kind`, author, committer, dan tag.
 - Pesan error yang jelas untuk file pola yang hilang, rusak, atau berisi regex tidak valid.
