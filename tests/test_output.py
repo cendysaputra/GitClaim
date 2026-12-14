@@ -63,3 +63,10 @@ def test_confirm_accepts_common_yes_answers(monkeypatch):
 
     monkeypatch.setattr("builtins.input", eof)
     assert cli.confirm("Lanjut?", False) is False
+
+
+def test_short_list():
+    from gitclaim.cli import short_list
+
+    assert short_list(["a", "b"]) == "a, b"
+    assert short_list([str(i) for i in range(8)]) == "0, 1, 2, 3, 4, dan 3 lainnya"

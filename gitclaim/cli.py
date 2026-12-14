@@ -90,6 +90,13 @@ def confirm(prompt: str, assume_yes: bool) -> bool:
     return answer.strip().lower() in YES
 
 
+def short_list(items: list[str], limit: int = 5) -> str:
+    """'a, b, c' atau 'a, b, c, d, e, dan 3 lainnya' untuk daftar panjang."""
+    if len(items) <= limit:
+        return ", ".join(items)
+    return f"{', '.join(items[:limit])}, dan {len(items) - limit} lainnya"
+
+
 def split_csv(values: list[str] | None) -> list[str]:
     return [v.strip() for item in values or [] for v in item.split(",") if v.strip()]
 
@@ -310,7 +317,7 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     humans = {cm.meta.author_email for cm in commits
               if not rules.classify(cm.meta.author_name, cm.meta.author_email) and cm.meta.author_email != me[1]}
     if humans:
-        warn(f"Ada {len(humans)} contributor manusia lain: {', '.join(sorted(humans))}. "
+        warn(f"Ada {len(humans)} contributor manusia lain: {short_list(sorted(humans))}. "
              "Setelah force-push mereka harus clone ulang / rebase.")
 
     if args.dry_run:
