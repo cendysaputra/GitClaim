@@ -36,8 +36,8 @@ def delete(ts: str) -> int:
     """Hapus satu backup (refs + bundle). Return jumlah ref yang dihapus."""
     prefix = f"{NS}/{ts}/"
     refs = [r for r in git_text("for-each-ref", "--format=%(refname)", prefix).splitlines() if r]
-    for ref in refs:
-        git("update-ref", "-d", ref)
+    if refs:
+        git("update-ref", "--stdin", input="".join(f"delete {ref}\n" for ref in refs).encode())
     bundle_path(ts).unlink(missing_ok=True)
     return len(refs)
 
