@@ -1,9 +1,12 @@
 import builtins
+import subprocess
 
 import pytest
 
 from gitclaim import rewrite
 from gitclaim.gitutil import GitError
+
+from .helpers import sh
 
 
 def test_git_version_parses_platform_suffix(monkeypatch):
@@ -39,3 +42,19 @@ def test_restore_remotes_puts_back_a_dropped_origin(empty_repo):
     assert rewrite._restore_remotes(before) == ["origin"]
     assert sh("git", "remote", "get-url", "origin", cwd=empty_repo) == "https://example.com/a.git"
     assert sh("git", "config", "--get", "remote.origin.fetch", cwd=empty_repo) == "+refs/heads/*:refs/remotes/origin/*"
+
+
+def test_latin1_commit_is_cleaned_and_reencoded(empty_repo):
+    from gitclaim.cli import main
+
+    r = empty_repo
+    sh("git", "config", "i18n.commitEncoding", "ISO-8859-1", cwd=r)
+    (r / "a.txt").write_text("a")
+    sh("git", "add", "a.txt", cwd=r)
+    (r / "MSG").write_bytes(b"caf\xe9\n\nCo-authored-by: Claude <noreply@anthropic.com>\n")
+    sh("git", "commit", "-q", "-F", "MSG", cwd=r)
+    (r / "MSG").unlink()
+    assert main(["rewrite", "--yes"]) == 0
+    raw = subprocess.run(["git", "cat-file", "commit", "HEAD"], cwd=r, capture_output=True).stdout
+    assert raw.endswith("café\n".encode())
+    assert b"anthropic" not in raw
