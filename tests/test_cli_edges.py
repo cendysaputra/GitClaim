@@ -102,3 +102,11 @@ def test_config_works_outside_a_repo(tmp_path, monkeypatch, capsys, isolated_use
 def test_backup_create_needs_a_commit(empty_repo, capsys):
     assert main(["backup", "create"]) == 2
     assert "belum punya commit" in capsys.readouterr().err
+
+
+def test_no_config_ignores_config_files(repo, capsys):
+    (repo / ".gitclaim.toml").write_text('only = ["copilot"]\n')
+    assert main(["scan", "--summary"]) == 0
+    assert "claude" not in capsys.readouterr().out
+    assert main(["--no-config", "scan", "--summary"]) == 0
+    assert "claude" in capsys.readouterr().out
