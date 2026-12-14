@@ -54,3 +54,21 @@ def test_outside_git_repo_fails_cleanly(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     assert main(["scan"]) == 1
     assert "gagal" in capsys.readouterr().err
+
+
+def test_invalid_regex_in_patterns_file(repo, capsys):
+    (repo / "bad.toml").write_text("[ai]\nidentities = ['(unclosed']\n")
+    assert main(["scan", "--patterns", "bad.toml"]) == 1
+    err = capsys.readouterr().err
+    assert "Regex tidak valid" in err and "bad.toml" in err
+
+
+def test_invalid_toml_patterns_file(repo, capsys):
+    (repo / "bad.toml").write_text("[ai\n")
+    assert main(["scan", "--patterns", "bad.toml"]) == 1
+    assert "bukan TOML yang valid" in capsys.readouterr().err
+
+
+def test_missing_patterns_file(repo, capsys):
+    assert main(["scan", "--patterns", "nope.toml"]) == 1
+    assert "tidak ditemukan" in capsys.readouterr().err

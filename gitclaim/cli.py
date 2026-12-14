@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from gitclaim import __version__, backup, rewrite
-from gitclaim.detect import Rules, transform
+from gitclaim.detect import PatternError, Rules, transform
 from gitclaim.gitutil import (
     GitError,
     config,
@@ -230,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         toplevel()
         return args.func(args)
-    except GitError as e:
+    except (GitError, PatternError) as e:
         return die(str(e))
     except KeyboardInterrupt:
         return 130

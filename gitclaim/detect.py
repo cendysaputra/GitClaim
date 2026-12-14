@@ -12,6 +12,19 @@ TRAILER_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9-]*)\s*:\s*(.+?)\s*$")
 DEFAULT_TRAILER_KEYS = ("co-authored-by",)
 
 
+class PatternError(ValueError):
+    """File pola tidak bisa dibaca atau berisi regex yang tidak valid."""
+
+
+def _load_toml(path: Path) -> dict:
+    try:
+        return tomllib.loads(Path(path).read_text("utf-8"))
+    except FileNotFoundError:
+        raise PatternError(f"File pola tidak ditemukan: {path}") from None
+    except tomllib.TOMLDecodeError as e:
+        raise PatternError(f"File pola {path} bukan TOML yang valid: {e}") from None
+
+
 @dataclass
 class Rules:
     ai_ids: list[re.Pattern]
@@ -24,14 +37,19 @@ class Rules:
     @classmethod
     def load(cls, extra: list[Path] | None = None, include_bots: bool = False) -> Rules:
         data = [tomllib.loads(resources.files("gitclaim").joinpath("patterns.toml").read_text("utf-8"))]
+        sources = ["patterns.toml (bawaan)"]
         for p in extra or []:
-            data.append(tomllib.loads(Path(p).read_text("utf-8")))
+            data.append(_load_toml(p))
+            sources.append(str(p))
 
         def collect(section: str, key: str) -> list[re.Pattern]:
             out = []
-            for d in data:
+            for d, src in zip(data, sources, strict=True):
                 for pat in d.get(section, {}).get(key, []):
-                    out.append(re.compile(pat, re.IGNORECASE))
+                    try:
+                        out.append(re.compile(pat, re.IGNORECASE))
+                    except re.error as e:
+                        raise PatternError(f"Regex tidak valid di {src} [{section}].{key}: {pat!r} ({e})") from None
             return out
 
         return cls(
