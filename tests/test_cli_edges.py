@@ -45,3 +45,36 @@ def test_restore_unknown_backup_and_dirty_tree(repo, capsys):
     (repo / "a.txt").write_text("dirty")
     assert main(["restore"]) == 2
     assert "tidak bersih" in capsys.readouterr().err
+
+
+def test_hook_install_refuses_a_foreign_hook(repo, capsys):
+    from gitclaim import hook
+
+    path = hook.hooks_dir() / "commit-msg"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("#!/bin/sh\nexit 0\n")
+    assert main(["hook", "install"]) == 2
+    assert "--force" in capsys.readouterr().err
+    assert main(["hook", "uninstall"]) == 0
+    assert "tidak terpasang" in capsys.readouterr().out
+    assert path.read_text() == "#!/bin/sh\nexit 0\n"
+
+
+def test_backup_list_and_drop_cancelled(repo, monkeypatch, capsys):
+    assert main(["backup", "list"]) == 0
+    assert "Belum ada backup." in capsys.readouterr().out
+    assert main(["rewrite", "--yes"]) == 0
+    from gitclaim import backup
+
+    [ts] = backup.list_backups()
+    monkeypatch.setattr(sys, "stdin", io.StringIO(""))
+    assert main(["backup", "drop", ts]) == 1
+    assert backup.list_backups() == [ts]
+
+
+def test_push_with_tags_and_cancelled_push(repo, remote, monkeypatch):
+    assert main(["rewrite", "--yes"]) == 0
+    monkeypatch.setattr(sys, "stdin", io.StringIO(""))
+    assert main(["push"]) == 1
+    assert main(["push", "--tags", "--yes"]) == 0
+    assert "refs/tags/v1" in sh("git", "ls-remote", "--tags", str(remote), cwd=repo)
