@@ -170,3 +170,25 @@ def test_backup_command_list_prune_drop(repo, capsys):
     assert main(["backup", "drop", first, "--yes"]) == 0
     assert main(["backup", "prune", "--keep", "0"]) == 0
     assert "0 backup dihapus" in capsys.readouterr().out.splitlines()[-1]
+
+
+@pytest.fixture
+def remote(repo, tmp_path_factory):
+    path = tmp_path_factory.mktemp("remote")
+    sh("git", "init", "-q", "--bare", str(path), cwd=repo)
+    sh("git", "remote", "add", "origin", str(path), cwd=repo)
+    sh("git", "push", "-q", "origin", "main", cwd=repo)
+    return path
+
+
+def test_push_unknown_remote(repo, capsys):
+    assert main(["push", "--remote", "nope", "--yes"]) == 1
+    assert "Remote 'nope' tidak ada" in capsys.readouterr().err
+
+
+def test_push_all_branches(repo, remote):
+    sh("git", "branch", "feature", cwd=repo)
+    assert main(["rewrite", "--yes"]) == 0
+    assert main(["push", "--all", "--yes"]) == 0
+    for b in ("main", "feature"):
+        assert sh("git", "rev-parse", b, cwd=repo) == sh("git", "rev-parse", b, cwd=remote)

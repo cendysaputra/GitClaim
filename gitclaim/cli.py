@@ -246,9 +246,15 @@ def cmd_backup(args) -> int:
 
 
 def cmd_push(args) -> int:
-    branches = args.branch or [current_branch()]
+    if args.all:
+        branches = [r.removeprefix("refs/heads/") for r in local_refs() if r.startswith("refs/heads/")]
+    else:
+        branches = args.branch or [current_branch()]
     if not all(branches):
-        return die("HEAD tidak di branch. Pakai --branch.")
+        return die("HEAD tidak di branch. Pakai --branch atau --all.")
+    remotes = git_text("remote").split()
+    if args.remote not in remotes:
+        return die(f"Remote '{args.remote}' tidak ada. Remote yang ada: {', '.join(remotes) or '(belum ada)'}")
     url = git_text("remote", "get-url", args.remote)
     print(f"Force-push {', '.join(branches)}{' + tags' if args.tags else ''} ke {args.remote} ({url}).")
     warn("Ini menimpa history di remote. Collaborator harus clone ulang.")
@@ -309,6 +315,7 @@ def build_parser() -> argparse.ArgumentParser:
     pu = sub.add_parser("push", help="force-push hasil rewrite")
     pu.add_argument("--remote", default="origin")
     pu.add_argument("--branch", action="append", help="branch yang di-push (default: branch aktif)")
+    pu.add_argument("--all", action="store_true", help="push semua branch lokal")
     pu.add_argument("--tags", action="store_true", help="ikut force-push semua tag")
     pu.add_argument("-y", "--yes", action="store_true")
     pu.set_defaults(func=cmd_push)
