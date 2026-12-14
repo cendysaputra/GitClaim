@@ -227,3 +227,8 @@ def test_patterns_json_respects_only(repo, capsys):
     data = json.loads(capsys.readouterr().out)
     assert list(data["tools"]) == ["aider"]
     assert data["tools"]["aider"]["subject_prefixes"] == ["^aider:\\s*"]
+
+
+def test_scan_check_exit_code(repo, capsys):
+    assert main(["scan", "--check"]) == 1
+    assert main(["scan", "--check", "--range", "HEAD~2..HEAD~1"]) == 0  # cuma commit dependabot
