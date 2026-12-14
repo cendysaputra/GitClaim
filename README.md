@@ -26,6 +26,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `copilot` | GitHub Copilot coding agent |
 | `cursor` | Cursor Agent |
 | `devin` | Devin |
+| `ellipsis` | Ellipsis |
 | `factory` | Factory Droid |
 | `gemini` | Gemini Code Assist |
 | `greptile` | Greptile |

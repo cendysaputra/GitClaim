@@ -99,6 +99,9 @@ identities = ['sourcery-ai\[bot\]']
 [tools.greptile]
 identities = ['greptile-apps\[bot\]']
 
+[tools.ellipsis]
+identities = ['ellipsis-dev\[bot\]']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

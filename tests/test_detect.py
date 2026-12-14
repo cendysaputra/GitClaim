@@ -223,3 +223,11 @@ def test_greptile_suggestions_are_ai():
     assert rules.tool_of(*ident) == "greptile"
     msg = "fix: z\n\nCo-authored-by: greptile-apps[bot] <12345+greptile-apps[bot]@users.noreply.github.com>\n"
     assert clean_message(msg, rules)[0] == "fix: z\n"
+
+
+def test_ellipsis_suggestions_are_ai():
+    rules = Rules.load()
+    ident = ("ellipsis-dev[bot]", "12345+ellipsis-dev[bot]@users.noreply.github.com")
+    assert rules.tool_of(*ident) == "ellipsis"
+    msg = "fix: z\n\nCo-authored-by: ellipsis-dev[bot] <12345+ellipsis-dev[bot]@users.noreply.github.com>\n"
+    assert clean_message(msg, rules)[0] == "fix: z\n"
