@@ -20,3 +20,17 @@ def test_tty_and_dumb_terminal():
     assert use_color(Tty(), {})
     assert not use_color(Tty(), {"TERM": "dumb"})
     assert not use_color(io.StringIO(), {})
+
+
+def test_ensure_utf8_output_replaces_unencodable(monkeypatch):
+    import sys
+
+    from gitclaim.cli import ensure_utf8_output
+
+    buf = io.BytesIO()
+    stream = io.TextIOWrapper(buf, encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", stream)
+    ensure_utf8_output()
+    print("✓ ok", file=stream)
+    stream.flush()
+    assert buf.getvalue().endswith(b"? ok\n") or b"ok" in buf.getvalue()

@@ -562,7 +562,19 @@ def apply_config(args, cfg: cfgmod.Config) -> None:
             setattr(args, key, list(v[key]))
 
 
+def ensure_utf8_output() -> None:
+    """Konsol Windows lama pakai cp1252; simbol seperti ✓ dan 🤖 bisa bikin UnicodeEncodeError."""
+    for stream in (sys.stdout, sys.stderr):
+        enc = (getattr(stream, "encoding", None) or "").lower().replace("-", "")
+        if enc != "utf8" and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    ensure_utf8_output()
     args = build_parser().parse_args(argv)
     try:
         apply_config(args, cfgmod.load(toplevel()))
