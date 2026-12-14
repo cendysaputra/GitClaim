@@ -76,6 +76,29 @@ class Rules:
             ) or frozenset(DEFAULT_TRAILER_KEYS),
         )
 
+    @property
+    def tool_names(self) -> list[str]:
+        return sorted({t for t, _ in self.ai_ids + self.message_lines + self.subject_prefixes})
+
+    def restrict(self, only: list[str] | None = None, exclude: list[str] | None = None) -> Rules:
+        """Batasi ke tool tertentu (`only`) atau buang tool tertentu (`exclude`)."""
+        known = set(self.tool_names)
+        unknown = sorted({t for t in (only or []) + (exclude or []) if t not in known})
+        if unknown:
+            raise PatternError(f"Tool tidak dikenal: {', '.join(unknown)}. Pilihan: {', '.join(sorted(known))}")
+
+        def keep(tool: str) -> bool:
+            return (not only or tool in only) and tool not in (exclude or [])
+
+        return Rules(
+            ai_ids=[x for x in self.ai_ids if keep(x[0])],
+            bot_ids=self.bot_ids,
+            message_lines=[x for x in self.message_lines if keep(x[0])],
+            include_bots=self.include_bots,
+            trailer_keys=self.trailer_keys,
+            subject_prefixes=[x for x in self.subject_prefixes if keep(x[0])],
+        )
+
     def tool_of(self, name: str, email: str) -> str | None:
         """Nama tool AI yang cocok dengan identitas ini, atau None."""
         ident = f"{name} <{email}>"

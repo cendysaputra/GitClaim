@@ -1,6 +1,6 @@
 import pytest
 
-from gitclaim.detect import Meta, Rules, clean_message, transform, transform_tag
+from gitclaim.detect import Meta, PatternError, Rules, clean_message, transform, transform_tag
 
 from .helpers import ME
 
@@ -160,3 +160,18 @@ def test_bot_reason_is_labelled_bot():
     m = Meta("dependabot[bot]", "x@users.noreply.github.com", "a", "b", "bump\n")
     ch = transform(m, Rules.load(include_bots=True), *ME)
     assert str(ch.reasons[0]) == "author (bot): dependabot[bot] <x@users.noreply.github.com>"
+
+
+def test_restrict_only_and_exclude():
+    rules = Rules.load()
+    only = rules.restrict(only=["claude"])
+    assert only.tool_of("Claude", "noreply@anthropic.com") == "claude"
+    assert only.tool_of("Copilot", "198982749+Copilot@users.noreply.github.com") is None
+    ex = rules.restrict(exclude=["claude"])
+    assert ex.tool_of("Claude", "noreply@anthropic.com") is None
+    assert ex.tool_of("Copilot", "198982749+Copilot@users.noreply.github.com") == "copilot"
+
+
+def test_restrict_rejects_unknown_tool():
+    with pytest.raises(PatternError, match="Tool tidak dikenal: nope"):
+        Rules.load().restrict(only=["nope"])
