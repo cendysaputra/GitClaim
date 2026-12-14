@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from gitclaim import hook, rewrite
+from gitclaim import __version__, hook, rewrite
 from gitclaim.detect import Rules
 from gitclaim.gitutil import (
     GitError,
@@ -26,7 +26,7 @@ class Check:
 
 
 def run(rules: Rules, name: str | None = None, email: str | None = None) -> list[Check]:
-    checks: list[Check] = []
+    checks: list[Check] = [Check("gitclaim", True, f"versi {__version__}")]
 
     ver = rewrite.git_version()
     ver_s = ".".join(map(str, ver)) or "?"

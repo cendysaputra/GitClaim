@@ -12,6 +12,7 @@ def test_healthy_repo(repo):
     checks = by_name(doctor.run(Rules.load()))
     assert all(c.ok for c in checks.values() if c.fatal), [c for c in checks.values() if not c.ok]
     assert checks["identitas"].detail == "Budi <budi@example.com>"
+    assert checks["gitclaim"].detail.startswith("versi ")
 
 
 def test_ai_identity_and_dirty_tree_are_flagged(repo):
