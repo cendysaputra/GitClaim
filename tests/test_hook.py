@@ -36,3 +36,15 @@ def test_hook_cleans_real_commits(empty_repo):
     hook.install()
     commit(empty_repo, "a.txt", "feat: a\n\nCo-authored-by: Claude <noreply@anthropic.com>")
     assert "anthropic" not in log(empty_repo)
+
+
+def test_check_mode_rejects_the_commit(empty_repo):
+    import subprocess
+
+    hook.install(mode="check")
+    (empty_repo / "a.txt").write_text("a")
+    sh("git", "add", "a.txt", cwd=empty_repo)
+    p = subprocess.run(["git", "commit", "-q", "-m", "feat: a\n\nCo-authored-by: Claude <noreply@anthropic.com>"],
+                       cwd=empty_repo, capture_output=True, text=True)
+    assert p.returncode != 0
+    assert "Co-authored-by" in p.stderr

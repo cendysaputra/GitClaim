@@ -403,11 +403,12 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
 def cmd_hook(args: argparse.Namespace) -> int:
     if args.action == "install":
         try:
-            path = hook.install(force=args.force)
+            path = hook.install(force=args.force, mode=args.mode)
         except FileExistsError as e:
             return die(f"Sudah ada hook commit-msg lain di {e}. Pakai --force (hook lama disimpan sebagai .bak).")
         print(c("32", f"✓ Hook dipasang: {path}"))
-        print("Commit baru otomatis dibersihkan dari atribusi AI.")
+        print("Commit baru otomatis dibersihkan dari atribusi AI." if args.mode == "clean"
+              else "Commit yang pesannya memuat atribusi AI akan ditolak.")
         return 0
     if args.action == "uninstall":
         if hook.uninstall():
@@ -612,6 +613,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     hk = sub.add_parser("hook", help="pasang/lepas hook commit-msg untuk commit baru")
     hk.add_argument("action", choices=["install", "uninstall", "status"])
+    hk.add_argument("--mode", choices=sorted(hook.MODES), default="clean",
+                    help="clean: bersihkan pesan otomatis (default); check: tolak commit-nya")
     hk.add_argument("--force", action="store_true", help="ganti hook commit-msg lain (disimpan sebagai .bak)")
     hk.set_defaults(func=cmd_hook)
 

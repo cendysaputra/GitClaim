@@ -19,13 +19,20 @@ def hooks_dir() -> Path:
     return Path(git_text("rev-parse", "--git-path", "hooks")).resolve()
 
 
-def script() -> str:
+MODES = {
+    "clean": ("# Hapus atribusi AI dari pesan commit sebelum commit dibuat.", ""),
+    "check": ("# Tolak commit yang pesannya masih memuat atribusi AI.", " --check"),
+}
+
+
+def script(mode: str = "clean") -> str:
     python = Path(sys.executable).as_posix()
+    comment, flag = MODES[mode]
     return (
         "#!/bin/sh\n"
         f"{MARKER}\n"
-        "# Hapus atribusi AI dari pesan commit sebelum commit dibuat.\n"
-        f'exec "{python}" -m gitclaim clean-msg "$1"\n'
+        f"{comment}\n"
+        f'exec "{python}" -m gitclaim clean-msg{flag} "$1"\n'
     )
 
 
@@ -37,14 +44,14 @@ def status() -> str:
     return "installed" if MARKER in path.read_text("utf-8", errors="replace") else "foreign"
 
 
-def install(force: bool = False) -> Path:
+def install(force: bool = False, mode: str = "clean") -> Path:
     path = hooks_dir() / "commit-msg"
     if status() == "foreign":
         if not force:
             raise FileExistsError(path)
         path.replace(path.with_name("commit-msg.bak"))
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(script(), "utf-8", newline="\n")
+    path.write_text(script(mode), "utf-8", newline="\n")
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     return path
 
