@@ -196,3 +196,21 @@ def test_scan_summary_groups_by_tool(repo, capsys):
     tools = {ln[0]: int(ln[1]) for ln in lines}
     assert tools == {"claude": 1, "copilot": 1, "umum": 1}
     assert "author 1, committer 1" in out
+
+
+def test_only_limits_rewrite_to_one_tool(repo):
+    assert main(["rewrite", "--yes", "--only", "copilot"]) == 0
+    out = log(repo)
+    assert "Copilot" not in out
+    assert "Co-authored-by: Claude <noreply@anthropic.com>" in out
+
+
+def test_exclude_skips_a_tool(repo, capsys):
+    main(["scan", "--json", "--exclude", "claude,umum"])
+    items = json.loads(capsys.readouterr().out)
+    assert [i["tools"] for i in items] == [["copilot"]]
+
+
+def test_unknown_tool_is_an_error(repo, capsys):
+    assert main(["scan", "--only", "nope"]) == 1
+    assert "Tool tidak dikenal" in capsys.readouterr().err

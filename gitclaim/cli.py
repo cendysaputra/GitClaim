@@ -55,6 +55,17 @@ def confirm(prompt: str, assume_yes: bool) -> bool:
     return input(f"{prompt} Ketik 'ya' untuk lanjut: ").strip().lower() == "ya"
 
 
+def split_csv(values: list[str] | None) -> list[str]:
+    return [v.strip() for item in values or [] for v in item.split(",") if v.strip()]
+
+
+def load_rules(args) -> Rules:
+    rules = Rules.load(args.patterns, args.include_bots)
+    if args.only or args.exclude:
+        rules = rules.restrict(split_csv(args.only), split_csv(args.exclude))
+    return rules
+
+
 def scope_of(args) -> list[str]:
     return [args.range] if args.range else local_refs()
 
@@ -119,7 +130,7 @@ def print_summary(hits, tag_hits) -> None:
 
 
 def cmd_scan(args) -> int:
-    rules = Rules.load(args.patterns, args.include_bots)
+    rules = load_rules(args)
     me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
@@ -158,7 +169,7 @@ def cmd_scan(args) -> int:
 
 
 def cmd_rewrite(args) -> int:
-    rules = Rules.load(args.patterns, args.include_bots)
+    rules = load_rules(args)
     me = identity(args, rules)
     op = in_progress_operation()
     if op:
@@ -308,6 +319,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help="file .toml pola tambahan (bisa berkali-kali)")
     common.add_argument("--include-bots", action="store_true",
                         help="ikut proses bot non-AI (dependabot, github-actions, dll)")
+    common.add_argument("--only", action="append", metavar="TOOL",
+                        help="hanya proses tool ini (koma atau berkali-kali), mis. --only claude,copilot")
+    common.add_argument("--exclude", action="append", metavar="TOOL", help="lewati tool ini")
     common.add_argument("--range", help="batasi ke rev-range, mis. main~20..main (default: semua branch & tag lokal)")
     common.add_argument("--no-tags", action="store_true",
                         help="jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru)")
