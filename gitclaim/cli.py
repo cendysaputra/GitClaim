@@ -163,13 +163,32 @@ def print_details(hits, tag_hits) -> None:
         print("\nLanjut: gitclaim rewrite --dry-run")
 
 
+def markdown_report(commits, hits, tag_hits) -> str:
+    def cell(text: str) -> str:
+        return text.replace("|", "\\|").replace("\n", " ")
+
+    lines = [f"**GitClaim:** {len(hits)} dari {len(commits)} commit ada jejak AI.", ""]
+    if hits or tag_hits:
+        lines += ["| Commit | Subject | Tool | Jejak |", "| --- | --- | --- | --- |"]
+        for cm, ch in hits:
+            lines.append(f"| `{cm.sha[:10]}` | {cell(subject(cm.meta.message)[:70])} | {', '.join(ch.tools)} "
+                         f"| {'<br>'.join(cell(str(r)) for r in ch.reasons)} |")
+        for t, ch in tag_hits:
+            lines.append(f"| tag `{cell(t.name)}` | {cell(subject(t.message)[:70])} | {', '.join(ch.tools)} "
+                         f"| {'<br>'.join(cell(str(r)) for r in ch.reasons)} |")
+    return "\n".join(lines)
+
+
 def cmd_scan(args) -> int:
     rules = load_rules(args)
     me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
-    if args.json:
+    fmt = "json" if args.json else args.format
+    if fmt == "json":
         print(json.dumps(scan_items(hits, tag_hits), ensure_ascii=False, indent=2))
+    elif fmt == "markdown":
+        print(markdown_report(commits, hits, tag_hits))
     else:
         print(f"Dicek {len(commits)} commit, {c('1', str(len(hits)))} ada jejak AI.\n")
         if args.summary:
@@ -366,7 +385,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("scan", parents=[common], help="lapor commit yang ada jejak AI (read-only)")
-    s.add_argument("--json", action="store_true", help="output JSON")
+    s.add_argument("--format", choices=["text", "json", "markdown"], default="text", help="format output")
+    s.add_argument("--json", action="store_true", help="sama dengan --format json")
     s.add_argument("--summary", action="store_true", help="ringkasan per tool AI saja")
     s.add_argument("--check", action="store_true", help="exit code 1 kalau ada jejak AI (untuk CI)")
     s.set_defaults(func=cmd_scan)

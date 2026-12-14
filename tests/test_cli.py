@@ -232,3 +232,12 @@ def test_patterns_json_respects_only(repo, capsys):
 def test_scan_check_exit_code(repo, capsys):
     assert main(["scan", "--check"]) == 1
     assert main(["scan", "--check", "--range", "HEAD~2..HEAD~1"]) == 0  # cuma commit dependabot
+
+
+def test_scan_markdown_table(repo, capsys):
+    assert main(["scan", "--format", "markdown"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("**GitClaim:** 3 dari 5 commit ada jejak AI.")
+    rows = [ln for ln in out.splitlines() if ln.startswith("| `")]
+    assert len(rows) == 3
+    assert any("copilot" in r for r in rows)
