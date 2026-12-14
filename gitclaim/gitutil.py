@@ -1,0 +1,92 @@
+"""Helper git: baca commit mentah, refs, status repo."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+from dataclasses import dataclass
+
+from gitclaim.detect import Meta
+
+IDENT_RE = re.compile(r"^(author|committer) (.*) <(.*)> (\d+) ([+-]\d{4})$")
+
+
+class GitError(RuntimeError):
+    pass
+
+
+def git(*args: str, input: bytes | None = None, check: bool = True) -> bytes:
+    p = subprocess.run(["git", *args], input=input, capture_output=True)
+    if check and p.returncode != 0:
+        raise GitError(f"git {' '.join(args)} gagal:\n{p.stderr.decode(errors='replace').strip()}")
+    return p.stdout
+
+
+def git_text(*args: str, check: bool = True) -> str:
+    return git(*args, check=check).decode("utf-8", errors="replace").strip()
+
+
+def toplevel() -> str:
+    return git_text("rev-parse", "--show-toplevel")
+
+
+def is_clean() -> bool:
+    return git_text("status", "--porcelain", "--untracked-files=no") == ""
+
+
+def config(key: str) -> str:
+    return git_text("config", "--get", key, check=False)
+
+
+def current_branch() -> str:
+    return git_text("symbolic-ref", "--quiet", "--short", "HEAD", check=False)
+
+
+def local_refs() -> list[str]:
+    out = git_text("for-each-ref", "--format=%(refname)", "refs/heads", "refs/tags")
+    return [r for r in out.splitlines() if r]
+
+
+@dataclass
+class Commit:
+    sha: str
+    meta: Meta
+    signed: bool
+
+
+def _decode(b: bytes) -> str:
+    return b.decode("utf-8", errors="surrogateescape")
+
+
+def parse_raw_commit(sha: str, raw: bytes) -> Commit:
+    head, _, body = raw.partition(b"\n\n")
+    an = ae = cn = ce = ""
+    signed = False
+    for line in head.split(b"\n"):
+        if line.startswith(b"gpgsig"):
+            signed = True
+        m = IDENT_RE.match(_decode(line))
+        if m:
+            if m.group(1) == "author":
+                an, ae = m.group(2), m.group(3)
+            else:
+                cn, ce = m.group(2), m.group(3)
+    return Commit(sha=sha, meta=Meta(an, ae, cn, ce, _decode(body)), signed=signed)
+
+
+def read_commits(scope: list[str]) -> list[Commit]:
+    """Baca semua commit dalam scope (daftar ref / range), urut lama → baru."""
+    shas = git_text("rev-list", "--reverse", "--topo-order", *scope).split()
+    if not shas:
+        return []
+    out = git("cat-file", "--batch", input=("\n".join(shas) + "\n").encode())
+    commits = []
+    pos = 0
+    for sha in shas:
+        nl = out.index(b"\n", pos)
+        hdr = out[pos:nl].split()
+        size = int(hdr[2])
+        raw = out[nl + 1 : nl + 1 + size]
+        pos = nl + 1 + size + 1
+        commits.append(parse_raw_commit(sha, raw))
+    return commits

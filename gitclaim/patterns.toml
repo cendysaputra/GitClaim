@@ -1,0 +1,42 @@
+# Pola deteksi GitClaim. Semua regex, case-insensitive.
+# Identitas dicocokkan ke string "Nama <email>".
+# Tambah pola sendiri lewat: gitclaim --patterns file-kamu.toml ...
+
+[ai]
+identities = [
+  'noreply@anthropic\.com',
+  'claude\[bot\]',
+  'copilot-swe-agent',
+  '\+copilot@users\.noreply\.github\.com',
+  '^copilot <',
+  'devin-ai-integration',
+  'cursoragent@cursor\.com',
+  '^cursor agent <',
+  'noreply@aider\.chat',
+  '\(aider\) <',
+  'google-labs-jules',
+  'gemini-code-assist',
+  'chatgpt-codex-connector',
+  'noreply@openai\.com',
+  'amazon-q-developer',
+  'sweep-ai',
+  'openhands@all-hands\.dev',
+]
+
+# Baris pesan commit yang dihapus utuh (selain Co-authored-by AI).
+message_lines = [
+  '^\s*🤖\s*generated with \[.*\]\(.*\)\s*$',
+  '^\s*generated with \[claude code\].*$',
+  '^\s*claude-session:\s.*$',
+  '^\s*https://claude\.ai/code/session_\S+\s*$',
+  '^\s*(generated|assisted)-by:.*\b(ai|claude|copilot|gpt|codex|gemini|cursor|devin|aider|jules)\b.*$',
+]
+
+# Bot non-AI. Hanya diproses kalau pakai --include-bots.
+[bots]
+identities = [
+  '\[bot\]',
+  'dependabot',
+  'renovate',
+  'github-actions',
+]

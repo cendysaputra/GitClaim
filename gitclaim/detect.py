@@ -1,0 +1,115 @@
+"""Deteksi jejak AI di commit dan transformasi metadata (dipakai scan, dry-run, dan rewrite)."""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from dataclasses import dataclass, field
+from importlib import resources
+from pathlib import Path
+
+COAUTHOR_RE = re.compile(r"^\s*co-authored-by:\s*(.+?)\s*$", re.IGNORECASE)
+
+
+@dataclass
+class Rules:
+    ai_ids: list[re.Pattern]
+    bot_ids: list[re.Pattern]
+    message_lines: list[re.Pattern]
+    include_bots: bool = False
+
+    @classmethod
+    def load(cls, extra: list[Path] | None = None, include_bots: bool = False) -> "Rules":
+        data = [tomllib.loads(resources.files("gitclaim").joinpath("patterns.toml").read_text("utf-8"))]
+        for p in extra or []:
+            data.append(tomllib.loads(Path(p).read_text("utf-8")))
+
+        def collect(section: str, key: str) -> list[re.Pattern]:
+            out = []
+            for d in data:
+                for pat in d.get(section, {}).get(key, []):
+                    out.append(re.compile(pat, re.IGNORECASE))
+            return out
+
+        return cls(
+            ai_ids=collect("ai", "identities"),
+            bot_ids=collect("bots", "identities"),
+            message_lines=collect("ai", "message_lines"),
+            include_bots=include_bots,
+        )
+
+    def classify(self, name: str, email: str) -> str | None:
+        """Return 'ai', 'bot' (kalau include_bots), atau None."""
+        ident = f"{name} <{email}>"
+        if any(p.search(ident) for p in self.ai_ids):
+            return "ai"
+        if self.include_bots and any(p.search(ident) for p in self.bot_ids):
+            return "bot"
+        return None
+
+    def _coauthor_is_target(self, value: str) -> bool:
+        m = re.match(r"^(.*?)\s*<([^>]*)>\s*$", value)
+        name, email = (m.group(1), m.group(2)) if m else (value, "")
+        return self.classify(name, email) is not None
+
+
+@dataclass
+class Meta:
+    author_name: str
+    author_email: str
+    committer_name: str
+    committer_email: str
+    message: str
+
+
+@dataclass
+class Change:
+    new: Meta
+    reasons: list[str] = field(default_factory=list)
+
+    @property
+    def changed(self) -> bool:
+        return bool(self.reasons)
+
+
+def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
+    reasons: list[str] = []
+    kept: list[str] = []
+    for line in message.split("\n"):
+        m = COAUTHOR_RE.match(line)
+        if m and rules._coauthor_is_target(m.group(1)):
+            reasons.append(f"trailer: {line.strip()}")
+            continue
+        if any(p.match(line) for p in rules.message_lines):
+            reasons.append(f"baris: {line.strip()}")
+            continue
+        kept.append(line)
+    if not reasons:
+        return message, reasons
+
+    new = "\n".join(kept)
+    new = re.sub(r"\n{3,}", "\n\n", new).rstrip()
+    if not new:  # jangan sampai pesan kosong
+        new = message.split("\n", 1)[0].rstrip() or "(no message)"
+    if message.endswith("\n"):
+        new += "\n"
+    return new, reasons
+
+
+def transform(meta: Meta, rules: Rules, me_name: str, me_email: str) -> Change:
+    new = Meta(**vars(meta))
+    reasons: list[str] = []
+
+    kind = rules.classify(meta.author_name, meta.author_email)
+    if kind:
+        reasons.append(f"author ({kind}): {meta.author_name} <{meta.author_email}>")
+        new.author_name, new.author_email = me_name, me_email
+
+    kind = rules.classify(meta.committer_name, meta.committer_email)
+    if kind:
+        reasons.append(f"committer ({kind}): {meta.committer_name} <{meta.committer_email}>")
+        new.committer_name, new.committer_email = me_name, me_email
+
+    new.message, msg_reasons = clean_message(meta.message, rules)
+    reasons.extend(msg_reasons)
+    return Change(new=new, reasons=reasons)

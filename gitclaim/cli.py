@@ -1,0 +1,224 @@
+"""CLI GitClaim: scan, rewrite, restore, push."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from gitclaim import __version__, backup, rewrite
+from gitclaim.detect import Rules, transform
+from gitclaim.gitutil import (
+    GitError, config, current_branch, git, git_text, is_clean, local_refs, read_commits, toplevel,
+)
+
+C = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+
+
+def c(code: str, s: str) -> str:
+    return f"\033[{code}m{s}\033[0m" if C else s
+
+
+def warn(s: str) -> None:
+    print(c("33", "! " + s))
+
+
+def die(s: str) -> int:
+    print(c("31", "✗ " + s), file=sys.stderr)
+    return 1
+
+
+def confirm(prompt: str, assume_yes: bool) -> bool:
+    if assume_yes:
+        return True
+    if not sys.stdin.isatty():
+        print("Butuh konfirmasi tapi stdin bukan terminal. Pakai --yes.")
+        return False
+    return input(f"{prompt} Ketik 'ya' untuk lanjut: ").strip().lower() == "ya"
+
+
+def scope_of(args) -> list[str]:
+    return [args.range] if args.range else local_refs()
+
+
+def identity(args, rules: Rules) -> tuple[str, str]:
+    name = args.name or config("user.name")
+    email = args.email or config("user.email")
+    if not name or not email:
+        raise SystemExit(die("Identitas kosong. Set git config user.name/user.email atau pakai --name/--email."))
+    if rules.classify(name, email):
+        raise SystemExit(die(f"Identitas target '{name} <{email}>' sendiri cocok dengan pola AI. "
+                             "Pakai --name/--email dengan identitas kamu."))
+    return name, email
+
+
+def analyze(args, rules: Rules, me: tuple[str, str]):
+    commits = read_commits(scope_of(args))
+    hits = []
+    for cm in commits:
+        ch = transform(cm.meta, rules, *me)
+        if ch.changed:
+            hits.append((cm, ch))
+    return commits, hits
+
+
+# ---------- commands ----------
+
+def cmd_scan(args) -> int:
+    rules = Rules.load(args.patterns, args.include_bots)
+    me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
+    commits, hits = analyze(args, rules, me)
+    if args.json:
+        print(json.dumps([
+            {"sha": cm.sha, "subject": cm.meta.message.split("\n", 1)[0], "reasons": ch.reasons, "signed": cm.signed}
+            for cm, ch in hits
+        ], ensure_ascii=False, indent=2))
+        return 0
+    print(f"Dicek {len(commits)} commit, {c('1', str(len(hits)))} ada jejak AI.\n")
+    for cm, ch in hits:
+        print(f"{c('36', cm.sha[:10])}  {cm.meta.message.split(chr(10), 1)[0][:70]}")
+        for r in ch.reasons:
+            print(f"    - {r}")
+    if hits:
+        print("\nLanjut: gitclaim rewrite --dry-run")
+    return 0
+
+
+def cmd_rewrite(args) -> int:
+    rules = Rules.load(args.patterns, args.include_bots)
+    me = identity(args, rules)
+    if not is_clean():
+        return die("Working tree tidak bersih. Commit atau stash dulu.")
+    commits, hits = analyze(args, rules, me)
+    if not hits:
+        print("Tidak ada jejak AI. Tidak ada yang diubah.")
+        return 0
+
+    for cm, ch in hits:
+        o, n = cm.meta, ch.new
+        print(c("36", cm.sha[:10]), o.message.split("\n", 1)[0][:70])
+        if (o.author_name, o.author_email) != (n.author_name, n.author_email):
+            print(f"    author:    {o.author_name} <{o.author_email}>  →  {n.author_name} <{n.author_email}>")
+        if (o.committer_name, o.committer_email) != (n.committer_name, n.committer_email):
+            print(f"    committer: {o.committer_name} <{o.committer_email}>  →  {n.committer_name} <{n.committer_email}>")
+        for r in ch.reasons:
+            if not r.startswith(("author", "committer")):
+                print(f"    hapus {r}")
+    print(f"\n{len(hits)} dari {len(commits)} commit akan diubah. Hash commit setelahnya ikut berubah.")
+
+    signed = sum(cm.signed for cm in commits)
+    if signed:
+        warn(f"{signed} commit ber-signature (GPG/SSH) di scope. Signature-nya akan hilang setelah rewrite.")
+    humans = {cm.meta.author_email for cm in commits
+              if not rules.classify(cm.meta.author_name, cm.meta.author_email) and cm.meta.author_email != me[1]}
+    if humans:
+        warn(f"Ada {len(humans)} contributor manusia lain: {', '.join(sorted(humans))}. "
+             "Setelah force-push mereka harus clone ulang / rebase.")
+
+    if args.dry_run:
+        print("\n(dry-run: tidak ada yang diubah)")
+        return 0
+    if not confirm("\nRewrite history lokal?", args.yes):
+        print("Batal.")
+        return 1
+
+    ts = backup.create()
+    print(f"Backup dibuat: {ts}  (balikin: gitclaim restore {ts})")
+    repo = toplevel()
+    changed = rewrite.run(repo, scope_of(args), rules, *me)
+    if current_branch():
+        git("reset", "--hard", "-q", "HEAD")
+
+    _, left = analyze(args, rules, me)
+    print(c("32", f"✓ {changed} commit di-rewrite."), f"Sisa jejak AI: {len(left)}.")
+    print("Cek dulu (git log), lalu: gitclaim push")
+    return 0 if not left else 2
+
+
+def cmd_restore(args) -> int:
+    backups = backup.list_backups()
+    if args.list or not backups:
+        print("\n".join(backups) if backups else "Belum ada backup.")
+        return 0
+    ts = args.backup or backups[-1]
+    if ts not in backups:
+        return die(f"Backup '{ts}' tidak ada. Pilihan: {', '.join(backups)}")
+    if not is_clean():
+        return die("Working tree tidak bersih. Commit atau stash dulu.")
+    for ref in backup.restore(ts):
+        print(f"  {ref}")
+    if current_branch():
+        git("reset", "--hard", "-q", "HEAD")
+    print(c("32", f"✓ Refs dikembalikan dari backup {ts}."))
+    return 0
+
+
+def cmd_push(args) -> int:
+    branches = args.branch or [current_branch()]
+    if not all(branches):
+        return die("HEAD tidak di branch. Pakai --branch.")
+    url = git_text("remote", "get-url", args.remote)
+    print(f"Force-push {', '.join(branches)}{' + tags' if args.tags else ''} ke {args.remote} ({url}).")
+    warn("Ini menimpa history di remote. Collaborator harus clone ulang.")
+    if not confirm("", args.yes):
+        print("Batal.")
+        return 1
+    git("push", "--force-with-lease", args.remote, *branches)
+    if args.tags:
+        git("push", "--force", args.remote, "--tags")
+    print(c("32", "✓ Push selesai."))
+    print("Catatan: commit lama di refs/pull/* GitHub tidak bisa dihapus dari sisi kamu, "
+          "dan sidebar Contributors bisa butuh waktu buat update.")
+    return 0
+
+
+# ---------- parser ----------
+
+def build_parser() -> argparse.ArgumentParser:
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--patterns", action="append", type=Path, default=[],
+                        help="file .toml pola tambahan (bisa berkali-kali)")
+    common.add_argument("--include-bots", action="store_true",
+                        help="ikut proses bot non-AI (dependabot, github-actions, dll)")
+    common.add_argument("--range", help="batasi ke rev-range, mis. main~20..main (default: semua branch & tag lokal)")
+    common.add_argument("--name", help="nama pengganti (default: git config user.name)")
+    common.add_argument("--email", help="email pengganti (default: git config user.email)")
+
+    p = argparse.ArgumentParser(prog="gitclaim", description="Hapus jejak AI contributor dari history git.")
+    p.add_argument("--version", action="version", version=f"gitclaim {__version__}")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("scan", parents=[common], help="lapor commit yang ada jejak AI (read-only)")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_scan)
+
+    r = sub.add_parser("rewrite", parents=[common], help="rewrite history lokal (dengan backup)")
+    r.add_argument("--dry-run", action="store_true", help="tampilkan perubahan saja")
+    r.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
+    r.set_defaults(func=cmd_rewrite)
+
+    rs = sub.add_parser("restore", help="kembalikan refs dari backup")
+    rs.add_argument("backup", nargs="?", help="timestamp backup (default: terbaru)")
+    rs.add_argument("--list", action="store_true")
+    rs.set_defaults(func=cmd_restore)
+
+    pu = sub.add_parser("push", help="force-push hasil rewrite")
+    pu.add_argument("--remote", default="origin")
+    pu.add_argument("--branch", action="append", help="branch yang di-push (default: branch aktif)")
+    pu.add_argument("--tags", action="store_true", help="ikut force-push semua tag")
+    pu.add_argument("-y", "--yes", action="store_true")
+    pu.set_defaults(func=cmd_push)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        toplevel()
+        return args.func(args)
+    except GitError as e:
+        return die(str(e))
+    except KeyboardInterrupt:
+        return 130

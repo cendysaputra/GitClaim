@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gitclaim"
+version = "0.1.0"
+description = "Hapus jejak AI contributor dari history git, ubah kepemilikan commit ke kamu."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["git-filter-repo>=2.38"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+gitclaim = "gitclaim.cli:main"
+
+[tool.setuptools]
+packages = ["gitclaim"]
+
+[tool.setuptools.package-data]
+gitclaim = ["patterns.toml"]

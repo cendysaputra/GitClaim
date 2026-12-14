@@ -1,0 +1,49 @@
+# GitClaim
+
+CLI buat menghapus jejak AI contributor (Claude, Copilot, Devin, Cursor, Aider, Jules, Codex, dll) dari history git. Kepemilikan commit-nya dialihkan ke kamu.
+
+Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadata:
+
+- Author/committer AI diganti jadi identitas kamu (`git config user.name/email`).
+- Trailer `Co-authored-by:` milik AI dihapus. Co-author manusia tetap dipertahankan.
+- Baris seperti `🤖 Generated with [Claude Code]` dan `Claude-Session:` dihapus.
+- Bot non-AI (dependabot, github-actions) dilewati, kecuali kamu pakai `--include-bots`.
+
+## Install
+
+```bash
+pip install git+https://github.com/cendysaputra/GitClaim
+```
+
+## Pakai
+
+```bash
+gitclaim scan                 # lapor saja, read-only
+gitclaim rewrite --dry-run    # tampilkan before/after
+gitclaim rewrite              # backup otomatis lalu rewrite
+gitclaim push                 # force-push (--force-with-lease), pakai konfirmasi
+gitclaim restore              # balik ke backup terakhir (--list untuk lihat semua)
+```
+
+Opsi umum:
+
+- `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal.
+- `--name` / `--email`: identitas pengganti.
+- `--patterns file.toml`: pola tambahan, formatnya sama dengan `gitclaim/patterns.toml`.
+- `--include-bots`: ikut proses bot non-AI.
+- `scan --json`: output dalam format JSON.
+
+## Perlu diketahui
+
+- Rewrite mengubah hash commit yang diubah **dan semua commit sesudahnya**. Collaborator harus clone ulang atau rebase.
+- Signature GPG/SSH pada commit yang di-rewrite akan hilang.
+- GitHub menyimpan commit PR di `refs/pull/*` yang tidak bisa kamu hapus sendiri. Commit lama dari PR masih bisa diakses lewat URL PR-nya.
+- Sidebar Contributors di GitHub di-cache, jadi update-nya bisa butuh waktu.
+- Fork dan clone milik orang lain tetap menyimpan history lama.
+- Cek aturan repo atau kantor kamu soal disclosure penggunaan AI sebelum menghapus atribusinya.
+
+## Dev
+
+```bash
+pip install -e '.[dev]' && pytest
+```
