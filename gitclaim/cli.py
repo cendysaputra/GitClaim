@@ -27,7 +27,19 @@ from gitclaim.gitutil import (
     toplevel,
 )
 
-C = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+
+def use_color(stream=None, env=None) -> bool:
+    """Warna aktif di terminal; NO_COLOR mematikan, FORCE_COLOR memaksa (lihat no-color.org)."""
+    env = os.environ if env is None else env
+    if env.get("NO_COLOR"):
+        return False
+    if env.get("FORCE_COLOR"):
+        return True
+    stream = sys.stdout if stream is None else stream
+    return hasattr(stream, "isatty") and stream.isatty() and env.get("TERM") != "dumb"
+
+
+C = use_color()
 
 
 def c(code: str, s: str) -> str:
