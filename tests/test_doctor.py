@@ -1,0 +1,22 @@
+from gitclaim import doctor
+from gitclaim.detect import Rules
+
+from .helpers import sh
+
+
+def by_name(checks):
+    return {c.name: c for c in checks}
+
+
+def test_healthy_repo(repo):
+    checks = by_name(doctor.run(Rules.load()))
+    assert all(c.ok for c in checks.values()), [c for c in checks.values() if not c.ok]
+    assert checks["identitas"].detail == "Budi <budi@example.com>"
+
+
+def test_ai_identity_and_dirty_tree_are_flagged(repo):
+    sh("git", "config", "user.email", "noreply@anthropic.com", cwd=repo)
+    (repo / "a.txt").write_text("dirty")
+    checks = by_name(doctor.run(Rules.load()))
+    assert not checks["identitas"].ok
+    assert not checks["working tree"].ok

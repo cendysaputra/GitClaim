@@ -1,0 +1,50 @@
+"""Pemeriksaan lingkungan sebelum rewrite: git, git-filter-repo, identitas, status repo."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from gitclaim import rewrite
+from gitclaim.detect import Rules
+from gitclaim.gitutil import GitError, config, in_progress_operation, is_clean, is_shallow
+
+
+@dataclass
+class Check:
+    name: str
+    ok: bool
+    detail: str
+    fatal: bool = True  # False = cuma peringatan
+
+
+def run(rules: Rules, name: str | None = None, email: str | None = None) -> list[Check]:
+    checks: list[Check] = []
+
+    ver = rewrite.git_version()
+    ver_s = ".".join(map(str, ver)) or "?"
+    checks.append(Check("git", not ver or ver >= rewrite.MIN_GIT, f"versi {ver_s}"))
+
+    try:
+        import git_filter_repo  # noqa: F401
+        checks.append(Check("git-filter-repo", True, "terpasang"))
+    except ImportError:
+        checks.append(Check("git-filter-repo", False, "tidak ditemukan (pip install git-filter-repo)"))
+
+    name = name or config("user.name")
+    email = email or config("user.email")
+    if not name or not email:
+        checks.append(Check("identitas", False, "user.name/user.email belum di-set"))
+    elif rules.classify(name, email):
+        checks.append(Check("identitas", False, f"{name} <{email}> cocok dengan pola AI"))
+    else:
+        checks.append(Check("identitas", True, f"{name} <{email}>"))
+
+    try:
+        op = in_progress_operation()
+        checks.append(Check("operasi git", op is None, f"{op} belum selesai" if op else "tidak ada yang tertunda"))
+        checks.append(Check("working tree", is_clean(), "bersih" if is_clean() else "ada perubahan belum di-commit"))
+        shallow = is_shallow()
+        checks.append(Check("clone", not shallow, "shallow" if shallow else "lengkap"))
+    except GitError as e:
+        checks.append(Check("repo", False, str(e)))
+    return checks
