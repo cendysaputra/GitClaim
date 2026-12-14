@@ -612,6 +612,9 @@ def explain_match(text: str, rules: Rules) -> list[str]:
 
 def cmd_patterns(args: argparse.Namespace) -> int:
     rules = load_rules(args)
+    if args.tools:
+        print("\n".join(rules.tool_names))
+        return 0
     if args.match is not None:
         found = explain_match(args.match, rules)
         for line in found:
@@ -873,6 +876,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
     pt.add_argument("--json", action="store_true", help="output dalam format JSON")
+    pt.add_argument("--tools", action="store_true", help="nama tool saja, satu per baris (untuk script)")
     pt.add_argument("--match", metavar="TEKS",
                     help="cek apakah identitas ('Nama <email>'), trailer, atau baris pesan cocok dengan pola")
     pt.set_defaults(func=cmd_patterns)

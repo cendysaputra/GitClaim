@@ -192,3 +192,12 @@ def test_show_json_and_unknown_rev(repo, capsys):
     assert data["message"] == "docs: e\n"
     assert main(["show", "bukan-rev"]) == 2
     assert "bukan commit" in capsys.readouterr().err
+
+
+def test_patterns_tools_lists_names_only(capsys):
+    assert main(["patterns", "--tools"]) == 0
+    names = capsys.readouterr().out.split()
+    assert names == sorted(names)
+    assert {"claude", "copilot", "umum"} <= set(names)
+    assert main(["patterns", "--tools", "--exclude", "claude"]) == 0
+    assert "claude" not in capsys.readouterr().out.split()
