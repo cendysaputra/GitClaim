@@ -543,17 +543,20 @@ def cmd_patterns(args: argparse.Namespace) -> int:
 
 
 def cmd_config(args: argparse.Namespace) -> int:
+    root = repo_root_or_none()
     if args.action == "path":
         print(f"user: {cfgmod.user_config_path()}")
-        print(f"repo: {Path(toplevel()) / cfgmod.REPO_FILE}")
+        print(f"repo: {Path(root) / cfgmod.REPO_FILE if root else '(tidak di dalam repo git)'}")
         return 0
     if args.action == "init":
-        path = cfgmod.user_config_path() if args.user else Path(toplevel()) / cfgmod.REPO_FILE
+        if not args.user and not root:
+            return die("Tidak di dalam repo git. Pakai --user untuk config user.")
+        path = cfgmod.user_config_path() if args.user else Path(str(root)) / cfgmod.REPO_FILE
         if not cfgmod.init(path):
             return die(f"{path} sudah ada, tidak ditimpa.")
         print(c("32", f"✓ Template config ditulis ke {path}"))
         return 0
-    cfg = cfgmod.load(toplevel())
+    cfg = cfgmod.load(root)
     if args.json:
         print(json.dumps({k: {"value": v, "source": str(cfg.sources[k])} for k, v in cfg.values.items()}, indent=2))
         return 0

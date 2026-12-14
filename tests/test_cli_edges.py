@@ -85,3 +85,15 @@ def test_repo_without_commits_is_a_clear_error(empty_repo, capsys):
     err = capsys.readouterr().err
     assert "belum punya commit" in err
     assert "usage: git rev-list" not in err
+
+
+def test_config_works_outside_a_repo(tmp_path, monkeypatch, capsys, isolated_user_config):
+    monkeypatch.chdir(tmp_path)
+    assert main(["config", "path"]) == 0
+    out = capsys.readouterr().out
+    assert str(isolated_user_config) in out and "tidak di dalam repo git" in out
+    assert main(["config", "init"]) == 2
+    assert "--user" in capsys.readouterr().err
+    assert main(["config", "init", "--user"]) == 0
+    assert main(["config"]) == 0
+    assert "Tidak ada config" in capsys.readouterr().out.splitlines()[-1]
