@@ -618,11 +618,19 @@ def ensure_utf8_output() -> None:
                 pass
 
 
+def repo_root_or_none() -> str | None:
+    """Root repo kalau sedang di dalam repo git; None di luar (perintah seperti `patterns` tetap jalan)."""
+    try:
+        return toplevel()
+    except GitError:
+        return None
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8_output()
     args = build_parser().parse_args(argv)
     try:
-        apply_config(args, cfgmod.load(toplevel()))
+        apply_config(args, cfgmod.load(repo_root_or_none()))
         return args.func(args)
     except (GitError, PatternError, cfgmod.ConfigError) as e:
         return die(str(e))

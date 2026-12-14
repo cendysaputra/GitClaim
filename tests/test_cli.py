@@ -382,3 +382,15 @@ def test_doctor_json(repo, capsys):
     checks = json.loads(capsys.readouterr().out)
     assert {"name", "ok", "detail", "fatal"} <= set(checks[0])
     assert any(ch["name"] == "git-filter-repo" for ch in checks)
+
+
+def test_patterns_works_outside_a_repo(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert main(["patterns"]) == 0
+    assert "claude" in capsys.readouterr().out
+
+
+def test_scan_outside_a_repo_still_fails_cleanly(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert main(["scan"]) == 2
+    assert "not a git repository" in capsys.readouterr().err
