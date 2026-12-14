@@ -4,7 +4,7 @@
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
-pip install -e '.[dev]' ruff
+pip install -e '.[dev]'
 ```
 
 Butuh Python 3.11+ dan git 2.36+.
@@ -13,10 +13,11 @@ Butuh Python 3.11+ dan git 2.36+.
 
 ```bash
 ruff check .
+mypy
 pytest
 ```
 
-CI menjalankan hal yang sama di Linux, Windows, dan macOS.
+Atau sekaligus: `make check`. CI menjalankan hal yang sama di Linux, Windows, dan macOS.
 
 ## Menambah pola tool AI
 
