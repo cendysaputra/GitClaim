@@ -21,6 +21,8 @@ identities = [
   'amazon-q-developer',
   'sweep-ai',
   'openhands@all-hands\.dev',
+  'lovable-dev\[bot\]',
+  'factory-droid\[bot\]',
 ]
 
 # Trailer yang dihapus kalau nilainya identitas AI di atas (case-insensitive).

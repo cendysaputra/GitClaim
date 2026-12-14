@@ -1,3 +1,5 @@
+import pytest
+
 from gitclaim.detect import Meta, Rules, clean_message, transform
 
 from .helpers import ME
@@ -72,3 +74,27 @@ def test_aider_subject_prefix_is_removed():
 
 def test_prefix_alone_is_not_stripped_to_empty_subject():
     assert clean_message("aider:\n", Rules.load())[0] == "aider:\n"
+
+
+@pytest.mark.parametrize("name,email", [
+    ("Claude", "noreply@anthropic.com"),
+    ("claude[bot]", "209825114+claude[bot]@users.noreply.github.com"),
+    ("Copilot", "198982749+Copilot@users.noreply.github.com"),
+    ("devin-ai-integration[bot]", "158243242+devin-ai-integration[bot]@users.noreply.github.com"),
+    ("Cursor Agent", "cursoragent@cursor.com"),
+    ("Budi (aider)", "budi@example.com"),
+    ("google-labs-jules[bot]", "161369871+google-labs-jules[bot]@users.noreply.github.com"),
+    ("lovable-dev[bot]", "lovable-dev[bot]@users.noreply.github.com"),
+    ("factory-droid[bot]", "factory-droid[bot]@users.noreply.github.com"),
+])
+def test_known_ai_identities(name, email):
+    assert Rules.load().classify(name, email) == "ai"
+
+
+@pytest.mark.parametrize("name,email", [
+    ("Budi", "budi@example.com"),
+    ("Claude Monet", "claude.monet@example.com"),
+    ("GitHub", "noreply@github.com"),
+])
+def test_humans_and_github_are_not_ai(name, email):
+    assert Rules.load().classify(name, email) is None
