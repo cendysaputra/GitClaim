@@ -148,3 +148,22 @@ def test_backup_verify_reports_each_backup(repo, capsys):
     assert f"✗ {bad}  bundle tidak ada" in out
     assert main(["backup", "verify", good]) == 0
     assert main(["backup", "verify", "19990101-000000"]) == 2
+
+
+def test_scan_output_writes_the_report_to_a_file(repo, tmp_path, capsys):
+    import json
+
+    target = tmp_path / "laporan.json"
+    assert main(["--color", "always", "scan", "--format", "json", "-o", str(target)]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert f"Laporan ditulis ke {target}" in captured.err
+    assert len(json.loads(target.read_text("utf-8"))) == 3
+    text = tmp_path / "laporan.txt"
+    assert main(["--color", "always", "scan", "--output", str(text)]) == 0
+    assert "\033[" not in text.read_text("utf-8")
+
+
+def test_scan_output_to_a_missing_folder_is_a_clean_error(repo, tmp_path, capsys):
+    assert main(["scan", "-o", str(tmp_path / "tidak-ada" / "x.md")]) == 2
+    assert "Tidak bisa menulis" in capsys.readouterr().err

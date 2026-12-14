@@ -283,6 +283,23 @@ def markdown_report(commits: list[Commit], hits: CommitHits, tag_hits: TagHits) 
 
 
 def cmd_scan(args: argparse.Namespace) -> int:
+    if args.output is None:
+        return scan_report(args)
+    global C
+    color, C = C, False  # kode warna tidak ikut masuk ke file
+    try:
+        with open(args.output, "w", encoding="utf-8", newline="") as f, contextlib.redirect_stdout(f):
+            code = scan_report(args)
+    except OSError as e:
+        raise CliError(f"Tidak bisa menulis {args.output}: {e.strerror}") from None
+    finally:
+        C = color
+    if not args.quiet:
+        print(f"Laporan ditulis ke {args.output}", file=sys.stderr)
+    return code
+
+
+def scan_report(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
     commits, hits = analyze(args, rules, me)
@@ -765,6 +782,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true", help="sama dengan --format json")
     s.add_argument("--summary", action="store_true", help="ringkasan per tool AI saja")
     s.add_argument("--check", action="store_true", help="exit code 1 kalau ada jejak AI (untuk CI)")
+    s.add_argument("-o", "--output", type=Path, metavar="FILE", help="tulis laporan ke file, bukan ke layar")
     s.add_argument("-q", "--quiet", action="store_true", help="tanpa output; pakai bersama --check")
     s.set_defaults(func=cmd_scan)
 
