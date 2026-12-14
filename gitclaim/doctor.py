@@ -61,7 +61,10 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         state = hook.status()
         detail = {"installed": "terpasang", "foreign": "ada hook commit-msg lain",
                   "absent": "belum dipasang (gitclaim hook install)"}[state]
-        checks.append(Check("hook commit-msg", state == "installed", detail, fatal=False))
+        stale = hook.python_missing()
+        if stale:
+            detail = "terpasang, tapi Python-nya sudah tidak ada (pasang ulang: gitclaim hook install)"
+        checks.append(Check("hook commit-msg", state == "installed" and not stale, detail, fatal=False))
     except GitError as e:
         checks.append(Check("repo", False, str(e)))
     return checks

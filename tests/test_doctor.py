@@ -60,3 +60,17 @@ def test_outside_a_repo(tmp_path, monkeypatch):
 def test_repo_without_commits_is_flagged(empty_repo):
     check = by_name(doctor.run(Rules.load()))["commit"]
     assert not check.ok and "belum punya commit" in check.detail
+
+
+def test_hook_with_a_deleted_python_is_flagged(repo):
+    import sys
+    from pathlib import Path
+
+    from gitclaim import hook
+
+    path = hook.install()
+    assert not hook.python_missing()
+    path.write_text(path.read_text().replace(Path(sys.executable).as_posix(), "/nonexistent/python"))
+    assert hook.python_missing()
+    check = by_name(doctor.run(Rules.load()))["hook commit-msg"]
+    assert not check.ok and "sudah tidak ada" in check.detail
