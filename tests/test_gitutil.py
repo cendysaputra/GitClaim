@@ -78,3 +78,16 @@ def test_read_tags_reads_many_annotated_tags_at_once(repo):
 
 def test_cat_batch_of_nothing():
     assert gitutil.cat_batch([]) == []
+
+
+def test_read_commit_accepts_any_rev(repo):
+    import pytest
+
+    from gitclaim.gitutil import GitError, read_commit
+
+    head = read_commit("HEAD")
+    assert head.sha == sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert read_commit("v1").sha == head.sha
+    assert read_commit("HEAD~4").meta.message.startswith("init")
+    with pytest.raises(GitError, match="bukan commit"):
+        read_commit("tidak-ada")

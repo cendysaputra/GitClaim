@@ -145,6 +145,14 @@ def read_commits(scope: list[str]) -> list[Commit]:
     return [parse_raw_commit(sha, raw) for sha, raw in zip(shas, cat_batch(shas), strict=True)]
 
 
+def read_commit(rev: str) -> Commit:
+    """Satu commit dari nama rev apa pun (sha, branch, HEAD~2, tag)."""
+    sha = git_text("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}", check=False)
+    if not sha:
+        raise GitError(f"'{rev}' bukan commit di repo ini.")
+    return parse_raw_commit(sha, cat_batch([sha])[0])
+
+
 @dataclass
 class TagObj:
     """Tag annotated (lightweight tag tidak punya tagger/pesan, jadi tidak dibaca)."""
