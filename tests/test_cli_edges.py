@@ -201,3 +201,16 @@ def test_patterns_tools_lists_names_only(capsys):
     assert {"claude", "copilot", "umum"} <= set(names)
     assert main(["patterns", "--tools", "--exclude", "claude"]) == 0
     assert "claude" not in capsys.readouterr().out.split()
+
+
+def test_second_rewrite_is_a_no_op(repo, capsys):
+    from gitclaim import backup
+
+    assert main(["rewrite", "--yes"]) == 0
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    backups = backup.list_backups()
+    capsys.readouterr()
+    assert main(["rewrite", "--yes"]) == 0
+    assert "Tidak ada jejak AI" in capsys.readouterr().out
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
+    assert backup.list_backups() == backups  # tidak ada backup baru kalau tidak ada yang diubah
