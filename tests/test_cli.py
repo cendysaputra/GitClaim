@@ -334,3 +334,16 @@ def test_restore_dry_run_changes_nothing(repo, capsys):
     out = capsys.readouterr().out
     assert "refs/heads/main" in out and "akan dikembalikan" in out
     assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
+
+
+def test_backup_prune_rejects_negative_keep(repo):
+    with pytest.raises(SystemExit) as e:
+        main(["backup", "prune", "--keep", "-1"])
+    assert e.value.code == 2
+
+
+def test_backup_list_shows_ref_count(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    main(["backup", "list"])
+    assert " ref, " in capsys.readouterr().out

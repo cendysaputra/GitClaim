@@ -434,7 +434,7 @@ def cmd_backup(args: argparse.Namespace) -> int:
         for ts in names:
             size = backup.bundle_path(ts)
             kb = f"{size.stat().st_size / 1024:.0f} KB" if size.exists() else "tanpa bundle"
-            print(f"{ts}  ({kb})")
+            print(f"{ts}  {len(backup.saved_refs(ts))} ref, {kb}")
         if not names:
             print("Belum ada backup.")
         return 0
@@ -483,6 +483,13 @@ def cmd_push(args: argparse.Namespace) -> int:
 
 
 # ---------- parser ----------
+
+def non_negative(value: str) -> int:
+    n = int(value)
+    if n < 0:
+        raise argparse.ArgumentTypeError("harus 0 atau lebih")
+    return n
+
 
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
@@ -551,7 +558,7 @@ def build_parser() -> argparse.ArgumentParser:
     bsub = b.add_subparsers(dest="action", required=True)
     bsub.add_parser("list", help="daftar backup")
     bp = bsub.add_parser("prune", help="hapus backup lama")
-    bp.add_argument("--keep", type=int, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
+    bp.add_argument("--keep", type=non_negative, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
     bd = bsub.add_parser("drop", help="hapus satu backup")
     bd.add_argument("backup", help="timestamp backup")
     bd.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
