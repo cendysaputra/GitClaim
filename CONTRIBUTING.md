@@ -19,6 +19,19 @@ pytest
 
 Atau sekaligus: `make check`. CI menjalankan hal yang sama di Linux, Windows, dan macOS.
 
+## Peta kode
+
+| File | Isi |
+| --- | --- |
+| `gitclaim/cli.py` | parser argparse dan satu fungsi `cmd_*` per perintah |
+| `gitclaim/detect.py` | pola, deteksi jejak AI, dan pembersihan pesan (tanpa git) |
+| `gitclaim/report.py` | format laporan: JSON, CSV, markdown, diff pesan |
+| `gitclaim/gitutil.py` | pemanggilan git dan pembacaan commit/tag |
+| `gitclaim/rewrite.py` | rewrite lewat git-filter-repo |
+| `gitclaim/backup.py` | backup, verify, dan restore refs |
+| `gitclaim/doctor.py` | pemeriksaan sebelum rewrite |
+| `gitclaim/config.py`, `dates.py`, `hook.py`, `mailmap.py`, `completion.py` | fitur pendukung |
+
 ## Menambah pola tool AI
 
 1. Tambahkan section `[tools.<nama>]` di `gitclaim/patterns.toml`
