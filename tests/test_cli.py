@@ -507,6 +507,19 @@ def test_config_until_applies_when_flag_is_missing(empty_repo, capsys):
     assert len(json.loads(capsys.readouterr().out)) == 2
 
 
+def test_scan_json_and_csv_carry_the_date(empty_repo, capsys):
+    import csv
+    import io
+
+    r = empty_repo
+    commit(r, "a.txt", "a\n\nCo-authored-by: Claude <noreply@anthropic.com>", date="2025-03-04T05:06:07+07:00")
+    assert main(["scan", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)[0]["date"] == "2025-03-03T22:06:07Z"
+    assert main(["scan", "--format", "csv"]) == 0
+    rows = list(csv.DictReader(io.StringIO(capsys.readouterr().out)))
+    assert rows[0]["date"] == "2025-03-03T22:06:07Z"
+
+
 def test_since_rejects_bad_dates(repo):
     with pytest.raises(SystemExit) as e:
         main(["scan", "--since", "kemarin"])

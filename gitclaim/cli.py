@@ -12,6 +12,7 @@ import re
 import sys
 from collections.abc import Mapping
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import IO
 
@@ -226,15 +227,20 @@ def subject(message: str, width: int | None = None) -> str:
     return line
 
 
+def iso_date(timestamp: int) -> str:
+    """Unix timestamp → ISO 8601 UTC, mis. 2026-01-31T09:00:00Z."""
+    return datetime.fromtimestamp(timestamp, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def scan_items(hits: CommitHits, tag_hits: TagHits) -> list[dict[str, object]]:
     """Hasil scan sebagai list dict (dipakai --json)."""
     return [
-        {"kind": "commit", "sha": cm.sha, "subject": subject(cm.meta.message),
+        {"kind": "commit", "sha": cm.sha, "date": iso_date(cm.committed_at), "subject": subject(cm.meta.message),
          "author": ident(cm.meta, "author"), "committer": ident(cm.meta, "committer"),
          "tools": ch.tools, "reasons": [str(r) for r in ch.reasons], "signed": cm.signed}
         for cm, ch in hits
     ] + [
-        {"kind": "tag", "name": t.name, "sha": t.sha, "subject": subject(t.message),
+        {"kind": "tag", "name": t.name, "sha": t.sha, "date": iso_date(t.tagged_at), "subject": subject(t.message),
          "tagger": f"{t.tagger_name} <{t.tagger_email}>", "tools": ch.tools,
          "reasons": [str(r) for r in ch.reasons], "signed": t.signed}
         for t, ch in tag_hits
@@ -256,7 +262,7 @@ def print_details(hits: CommitHits, tag_hits: TagHits) -> None:
         print("\nLanjut: gitclaim rewrite --dry-run")
 
 
-CSV_FIELDS = ["kind", "sha", "name", "subject", "author", "committer", "tagger", "tools", "reasons", "signed"]
+CSV_FIELDS = ["kind", "sha", "date", "name", "subject", "author", "committer", "tagger", "tools", "reasons", "signed"]
 
 
 def write_csv(items: list[dict[str, object]], stream: IO[str]) -> None:
