@@ -58,3 +58,12 @@ def test_restore_falls_back_to_the_bundle(repo):
     assert backup.list_backups() == [ts]
     assert "refs/heads/main" in backup.restore(ts)
     assert sh("git", "rev-parse", "main", cwd=repo) == head
+
+
+def test_plan_restore_reads_a_bundle_without_importing_it(repo):
+    ts = backup.create()
+    for ref in backup.saved_refs(ts):
+        sh("git", "update-ref", "-d", f"{backup.NS}/{ts}/{ref.removeprefix('refs/')}", cwd=repo)
+    commit(repo, "z.txt", "after backup")
+    assert [ref for ref, _, _ in backup.plan_restore(ts)] == ["refs/heads/main"]
+    assert sh("git", "for-each-ref", backup.NS, cwd=repo) == ""

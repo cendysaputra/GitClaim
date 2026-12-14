@@ -80,12 +80,15 @@ def saved_refs(ts: str) -> dict[str, str]:
     prefix = f"{NS}/{ts}/"
     out = git_text("for-each-ref", "--format=%(refname) %(objectname)", prefix)
     pairs = (line.split() for line in out.splitlines() if line)
-    return {"refs/" + ref.removeprefix(prefix): sha for ref, sha in pairs}
+    saved = {"refs/" + ref.removeprefix(prefix): sha for ref, sha in pairs}
+    if not saved and bundle_path(ts).exists():  # refs hilang, baca isi bundle tanpa mengimpornya
+        heads = git_text("bundle", "list-heads", str(bundle_path(ts)))
+        saved = {ref: sha for sha, ref in (line.split() for line in heads.splitlines() if line)}
+    return saved
 
 
 def plan_restore(ts: str) -> list[tuple[str, str | None, str]]:
-    """(ref, sha sekarang atau None, sha di backup) untuk ref yang akan berubah."""
-    recover(ts)
+    """(ref, sha sekarang atau None, sha di backup) untuk ref yang akan berubah. Tidak mengubah apa pun."""
     current = dict(line.split()[::-1] for line in
                    git_text("for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/tags")
                    .splitlines() if line)
