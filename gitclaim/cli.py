@@ -12,6 +12,7 @@ from typing import IO
 
 from gitclaim import __version__, backup, doctor, hook, mailmap, rewrite
 from gitclaim import config as cfgmod
+from gitclaim.dates import parse_since
 from gitclaim.detect import Change, Meta, PatternError, Rules, clean_message, transform, transform_tag
 from gitclaim.gitutil import (
     Commit,
@@ -108,6 +109,8 @@ def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
 
 def analyze(args: argparse.Namespace, rules: Rules, me: tuple[str, str]) -> tuple[list[Commit], CommitHits]:
     commits = read_commits(scope_of(args))
+    if args.since is not None:
+        commits = [cm for cm in commits if cm.committed_at >= args.since]
     hits = []
     for cm in commits:
         ch = transform(cm.meta, rules, *me)
@@ -125,6 +128,8 @@ def analyze_tags(args: argparse.Namespace, rules: Rules, me: tuple[str, str]) ->
         return []
     hits = []
     for t in read_tags():
+        if args.since is not None and t.tagged_at < args.since:
+            continue
         ch = transform_tag(t.tagger_name, t.tagger_email, t.message, rules, *me)
         if ch.changed:
             hits.append((t, ch))
@@ -290,7 +295,8 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     ts = backup.create()
     print(f"Backup dibuat: {ts}  (balikin: gitclaim restore {ts})")
     repo = toplevel()
-    changed, changed_tags = rewrite.run(repo, scope_of(args), rules, *me, tags=tags_in_scope(args))
+    changed, changed_tags = rewrite.run(repo, scope_of(args), rules, *me, tags=tags_in_scope(args),
+                                        since=args.since)
     if current_branch():
         git("reset", "--hard", "-q", "HEAD")
 
@@ -499,6 +505,13 @@ def cmd_push(args: argparse.Namespace) -> int:
 
 # ---------- parser ----------
 
+def since_date(value: str) -> int:
+    try:
+        return parse_since(value)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
+
+
 def non_negative(value: str) -> int:
     n = int(value)
     if n < 0:
@@ -516,6 +529,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="hanya proses tool ini (koma atau berkali-kali), mis. --only claude,copilot")
     common.add_argument("--exclude", action="append", metavar="TOOL", help="lewati tool ini")
     common.add_argument("--range", help="batasi ke rev-range, mis. main~20..main (default: semua branch & tag lokal)")
+    common.add_argument("--since", type=since_date, metavar="TANGGAL",
+                        help="hanya commit/tag sejak tanggal ini (ISO 8601, mis. 2026-01-31, atau @unix)")
     common.add_argument("--no-tags", action="store_true",
                         help="jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru)")
     common.add_argument("--name", help="nama pengganti (default: git config user.name)")

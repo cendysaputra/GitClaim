@@ -133,18 +133,21 @@ class TagObj:
     tagger_email: str
     message: str
     signed: bool
+    tagged_at: int = 0  # unix timestamp tagger
 
 
 def parse_raw_tag(name: str, sha: str, raw: bytes) -> TagObj:
     head, _, body = raw.partition(b"\n\n")
     tn = te = ""
+    when = 0
     for line in head.split(b"\n"):
         m = IDENT_RE.match(_decode(line))
         if m and m.group(1) == "tagger":
-            tn, te = m.group(2), m.group(3)
+            tn, te, when = m.group(2), m.group(3), int(m.group(4))
     message = _decode(body)
     signed = "-----BEGIN PGP SIGNATURE-----" in message or "-----BEGIN SSH SIGNATURE-----" in message
-    return TagObj(name=name, sha=sha, tagger_name=tn, tagger_email=te, message=message, signed=signed)
+    return TagObj(name=name, sha=sha, tagger_name=tn, tagger_email=te, message=message, signed=signed,
+                  tagged_at=when)
 
 
 def read_tags() -> list[TagObj]:

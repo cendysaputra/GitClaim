@@ -65,8 +65,17 @@ def _restore_remotes(before: list[tuple[str, str]]) -> list[str]:
     return restored
 
 
-def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, tags: bool = True) -> tuple[int, int]:
-    """Rewrite commit (dan tag annotated kalau `tags`). Return (jumlah commit, jumlah tag) yang diubah."""
+def _timestamp(date: bytes | None) -> int:
+    """b"1700000000 +0700" (format filter-repo) → 1700000000."""
+    return int(date.split()[0]) if date else 0
+
+
+def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, tags: bool = True,
+        since: int | None = None) -> tuple[int, int]:
+    """Rewrite commit (dan tag annotated kalau `tags`). Return (jumlah commit, jumlah tag) yang diubah.
+
+    Dengan `since`, hanya commit/tag dengan tanggal committer/tagger >= since yang metadatanya diubah.
+    """
     import git_filter_repo as fr
 
     changed = 0
@@ -74,6 +83,8 @@ def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, t
 
     def commit_callback(commit: Any, _metadata: Any) -> None:
         nonlocal changed
+        if since is not None and _timestamp(commit.committer_date) < since:
+            return
         meta = Meta(
             _d(commit.author_name), _d(commit.author_email),
             _d(commit.committer_name), _d(commit.committer_email),
@@ -89,7 +100,7 @@ def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, t
 
     def tag_callback(tag: Any, _metadata: Any) -> None:
         nonlocal changed_tags
-        if not tags:
+        if not tags or (since is not None and _timestamp(tag.tagger_date) < since):
             return
         ch = transform_tag(_d(tag.tagger_name or b""), _d(tag.tagger_email or b""), _d(tag.message),
                            rules, me_name, me_email)

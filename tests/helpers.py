@@ -14,7 +14,7 @@ def sh(*args, cwd, env=None):
                           env={**os.environ, **(env or {})}).stdout.strip()
 
 
-def commit(repo, fname, msg, author=None, committer=None):
+def commit(repo, fname, msg, author=None, committer=None, date=None):
     (repo / fname).write_text(fname)
     sh("git", "add", fname, cwd=repo)
     env = {}
@@ -22,6 +22,8 @@ def commit(repo, fname, msg, author=None, committer=None):
         env.update(GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1])
     if committer:
         env.update(GIT_COMMITTER_NAME=committer[0], GIT_COMMITTER_EMAIL=committer[1])
+    if date:
+        env.update(GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
     sh("git", "commit", "-q", "-m", msg, cwd=repo, env=env)
 
 

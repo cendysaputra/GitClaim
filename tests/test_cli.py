@@ -394,3 +394,22 @@ def test_scan_outside_a_repo_still_fails_cleanly(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["scan"]) == 2
     assert "not a git repository" in capsys.readouterr().err
+
+
+def test_since_limits_scan_and_rewrite(empty_repo, capsys):
+    r = empty_repo
+    trailer = "\n\nCo-authored-by: Claude <noreply@anthropic.com>"
+    commit(r, "old.txt", "old" + trailer, date="2020-01-01T00:00:00+00:00")
+    commit(r, "new.txt", "new" + trailer, date="2025-01-01T00:00:00+00:00")
+    assert main(["scan", "--json", "--since", "2024-01-01T00:00+00:00"]) == 0
+    assert [i["subject"] for i in json.loads(capsys.readouterr().out)] == ["new"]
+    assert main(["rewrite", "--yes", "--since", "2024-01-01T00:00+00:00"]) == 0
+    bodies = sh("git", "log", "--format=%s|%b", cwd=r)
+    assert "old|Co-authored-by: Claude" in bodies
+    assert "new|Co-authored-by" not in bodies
+
+
+def test_since_rejects_bad_dates(repo):
+    with pytest.raises(SystemExit) as e:
+        main(["scan", "--since", "kemarin"])
+    assert e.value.code == 2
