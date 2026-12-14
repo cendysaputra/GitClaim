@@ -9,6 +9,7 @@ from gitclaim.detect import Rules
 from gitclaim.gitutil import (
     GitError,
     config,
+    git_text,
     in_progress_operation,
     is_clean,
     is_shallow,
@@ -65,6 +66,10 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         if stale:
             detail = "terpasang, tapi Python-nya sudah tidak ada (pasang ulang: gitclaim hook install)"
         checks.append(Check("hook commit-msg", state == "installed" and not stale, detail, fatal=False))
+        remotes = git_text("remote").split()
+        checks.append(Check("remote", bool(remotes),
+                            ", ".join(remotes) if remotes else "belum ada (rewrite tetap bisa, push butuh remote)",
+                            fatal=False))
     except GitError as e:
         checks.append(Check("repo", False, str(e)))
     return checks

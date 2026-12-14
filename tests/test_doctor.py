@@ -75,3 +75,13 @@ def test_hook_with_a_deleted_python_is_flagged(repo):
     assert hook.python_missing()
     check = by_name(doctor.run(Rules.load()))["hook commit-msg"]
     assert not check.ok and "sudah tidak ada" in check.detail
+
+
+def test_remote_is_reported_but_never_fatal(repo):
+    check = by_name(doctor.run(Rules.load()))["remote"]
+    assert not check.ok and not check.fatal
+    assert "push butuh remote" in check.detail
+    sh("git", "remote", "add", "origin", "https://example.com/x.git", cwd=repo)
+    sh("git", "remote", "add", "fork", "https://example.com/y.git", cwd=repo)
+    check = by_name(doctor.run(Rules.load()))["remote"]
+    assert check.ok and check.detail == "fork, origin"
