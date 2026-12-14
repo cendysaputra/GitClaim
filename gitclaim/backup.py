@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from gitclaim.gitutil import git, git_text, local_refs
+from gitclaim.gitutil import git, git_text
 
 NS = "refs/gitclaim/backup"
 
@@ -17,10 +17,11 @@ def create() -> str:
     while ts in existing:  # dua backup di detik yang sama
         n += 1
         ts = f"{base}-{n}"
-    refs = local_refs()
-    for ref in refs:
-        sha = git_text("rev-parse", ref)
-        git("update-ref", f"{NS}/{ts}/{ref.removeprefix('refs/')}", sha)
+    out = git_text("for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/tags")
+    current = dict(line.split() for line in out.splitlines() if line)
+    refs = list(current)
+    updates = "".join(f"create {NS}/{ts}/{ref.removeprefix('refs/')} {sha}\n" for ref, sha in current.items())
+    git("update-ref", "--stdin", input=updates.encode())
     bundle = bundle_path(ts)
     bundle.parent.mkdir(exist_ok=True)
     git("bundle", "create", str(bundle), *refs)
