@@ -13,12 +13,31 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `scan --json` memuat `kind`, author, committer, dan tag.
 - Pesan error yang jelas untuk file pola yang hilang, rusak, atau berisi regex tidak valid.
 - CI GitHub Actions: lint (ruff) dan test di Linux, Windows, macOS.
+- `scan --format markdown`, `scan --summary` (ringkasan per tool) dan `scan --check` untuk CI.
+- `--only` / `--exclude` untuk membatasi tool AI yang diproses; pola dikelompokkan per tool.
+- `gitclaim patterns` menampilkan pola yang aktif.
+- `gitclaim backup list|prune|drop` untuk mengelola backup.
+- `gitclaim push --all`, `--dry-run`, dan pengecekan remote.
+- File config `.gitclaim.toml` (repo) dan config user, plus `gitclaim config show|path|init`.
+- `gitclaim mailmap` sebagai alternatif tanpa rewrite.
+- `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru.
+- Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`).
+- `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite.
+- `FORCE_COLOR` dan `TERM=dumb` dihormati untuk output berwarna.
 
 ### Fixed
 
 - Pesan yang isinya cuma trailer AI tidak lagi kembali ke trailer itu sendiri.
 - Baris kosong hanya dirapikan di titik penghapusan; spasi lain di pesan tidak diubah.
 - Pesan commit dengan line ending CRLF dibersihkan dengan benar.
+- Rewrite ditolak saat merge/rebase belum selesai dan di shallow clone.
+- Backup dalam detik yang sama tidak saling menimpa.
+- Konsol non-UTF-8 (Windows lama) tidak lagi crash saat mencetak simbol.
+- Subject panjang dipotong dengan `…`.
+
+### Changed
+
+- Exit code 2 untuk error; 1 hanya untuk temuan (`--check`, `doctor`) atau konfirmasi yang dibatalkan.
 
 ## [0.1.0]
 
