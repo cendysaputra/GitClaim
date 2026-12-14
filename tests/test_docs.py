@@ -42,3 +42,11 @@ def test_pre_commit_hooks_point_at_real_commands():
         assert argv[0] == "gitclaim" and argv[1] in sub.choices
         files = ["MSG"] if "pass_filenames: true" in block else []
         sub.choices[argv[1]].parse_args([*argv[2:], *files])
+
+
+def test_contributing_maps_every_module():
+    root = Path(__file__).resolve().parents[1]
+    contributing = (root / "CONTRIBUTING.md").read_text("utf-8")
+    modules = [p.name for p in (root / "gitclaim").glob("*.py") if not p.name.startswith("__")]
+    missing = [m for m in modules if f"`{m}`" not in contributing and f"`gitclaim/{m}`" not in contributing]
+    assert not missing, missing
