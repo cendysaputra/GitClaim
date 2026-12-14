@@ -257,6 +257,28 @@ def cmd_restore(args) -> int:
     return 0
 
 
+def cmd_patterns(args) -> int:
+    rules = load_rules(args)
+    groups = {"identities": rules.ai_ids, "message_lines": rules.message_lines,
+              "subject_prefixes": rules.subject_prefixes}
+    if args.json:
+        out = {t: {k: [p.pattern for tool, p in v if tool == t] for k, v in groups.items()} for t in rules.tool_names}
+        out = {t: {k: v for k, v in d.items() if v} for t, d in out.items()}
+        print(json.dumps({"tools": out, "trailer_keys": sorted(rules.trailer_keys),
+                          "bots": [p.pattern for p in rules.bot_ids]}, ensure_ascii=False, indent=2))
+        return 0
+    for tool in rules.tool_names:
+        print(c("1", tool))
+        for key, items in groups.items():
+            for t, p in items:
+                if t == tool:
+                    print(f"    {key:<17} {p.pattern}")
+    print(c("1", "trailer"), ", ".join(sorted(rules.trailer_keys)))
+    print(c("1", "bot") + (" (aktif)" if rules.include_bots else " (pakai --include-bots)"),
+          ", ".join(p.pattern for p in rules.bot_ids))
+    return 0
+
+
 def cmd_backup(args) -> int:
     if args.action == "list":
         names = backup.list_backups()
@@ -346,6 +368,10 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("backup", nargs="?", help="timestamp backup (default: terbaru)")
     rs.add_argument("--list", action="store_true")
     rs.set_defaults(func=cmd_restore)
+
+    pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
+    pt.add_argument("--json", action="store_true")
+    pt.set_defaults(func=cmd_patterns)
 
     b = sub.add_parser("backup", help="kelola backup (list, prune, drop)")
     bsub = b.add_subparsers(dest="action", required=True)

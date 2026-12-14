@@ -214,3 +214,16 @@ def test_exclude_skips_a_tool(repo, capsys):
 def test_unknown_tool_is_an_error(repo, capsys):
     assert main(["scan", "--only", "nope"]) == 1
     assert "Tool tidak dikenal" in capsys.readouterr().err
+
+
+def test_patterns_command_lists_tools(repo, capsys):
+    assert main(["patterns"]) == 0
+    out = capsys.readouterr().out
+    assert "claude" in out and "noreply@anthropic" in out and "co-authored-by" in out
+
+
+def test_patterns_json_respects_only(repo, capsys):
+    assert main(["patterns", "--json", "--only", "aider"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert list(data["tools"]) == ["aider"]
+    assert data["tools"]["aider"]["subject_prefixes"] == ["^aider:\\s*"]
