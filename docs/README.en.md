@@ -13,6 +13,8 @@ Your code is **not** changed and no commit is dropped. Only metadata is rewritte
 - Annotated tags are cleaned too: AI taggers are replaced and AI trailers removed.
 - Attribution lines such as `🤖 Generated with [Claude Code]` are removed.
 - Non-AI bots (dependabot, github-actions) are skipped unless you pass `--include-bots`.
+- Review bots (CodeRabbit, Sourcery, Greptile, Ellipsis, Qodo Merge, Copilot code review) are covered too:
+  accepting one of their suggestions on GitHub adds a `Co-authored-by:` trailer for the bot.
 
 ## Install
 

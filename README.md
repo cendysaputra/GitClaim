@@ -38,6 +38,8 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `sweep` | Sweep |
 | `umum` | Baris atribusi umum (`🤖 Generated with ...`, `Generated-by: ...`) |
 
+Bot review (CodeRabbit, Sourcery, Greptile, Ellipsis, Qodo Merge, Copilot) jarang membuat commit sendiri, tapi suggestion mereka yang di-accept lewat GitHub menambahkan trailer `Co-authored-by` atas nama bot. Trailer itu ikut dihapus.
+
 Tool lain bisa ditambahkan lewat file pola sendiri, lihat [docs/patterns.md](docs/patterns.md).
 Untuk mengecek apakah sebuah identitas atau baris pesan dikenali: `gitclaim patterns --match "Nama <email>"`.
 
