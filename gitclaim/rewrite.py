@@ -71,19 +71,24 @@ def _timestamp(date: bytes | None) -> int:
 
 
 def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, tags: bool = True,
-        since: int | None = None) -> tuple[int, int]:
+        since: int | None = None, until: int | None = None) -> tuple[int, int]:
     """Rewrite commit (dan tag annotated kalau `tags`). Return (jumlah commit, jumlah tag) yang diubah.
 
-    Dengan `since`, hanya commit/tag dengan tanggal committer/tagger >= since yang metadatanya diubah.
+    Dengan `since`/`until`, hanya commit/tag dengan tanggal committer/tagger di antara keduanya
+    (inklusif) yang metadatanya diubah.
     """
     import git_filter_repo as fr
 
     changed = 0
     changed_tags = 0
 
+    def outside(date: bytes | None) -> bool:
+        when = _timestamp(date)
+        return (since is not None and when < since) or (until is not None and when > until)
+
     def commit_callback(commit: Any, _metadata: Any) -> None:
         nonlocal changed
-        if since is not None and _timestamp(commit.committer_date) < since:
+        if outside(commit.committer_date):
             return
         meta = Meta(
             _d(commit.author_name), _d(commit.author_email),
@@ -100,7 +105,7 @@ def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, t
 
     def tag_callback(tag: Any, _metadata: Any) -> None:
         nonlocal changed_tags
-        if not tags or (since is not None and _timestamp(tag.tagger_date) < since):
+        if not tags or outside(tag.tagger_date):
             return
         ch = transform_tag(_d(tag.tagger_name or b""), _d(tag.tagger_email or b""), _d(tag.message),
                            rules, me_name, me_email)

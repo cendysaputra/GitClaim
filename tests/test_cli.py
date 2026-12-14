@@ -465,6 +465,19 @@ def test_since_limits_scan_and_rewrite(empty_repo, capsys):
     assert "new|Co-authored-by" not in bodies
 
 
+def test_until_limits_scan_and_rewrite(empty_repo, capsys):
+    r = empty_repo
+    trailer = "\n\nCo-authored-by: Claude <noreply@anthropic.com>"
+    commit(r, "old.txt", "old" + trailer, date="2020-01-01T00:00:00+00:00")
+    commit(r, "new.txt", "new" + trailer, date="2025-01-01T00:00:00+00:00")
+    assert main(["scan", "--json", "--until", "2024-01-01T00:00+00:00"]) == 0
+    assert [i["subject"] for i in json.loads(capsys.readouterr().out)] == ["old"]
+    assert main(["rewrite", "--yes", "--until", "2024-01-01T00:00+00:00"]) == 0
+    bodies = sh("git", "log", "--format=%s|%b", cwd=r)
+    assert "old|Co-authored-by" not in bodies
+    assert "new|Co-authored-by: Claude" in bodies
+
+
 def test_since_rejects_bad_dates(repo):
     with pytest.raises(SystemExit) as e:
         main(["scan", "--since", "kemarin"])

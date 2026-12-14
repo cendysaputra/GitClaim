@@ -16,7 +16,7 @@ from typing import IO
 
 from gitclaim import __version__, backup, completion, doctor, hook, mailmap, rewrite
 from gitclaim import config as cfgmod
-from gitclaim.dates import parse_since
+from gitclaim.dates import parse_since, parse_until
 from gitclaim.detect import (
     Change,
     Meta,
@@ -151,11 +151,14 @@ def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
 
 
 def commits_in_scope(args: argparse.Namespace) -> list[Commit]:
-    """Commit dari --range (atau semua ref lokal), dibatasi --since kalau ada."""
-    commits = read_commits(scope_of(args))
-    if args.since is not None:
-        commits = [cm for cm in commits if cm.committed_at >= args.since]
-    return commits
+    """Commit dari --range (atau semua ref lokal), dibatasi --since/--until kalau ada."""
+    return [cm for cm in read_commits(scope_of(args)) if in_window(args, cm.committed_at)]
+
+
+def in_window(args: argparse.Namespace, when: int) -> bool:
+    """True kalau `when` ada di antara --since dan --until (keduanya inklusif)."""
+    since, until = args.since, getattr(args, "until", None)
+    return (since is None or when >= since) and (until is None or when <= until)
 
 
 def analyze(args: argparse.Namespace, rules: Rules, me: tuple[str, str]) -> tuple[list[Commit], CommitHits]:
@@ -177,7 +180,7 @@ def analyze_tags(args: argparse.Namespace, rules: Rules, me: tuple[str, str]) ->
         return []
     hits = []
     for t in read_tags():
-        if args.since is not None and t.tagged_at < args.since:
+        if not in_window(args, t.tagged_at):
             continue
         ch = transform_tag(t.tagger_name, t.tagger_email, t.message, rules, *me)
         if ch.changed:
@@ -378,7 +381,7 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     print(f"Backup dibuat: {ts}  (balikin: gitclaim restore {ts})")
     repo = toplevel()
     changed, changed_tags = rewrite.run(repo, scope_of(args), rules, *me, tags=tags_in_scope(args),
-                                        since=args.since)
+                                        since=args.since, until=args.until)
     if current_branch():
         git("reset", "--hard", "-q", "HEAD")
 
@@ -695,6 +698,13 @@ def since_date(value: str) -> int:
         raise argparse.ArgumentTypeError(str(e)) from None
 
 
+def until_date(value: str) -> int:
+    try:
+        return parse_until(value)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
+
+
 def non_negative(value: str) -> int:
     n = int(value)
     if n < 0:
@@ -717,6 +727,9 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--since", type=since_date, metavar="TANGGAL",
                         help="hanya commit/tag sejak tanggal ini: ISO 8601 (2026-01-31), @unix, "
                              "atau umur relatif (12h, 30d, 2w)")
+    common.add_argument("--until", type=until_date, metavar="TANGGAL",
+                        help="hanya commit/tag sampai tanggal ini (inklusif); tanggal tanpa jam berarti "
+                             "sampai akhir hari itu")
     common.add_argument("--no-tags", action="store_true",
                         help="jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru)")
     part = common.add_mutually_exclusive_group()
