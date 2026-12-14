@@ -23,7 +23,7 @@ classifiers = [
 dependencies = ["git-filter-repo>=2.38"]
 
 [project.optional-dependencies]
-dev = ["pytest", "mypy"]
+dev = ["pytest", "pytest-cov", "mypy"]
 
 [project.urls]
 Homepage = "https://github.com/cendysaputra/GitClaim"
@@ -51,6 +51,16 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.coverage.run]
+source = ["gitclaim"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
+exclude_also = ["if __name__ == .__main__.:", "raise SystemExit\\(main\\(\\)\\)"]
 
 [tool.mypy]
 python_version = "3.11"
