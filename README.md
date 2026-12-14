@@ -11,6 +11,29 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 - Baris seperti `🤖 Generated with [Claude Code]` dan `Claude-Session:` dihapus.
 - Bot non-AI (dependabot, github-actions) dilewati, kecuali kamu pakai `--include-bots`.
 
+## Tool yang dikenali
+
+| Nama (`--only`) | Tool |
+| --- | --- |
+| `aider` | Aider |
+| `amazon-q` | Amazon Q Developer |
+| `amp` | Amp |
+| `claude` | Claude Code |
+| `coderabbit` | CodeRabbit |
+| `codex` | OpenAI Codex |
+| `copilot` | GitHub Copilot coding agent |
+| `cursor` | Cursor Agent |
+| `devin` | Devin |
+| `factory` | Factory Droid |
+| `gemini` | Gemini Code Assist |
+| `jules` | Google Jules |
+| `lovable` | Lovable |
+| `openhands` | OpenHands |
+| `sweep` | Sweep |
+| `umum` | Baris atribusi umum (`🤖 Generated with ...`, `Generated-by: ...`) |
+
+Tool lain bisa ditambahkan lewat file pola sendiri, lihat [docs/patterns.md](docs/patterns.md).
+
 ## Install
 
 ```bash
