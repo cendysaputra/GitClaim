@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from gitclaim import gitutil
 from gitclaim.gitutil import parse_raw_commit, read_commits, read_tags
 
 from .helpers import CLAUDE, commit, sh
@@ -65,3 +66,15 @@ def test_unknown_encoding_falls_back_to_utf8():
            b"committer A <a@x> 1700000000 +0700\n"
            b"encoding x-nope\n\ncaf\xc3\xa9\n")
     assert parse_raw_commit("abc", raw).meta.message == "café\n"
+
+
+def test_read_tags_reads_many_annotated_tags_at_once(repo):
+    for i in range(5):
+        sh("git", "tag", "-a", f"t{i}", "-m", f"release {i}", cwd=repo)
+    tags = {t.name: t for t in gitutil.read_tags()}
+    assert set(tags) == {f"t{i}" for i in range(5)}  # v1 lightweight, tidak dibaca
+    assert tags["t3"].message.strip() == "release 3"
+
+
+def test_cat_batch_of_nothing():
+    assert gitutil.cat_batch([]) == []

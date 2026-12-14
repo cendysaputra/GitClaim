@@ -124,22 +124,25 @@ def parse_raw_commit(sha: str, raw: bytes) -> Commit:
                   committed_at=when)
 
 
-def read_commits(scope: list[str]) -> list[Commit]:
-    """Baca semua commit dalam scope (daftar ref / range), urut lama → baru."""
-    shas = git_text("rev-list", "--reverse", "--topo-order", *scope).split()
+def cat_batch(shas: list[str]) -> list[bytes]:
+    """Isi mentah banyak objek sekaligus lewat satu `git cat-file --batch`."""
     if not shas:
         return []
     out = git("cat-file", "--batch", input=("\n".join(shas) + "\n").encode())
-    commits = []
+    raws = []
     pos = 0
-    for sha in shas:
+    for _ in shas:
         nl = out.index(b"\n", pos)
-        hdr = out[pos:nl].split()
-        size = int(hdr[2])
-        raw = out[nl + 1 : nl + 1 + size]
+        size = int(out[pos:nl].split()[2])
+        raws.append(out[nl + 1 : nl + 1 + size])
         pos = nl + 1 + size + 1
-        commits.append(parse_raw_commit(sha, raw))
-    return commits
+    return raws
+
+
+def read_commits(scope: list[str]) -> list[Commit]:
+    """Baca semua commit dalam scope (daftar ref / range), urut lama → baru."""
+    shas = git_text("rev-list", "--reverse", "--topo-order", *scope).split()
+    return [parse_raw_commit(sha, raw) for sha, raw in zip(shas, cat_batch(shas), strict=True)]
 
 
 @dataclass
@@ -172,14 +175,9 @@ def parse_raw_tag(name: str, sha: str, raw: bytes) -> TagObj:
 def read_tags() -> list[TagObj]:
     """Baca semua tag annotated lokal."""
     out = git_text("for-each-ref", "--format=%(objecttype) %(objectname) %(refname:strip=2)", "refs/tags")
-    tags = []
-    for line in out.splitlines():
-        kind, sha, name = line.split(" ", 2)
-        if kind != "tag":
-            continue
-        raw = git("cat-file", "tag", sha)
-        tags.append(parse_raw_tag(name, sha, raw))
-    return tags
+    annotated = [(sha, name) for kind, sha, name in (line.split(" ", 2) for line in out.splitlines()) if kind == "tag"]
+    raws = cat_batch([sha for sha, _ in annotated])
+    return [parse_raw_tag(name, sha, raw) for (sha, name), raw in zip(annotated, raws, strict=True)]
 
 
 def other_worktrees() -> list[tuple[str, str]]:
