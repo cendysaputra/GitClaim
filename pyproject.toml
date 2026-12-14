@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gitclaim"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Hapus jejak AI contributor dari history git, ubah kepemilikan commit ke kamu."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -34,6 +34,9 @@ gitclaim = "gitclaim.cli:main"
 
 [tool.setuptools]
 packages = ["gitclaim"]
+
+[tool.setuptools.dynamic]
+version = { attr = "gitclaim.__version__" }
 
 [tool.setuptools.package-data]
 gitclaim = ["patterns.toml"]
