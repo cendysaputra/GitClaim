@@ -48,11 +48,31 @@ def _order(ts: str) -> tuple[str, int]:
     return "-".join(parts[:2]), int(n) if n.isdigit() else 1
 
 
-def list_backups() -> list[str]:
-    """Nama backup, dari yang terlama ke yang terbaru."""
+def _ref_backups() -> set[str]:
     out = git_text("for-each-ref", "--format=%(refname)", NS)
-    names = {r.removeprefix(NS + "/").split("/", 1)[0] for r in out.splitlines() if r}
-    return sorted(names, key=_order)
+    return {r.removeprefix(NS + "/").split("/", 1)[0] for r in out.splitlines() if r}
+
+
+def _bundle_backups() -> set[str]:
+    folder = bundle_path("x").parent
+    return {p.stem for p in folder.glob("*.bundle")} if folder.is_dir() else set()
+
+
+def list_backups() -> list[str]:
+    """Nama backup (dari refs atau bundle), dari yang terlama ke yang terbaru."""
+    return sorted(_ref_backups() | _bundle_backups(), key=_order)
+
+
+def recover(ts: str) -> int:
+    """Buat ulang refs backup dari bundle-nya (misalnya refs/gitclaim terhapus). Return jumlah ref."""
+    if ts in _ref_backups():
+        return 0
+    bundle = bundle_path(ts)
+    if not bundle.exists():
+        raise FileNotFoundError(bundle)
+    git("bundle", "verify", "-q", str(bundle))
+    git("fetch", "-q", str(bundle), f"+refs/*:{NS}/{ts}/*")
+    return len(saved_refs(ts))
 
 
 def saved_refs(ts: str) -> dict[str, str]:
@@ -65,6 +85,7 @@ def saved_refs(ts: str) -> dict[str, str]:
 
 def plan_restore(ts: str) -> list[tuple[str, str | None, str]]:
     """(ref, sha sekarang atau None, sha di backup) untuk ref yang akan berubah."""
+    recover(ts)
     current = dict(line.split()[::-1] for line in
                    git_text("for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/tags")
                    .splitlines() if line)
@@ -72,6 +93,7 @@ def plan_restore(ts: str) -> list[tuple[str, str | None, str]]:
 
 
 def restore(ts: str) -> list[str]:
+    recover(ts)
     restored = []
     for target, sha in saved_refs(ts).items():
         git("update-ref", target, sha)
