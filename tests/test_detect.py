@@ -134,3 +134,13 @@ def test_flat_ai_section_still_supported(tmp_path):
     f = tmp_path / "p.toml"
     f.write_text("[ai]\nidentities = ['robo@internal']\n")
     assert Rules.load([f]).tool_of("Robo", "robo@internal") == "lainnya"
+
+
+@pytest.mark.parametrize("name,email,tool", [
+    ("Claude", "noreply@anthropic.com", "claude"),
+    ("Copilot", "198982749+Copilot@users.noreply.github.com", "copilot"),
+    ("Cursor Agent", "cursoragent@cursor.com", "cursor"),
+    ("Budi (aider)", "budi@example.com", "aider"),
+])
+def test_builtin_patterns_are_named(name, email, tool):
+    assert Rules.load().tool_of(name, email) == tool
