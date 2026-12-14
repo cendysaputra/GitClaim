@@ -230,3 +230,12 @@ def test_rewrite_dry_run_json_plan(repo, capsys):
     assert "Co-authored-by: Ani <ani@example.com>" in by_subject["feat: b"]["message"]
     assert main(["rewrite", "--json"]) == 2
     assert "hanya bisa dipakai bersama --dry-run" in capsys.readouterr().err
+
+
+def test_scan_check_with_output_keeps_the_exit_code(repo, tmp_path, capsys):
+    target = tmp_path / "laporan.md"
+    assert main(["scan", "--check", "--format", "markdown", "-o", str(target)]) == 1
+    assert target.read_text("utf-8").startswith("**GitClaim:** 3 dari 5 commit")
+    assert capsys.readouterr().out == ""
+    assert main(["scan", "--check", "--quiet", "-o", str(target)]) == 1
+    assert capsys.readouterr().err == ""  # --quiet juga membisukan catatan "Laporan ditulis"
