@@ -1,9 +1,13 @@
 import shutil
 import subprocess
+import sys
 
 import pytest
 
 from gitclaim.cli import build_parser, main
+
+# Di Windows `bash` bisa jadi bash WSL yang tidak melihat file/PATH yang sama; cukup dites di Unix.
+NEEDS_BASH = pytest.mark.skipif(sys.platform == "win32" or not shutil.which("bash"), reason="butuh bash Unix")
 
 
 def test_bash_completion_lists_commands_and_options(capsys):
@@ -20,7 +24,7 @@ def test_bash_completion_lists_commands_and_options(capsys):
     assert "install" in hook_line
 
 
-@pytest.mark.skipif(not shutil.which("bash"), reason="bash tidak ada")
+@NEEDS_BASH
 def test_bash_completion_is_valid_bash():
     from gitclaim.completion import bash
 
@@ -35,7 +39,7 @@ def test_zsh_completion_loads_bashcompinit(capsys):
     assert "complete -o default -F _gitclaim gitclaim" in out
 
 
-@pytest.mark.skipif(not shutil.which("bash"), reason="bash tidak ada")
+@NEEDS_BASH
 @pytest.mark.parametrize(("words", "expected"), [
     (["gitclaim", "scan", "--only", "cl"], "claude"),
     (["gitclaim", "scan", "--format", "mark"], "markdown"),
