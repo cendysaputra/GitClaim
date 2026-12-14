@@ -1,8 +1,10 @@
+import json
+
 import pytest
 
 from gitclaim.cli import main
 
-from .helpers import log, sh
+from .helpers import commit, log, sh
 
 
 def test_scan_readonly(repo, capsys):
@@ -72,3 +74,13 @@ def test_invalid_toml_patterns_file(repo, capsys):
 def test_missing_patterns_file(repo, capsys):
     assert main(["scan", "--patterns", "nope.toml"]) == 1
     assert "tidak ditemukan" in capsys.readouterr().err
+
+
+def test_extra_patterns_file_adds_identities(repo, capsys):
+    commit(repo, "f.txt", "feat: f", author=("Robo", "robo@internal.example"))
+    (repo / "extra.toml").write_text("[ai]\nidentities = ['robo@internal\\.example']\n")
+    main(["scan", "--json"])
+    base = {h["sha"] for h in json.loads(capsys.readouterr().out)}
+    main(["scan", "--json", "--patterns", "extra.toml"])
+    extra = {h["sha"] for h in json.loads(capsys.readouterr().out)}
+    assert len(extra - base) == 1
