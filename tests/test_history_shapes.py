@@ -35,3 +35,16 @@ def test_non_ascii_identity_and_message_survive(empty_repo):
     assert main(["rewrite", "--yes"]) == 0
     assert sh("git", "log", "-1", "--format=%an|%B", cwd=r) == "Đặng Thị Bích|feat: añadir ñandú 🦤"
 
+
+def test_rewriting_one_branch_leaves_others_alone(empty_repo):
+    r = empty_repo
+    commit(r, "a.txt", "init")
+    sh("git", "checkout", "-q", "-b", "other", cwd=r)
+    commit(r, "b.txt", "feat: other\n\nCo-authored-by: Claude <noreply@anthropic.com>")
+    sh("git", "checkout", "-q", "main", cwd=r)
+    commit(r, "c.txt", "feat: main\n\nCo-authored-by: Claude <noreply@anthropic.com>")
+    other = sh("git", "rev-parse", "other", cwd=r)
+    assert main(["rewrite", "--yes", "--range", "main"]) == 0
+    assert sh("git", "rev-parse", "other", cwd=r) == other
+    assert "anthropic" not in sh("git", "log", "-1", "--format=%B", "main", cwd=r)
+
