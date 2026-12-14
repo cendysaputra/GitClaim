@@ -79,7 +79,7 @@ Opsi umum:
 - `--no-tags`: jangan ubah tagger/pesan tag annotated.
 - `--identities-only`: hanya ganti author/committer/tagger AI; trailer dan baris atribusi di pesan dibiarkan.
 - `--messages-only`: hanya bersihkan pesan; author/committer AI dibiarkan.
-- `--only claude,copilot` / `--exclude devin`: batasi ke tool tertentu. Daftar nama tool: `gitclaim patterns`.
+- `--only claude,copilot` / `--exclude devin`: batasi ke tool tertentu. Daftar nama tool: `gitclaim patterns` (atau `gitclaim patterns --tools` untuk namanya saja).
 
 ## Scan
 

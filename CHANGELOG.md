@@ -36,6 +36,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `doctor --json`; `doctor` juga mengecek worktree lain dan hook commit-msg.
 - `FORCE_COLOR` dan `TERM=dumb` dihormati untuk output berwarna.
 - `gitclaim show REV` menampilkan perubahan untuk satu commit, termasuk diff pesannya (`--json` juga ada).
+- `patterns --tools` mencetak nama tool saja, satu per baris.
+- `scan --json` dan `--format csv` memuat tanggal commit/tag (UTC).
 - Contoh CI: `examples/github-actions.yml` dan `examples/gitlab-ci.yml` untuk mengecek pull/merge request.
 - `scan --output FILE` menulis laporan ke file.
 - `gitclaim backup verify` mengecek bundle dan commit di setiap backup masih utuh.
