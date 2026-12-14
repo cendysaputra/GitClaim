@@ -156,3 +156,17 @@ def test_rewrite_warns_about_published_commits(repo, tmp_path_factory, capsys):
     sh("git", "push", "-q", "origin", "main", cwd=repo)
     assert main(["rewrite", "--dry-run"]) == 0
     assert "3 commit yang akan diubah sudah ada di remote" in capsys.readouterr().out
+
+
+def test_backup_command_list_prune_drop(repo, capsys):
+    main(["rewrite", "--yes"])
+    main(["restore"])
+    capsys.readouterr()
+    assert main(["backup", "list"]) == 0
+    listing = capsys.readouterr().out
+    assert "KB" in listing
+    first = listing.split()[0]
+    assert main(["backup", "drop", "nope", "--yes"]) == 1
+    assert main(["backup", "drop", first, "--yes"]) == 0
+    assert main(["backup", "prune", "--keep", "0"]) == 0
+    assert "0 backup dihapus" in capsys.readouterr().out.splitlines()[-1]

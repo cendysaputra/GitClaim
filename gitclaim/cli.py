@@ -220,6 +220,31 @@ def cmd_restore(args) -> int:
     return 0
 
 
+def cmd_backup(args) -> int:
+    if args.action == "list":
+        names = backup.list_backups()
+        for ts in names:
+            size = backup.bundle_path(ts)
+            kb = f"{size.stat().st_size / 1024:.0f} KB" if size.exists() else "tanpa bundle"
+            print(f"{ts}  ({kb})")
+        if not names:
+            print("Belum ada backup.")
+        return 0
+    if args.action == "prune":
+        removed = backup.prune(args.keep)
+        print(f"{len(removed)} backup dihapus, {len(backup.list_backups())} tersisa.")
+        return 0
+    # drop
+    if args.backup not in backup.list_backups():
+        return die(f"Backup '{args.backup}' tidak ada.")
+    if not confirm(f"Hapus backup {args.backup}? Ini tidak bisa dibatalkan.", args.yes):
+        print("Batal.")
+        return 1
+    backup.delete(args.backup)
+    print(c("32", f"✓ Backup {args.backup} dihapus."))
+    return 0
+
+
 def cmd_push(args) -> int:
     branches = args.branch or [current_branch()]
     if not all(branches):
@@ -270,6 +295,16 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("backup", nargs="?", help="timestamp backup (default: terbaru)")
     rs.add_argument("--list", action="store_true")
     rs.set_defaults(func=cmd_restore)
+
+    b = sub.add_parser("backup", help="kelola backup (list, prune, drop)")
+    bsub = b.add_subparsers(dest="action", required=True)
+    bsub.add_parser("list", help="daftar backup")
+    bp = bsub.add_parser("prune", help="hapus backup lama")
+    bp.add_argument("--keep", type=int, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
+    bd = bsub.add_parser("drop", help="hapus satu backup")
+    bd.add_argument("backup", help="timestamp backup")
+    bd.add_argument("-y", "--yes", action="store_true")
+    b.set_defaults(func=cmd_backup)
 
     pu = sub.add_parser("push", help="force-push hasil rewrite")
     pu.add_argument("--remote", default="origin")
