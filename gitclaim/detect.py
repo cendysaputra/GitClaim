@@ -52,7 +52,8 @@ class Rules:
             return "bot"
         return None
 
-    def _coauthor_is_target(self, value: str) -> bool:
+    def identity_matches(self, value: str) -> bool:
+        """True kalau string "Nama <email>" (atau nama saja) termasuk identitas yang diproses."""
         m = re.match(r"^(.*?)\s*<([^>]*)>\s*$", value)
         name, email = (m.group(1), m.group(2)) if m else (value, "")
         return self.classify(name, email) is not None
@@ -87,7 +88,7 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
     removed_at: set[int] = set()  # index di `kept` tempat baris dihapus
     for line in message.split("\n"):
         m = TRAILER_RE.match(line)
-        if m and m.group(1).lower() in rules.trailer_keys and rules._coauthor_is_target(m.group(2)):
+        if m and m.group(1).lower() in rules.trailer_keys and rules.identity_matches(m.group(2)):
             reasons.append(f"trailer: {line.strip()}")
             removed_at.add(len(kept))
             continue
