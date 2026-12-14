@@ -34,6 +34,8 @@ class ConfigError(ValueError):
 
 
 def user_config_path() -> Path:
+    if os.environ.get("GITCLAIM_CONFIG"):  # mis. config khusus CI
+        return Path(os.environ["GITCLAIM_CONFIG"])
     if sys.platform == "win32" and os.environ.get("APPDATA"):
         return Path(os.environ["APPDATA"]) / "gitclaim" / "config.toml"
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")

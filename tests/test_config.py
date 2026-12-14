@@ -80,3 +80,9 @@ def test_unknown_key_suggests_the_closest_one(tmp_path):
     path.write_text("include_bot = true\n")
     with pytest.raises(config.ConfigError, match="Mungkin maksudnya 'include_bots'"):
         config.read_file(path)
+
+
+def test_gitclaim_config_env_wins(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("GITCLAIM_CONFIG", str(tmp_path / "ci.toml"))
+    assert REAL_USER_CONFIG_PATH() == tmp_path / "ci.toml"
