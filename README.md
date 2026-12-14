@@ -23,7 +23,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `claude` | Claude Code |
 | `coderabbit` | CodeRabbit |
 | `codex` | OpenAI Codex |
-| `copilot` | GitHub Copilot coding agent |
+| `copilot` | GitHub Copilot coding agent dan code review |
 | `cursor` | Cursor Agent |
 | `devin` | Devin |
 | `ellipsis` | Ellipsis |

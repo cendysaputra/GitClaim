@@ -38,6 +38,7 @@ message_lines = [
 [tools.copilot]
 identities = [
   'copilot-swe-agent',
+  'copilot-pull-request-reviewer',
   '\+copilot@users\.noreply\.github\.com',
   '^copilot <',
 ]

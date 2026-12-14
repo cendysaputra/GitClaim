@@ -239,3 +239,8 @@ def test_qodo_suggestions_are_ai():
     assert rules.tool_of(*ident) == "qodo"
     msg = "fix: z\n\nCo-authored-by: qodo-merge-pro[bot] <12345+qodo-merge-pro[bot]@users.noreply.github.com>\n"
     assert clean_message(msg, rules)[0] == "fix: z\n"
+
+
+def test_copilot_code_review_suggestions_are_ai():
+    ident = ("copilot-pull-request-reviewer[bot]", "12345+copilot-pull-request-reviewer[bot]@users.noreply.github.com")
+    assert Rules.load().tool_of(*ident) == "copilot"
