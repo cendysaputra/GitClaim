@@ -45,6 +45,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- Ringkasan `scan` (teks dan markdown) ikut menyebut jumlah tag annotated yang ada jejak AI.
+- `--until` yang lebih awal dari `--since` ditolak dengan pesan yang jelas.
 - Pesan yang isinya cuma trailer AI tidak lagi kembali ke trailer itu sendiri.
 - Baris kosong hanya dirapikan di titik penghapusan; spasi lain di pesan tidak diubah.
 - Pesan commit dengan line ending CRLF dibersihkan dengan benar.
