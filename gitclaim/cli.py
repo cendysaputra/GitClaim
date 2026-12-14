@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import csv
+import difflib
 import json
 import os
 import re
@@ -40,6 +41,7 @@ from gitclaim.gitutil import (
     is_shallow,
     local_refs,
     other_worktrees,
+    read_commit,
     read_commits,
     read_tags,
     remote_reachable,
@@ -324,6 +326,42 @@ def scan_report(args: argparse.Namespace) -> int:
         else:
             print_details(hits, tag_hits)
     return EXIT_FOUND if args.check and (hits or tag_hits) else EXIT_OK
+
+
+def message_diff(old: str, new: str) -> list[str]:
+    """Baris pesan yang dihapus/diubah, dalam format unified diff tanpa header."""
+    lines = difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm="", n=1)
+    return [line for line in lines if not line.startswith(("---", "+++"))]
+
+
+def cmd_show(args: argparse.Namespace) -> int:
+    rules = load_rules(args)
+    me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
+    cm = read_commit(args.rev)
+    ch = transform(cm.meta, rules, *me)
+    if args.json:
+        print(json.dumps({"sha": cm.sha, "subject": subject(cm.meta.message), "changed": ch.changed,
+                          "tools": ch.tools, "reasons": [str(r) for r in ch.reasons],
+                          "author": [ident(cm.meta, "author"), ident(ch.new, "author")],
+                          "committer": [ident(cm.meta, "committer"), ident(ch.new, "committer")],
+                          "message": ch.new.message}, ensure_ascii=False, indent=2))
+        return 0
+    print(c("36", cm.sha[:10]), subject(cm.meta.message, 70))
+    if not ch.changed:
+        print("Tidak ada jejak AI di commit ini.")
+        return 0
+    for role in ("author", "committer"):
+        before, after = ident(cm.meta, role), ident(ch.new, role)
+        if before != after:
+            print(f"  {role + ':':<10} {before}  →  {after}")
+    diff = message_diff(cm.meta.message, ch.new.message)
+    if diff:
+        print("  pesan:")
+        for line in diff:
+            color = "31" if line.startswith("-") else "32" if line.startswith("+") else "2"
+            print("    " + c(color, line))
+    print(f"\nTool: {', '.join(ch.tools)}. Lihat semua commit yang akan diubah: gitclaim rewrite --dry-run")
+    return 0
 
 
 def print_plan(hits: CommitHits, tag_hits: TagHits) -> None:
@@ -785,6 +823,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("-o", "--output", type=Path, metavar="FILE", help="tulis laporan ke file, bukan ke layar")
     s.add_argument("-q", "--quiet", action="store_true", help="tanpa output; pakai bersama --check")
     s.set_defaults(func=cmd_scan)
+
+    sw = sub.add_parser("show", parents=[common], help="tampilkan perubahan untuk satu commit (read-only)")
+    sw.add_argument("rev", nargs="?", default="HEAD", help="commit yang dicek (default: HEAD)")
+    sw.add_argument("--json", action="store_true", help="output dalam format JSON")
+    sw.set_defaults(func=cmd_show)
 
     r = sub.add_parser("rewrite", parents=[common], help="rewrite history lokal (dengan backup)")
     r.add_argument("--dry-run", action="store_true", help="tampilkan perubahan saja")

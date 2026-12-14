@@ -95,6 +95,12 @@ gitclaim scan --check --quiet     # cuma exit code
 gitclaim scan --check             # exit 1 kalau ada jejak AI, untuk CI
 ```
 
+Untuk satu commit saja, `show` menampilkan apa yang akan diubah, termasuk diff pesannya:
+
+```bash
+gitclaim show HEAD~3              # default HEAD; --json untuk script
+```
+
 Contoh workflow GitHub Actions yang mengecek setiap pull request: [examples/github-actions.yml](examples/github-actions.yml).
 
 ## Backup dan restore

@@ -167,3 +167,28 @@ def test_scan_output_writes_the_report_to_a_file(repo, tmp_path, capsys):
 def test_scan_output_to_a_missing_folder_is_a_clean_error(repo, tmp_path, capsys):
     assert main(["scan", "-o", str(tmp_path / "tidak-ada" / "x.md")]) == 2
     assert "Tidak bisa menulis" in capsys.readouterr().err
+
+
+def test_show_explains_one_commit(repo, capsys):
+    assert main(["show", "HEAD~3"]) == 0
+    out = capsys.readouterr().out
+    assert "feat: b" in out
+    assert "-Co-authored-by: Claude <noreply@anthropic.com>" in out
+    assert "Co-authored-by: Ani" in out  # trailer manusia ikut sebagai konteks, tidak dihapus
+    assert "Tool: claude" in out
+    assert main(["show", "HEAD~2"]) == 0
+    out = capsys.readouterr().out
+    assert "author:    Copilot" in out and "→  Budi <budi@example.com>" in out
+    assert main(["show", "HEAD~4"]) == 0
+    assert "Tidak ada jejak AI" in capsys.readouterr().out
+
+
+def test_show_json_and_unknown_rev(repo, capsys):
+    import json
+
+    assert main(["show", "--json", "HEAD"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["changed"] and data["tools"] == ["umum"]
+    assert data["message"] == "docs: e\n"
+    assert main(["show", "bukan-rev"]) == 2
+    assert "bukan commit" in capsys.readouterr().err
