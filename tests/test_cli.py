@@ -289,3 +289,20 @@ def test_mailmap_prints_and_writes(repo, capsys):
     assert (repo / ".mailmap").read_text().startswith("Budi <budi@example.com> Copilot <")
     assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
     assert "Copilot" not in sh("git", "shortlog", "-sne", "HEAD", cwd=repo)
+
+
+def test_clean_msg_file_in_place(repo, capsys):
+    f = repo / "MSG"
+    f.write_text("feat: x\n\nCo-authored-by: Claude <noreply@anthropic.com>\n")
+    assert main(["clean-msg", "--check", str(f)]) == 1
+    assert "Co-authored-by" in f.read_text()
+    assert main(["clean-msg", str(f)]) == 0
+    assert f.read_text() == "feat: x\n"
+    assert "hapus trailer (claude)" in capsys.readouterr().err
+
+
+def test_clean_msg_stdin(repo, capsys, monkeypatch):
+    import io
+    monkeypatch.setattr("sys.stdin", io.StringIO("aider: fix bug\n"))
+    assert main(["clean-msg", "-"]) == 0
+    assert capsys.readouterr().out == "fix bug\n"

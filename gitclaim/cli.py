@@ -307,6 +307,21 @@ def cmd_mailmap(args) -> int:
     return 0
 
 
+def cmd_clean_msg(args) -> int:
+    from gitclaim.detect import clean_message
+
+    rules = load_rules(args)
+    text = sys.stdin.read() if str(args.file) == "-" else args.file.read_text("utf-8")
+    new, reasons = clean_message(text, rules)
+    if str(args.file) == "-":
+        sys.stdout.write(new)
+    elif reasons and not args.check:
+        args.file.write_text(new, "utf-8")
+    for r in reasons:
+        print(f"gitclaim: hapus {r}", file=sys.stderr)
+    return 1 if args.check and reasons else 0
+
+
 def cmd_patterns(args) -> int:
     rules = load_rules(args)
     groups = {"identities": rules.ai_ids, "message_lines": rules.message_lines,
@@ -443,6 +458,11 @@ def build_parser() -> argparse.ArgumentParser:
     mm = sub.add_parser("mailmap", parents=[common], help="buat .mailmap (tanpa rewrite history)")
     mm.add_argument("--write", action="store_true", help="tulis/tambahkan ke .mailmap di root repo")
     mm.set_defaults(func=cmd_mailmap)
+
+    cm_ = sub.add_parser("clean-msg", parents=[common], help="bersihkan satu pesan commit (file atau - untuk stdin)")
+    cm_.add_argument("file", type=Path, help="file pesan commit, mis. .git/COMMIT_EDITMSG, atau - untuk stdin")
+    cm_.add_argument("--check", action="store_true", help="jangan ubah file, exit 1 kalau ada jejak AI")
+    cm_.set_defaults(func=cmd_clean_msg)
 
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
     pt.add_argument("--json", action="store_true")
