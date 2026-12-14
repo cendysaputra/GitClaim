@@ -12,3 +12,13 @@ def test_create_and_delete_backup(empty_repo):
     assert backup.list_backups() == []
     assert not backup.bundle_path(ts).exists()
     assert sh("git", "for-each-ref", "refs/gitclaim", cwd=empty_repo) == ""
+
+
+def test_two_backups_in_the_same_second_do_not_collide(empty_repo, monkeypatch):
+    commit(empty_repo, "a.txt", "one")
+    monkeypatch.setattr(backup.time, "strftime", lambda fmt: "20260101-000000")
+    first = backup.create()
+    commit(empty_repo, "b.txt", "two")
+    second = backup.create()
+    assert first != second
+    assert backup.list_backups() == [first, second]

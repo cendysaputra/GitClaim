@@ -11,7 +11,12 @@ NS = "refs/gitclaim/backup"
 
 
 def create() -> str:
-    ts = time.strftime("%Y%m%d-%H%M%S")
+    base = time.strftime("%Y%m%d-%H%M%S")
+    existing = set(list_backups())
+    ts, n = base, 1
+    while ts in existing:  # dua backup di detik yang sama
+        n += 1
+        ts = f"{base}-{n}"
     refs = local_refs()
     for ref in refs:
         sha = git_text("rev-parse", ref)
