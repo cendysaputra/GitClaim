@@ -258,6 +258,10 @@ def cmd_push(args) -> int:
     url = git_text("remote", "get-url", args.remote)
     print(f"Force-push {', '.join(branches)}{' + tags' if args.tags else ''} ke {args.remote} ({url}).")
     warn("Ini menimpa history di remote. Collaborator harus clone ulang.")
+    if args.dry_run:
+        git("push", "--dry-run", "--force-with-lease", args.remote, *branches)
+        print("(dry-run: remote tidak diubah)")
+        return 0
     if not confirm("", args.yes):
         print("Batal.")
         return 1
@@ -316,6 +320,7 @@ def build_parser() -> argparse.ArgumentParser:
     pu.add_argument("--remote", default="origin")
     pu.add_argument("--branch", action="append", help="branch yang di-push (default: branch aktif)")
     pu.add_argument("--all", action="store_true", help="push semua branch lokal")
+    pu.add_argument("--dry-run", action="store_true", help="cek push tanpa benar-benar mengirim")
     pu.add_argument("--tags", action="store_true", help="ikut force-push semua tag")
     pu.add_argument("-y", "--yes", action="store_true")
     pu.set_defaults(func=cmd_push)

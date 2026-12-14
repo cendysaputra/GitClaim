@@ -192,3 +192,10 @@ def test_push_all_branches(repo, remote):
     assert main(["push", "--all", "--yes"]) == 0
     for b in ("main", "feature"):
         assert sh("git", "rev-parse", b, cwd=repo) == sh("git", "rev-parse", b, cwd=remote)
+
+
+def test_push_dry_run_leaves_remote_alone(repo, remote):
+    before = sh("git", "rev-parse", "main", cwd=remote)
+    assert main(["rewrite", "--yes"]) == 0
+    assert main(["push", "--dry-run"]) == 0
+    assert sh("git", "rev-parse", "main", cwd=remote) == before
