@@ -694,6 +694,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = argparse.ArgumentParser(prog="gitclaim", description="Hapus jejak AI contributor dari history git.")
     p.add_argument("--version", action="version", version=f"gitclaim {__version__}")
+    p.add_argument("--color", choices=["auto", "always", "never"], default="auto",
+                   help="warna output (default auto: hanya di terminal, NO_COLOR dihormati)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("scan", parents=[common], help="lapor commit yang ada jejak AI (read-only)")
@@ -817,6 +819,8 @@ def repo_root_or_none() -> str | None:
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8_output()
     args = build_parser().parse_args(argv)
+    global C
+    C = {"always": True, "never": False}.get(args.color, use_color())
     try:
         apply_config(args, cfgmod.load(repo_root_or_none()))
         return args.func(args)

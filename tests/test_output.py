@@ -70,3 +70,13 @@ def test_short_list():
 
     assert short_list(["a", "b"]) == "a, b"
     assert short_list([str(i) for i in range(8)]) == "0, 1, 2, 3, 4, dan 3 lainnya"
+
+
+def test_color_flag_overrides_detection(repo, capsys, monkeypatch):
+    from gitclaim import cli
+
+    monkeypatch.setattr(cli, "C", cli.C)
+    assert cli.main(["--color", "always", "scan"]) == 0
+    assert "\033[" in capsys.readouterr().out
+    assert cli.main(["--color", "never", "scan"]) == 0
+    assert "\033[" not in capsys.readouterr().out
