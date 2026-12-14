@@ -43,3 +43,8 @@ def bash(parser: argparse.ArgumentParser) -> str:
         "complete -o default -F _gitclaim gitclaim",
         "",
     ])
+
+
+def zsh(parser: argparse.ArgumentParser) -> str:
+    """zsh memakai script bash lewat bashcompinit."""
+    return "autoload -U +X bashcompinit && bashcompinit\n" + bash(parser)

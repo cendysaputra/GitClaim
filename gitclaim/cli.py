@@ -585,7 +585,8 @@ def cmd_config(args: argparse.Namespace) -> int:
 
 
 def cmd_completion(args: argparse.Namespace) -> int:
-    print(completion.bash(build_parser()), end="")
+    make = completion.zsh if args.shell == "zsh" else completion.bash
+    print(make(build_parser()), end="")
     return 0
 
 
@@ -793,7 +794,7 @@ def build_parser() -> argparse.ArgumentParser:
     b.set_defaults(func=cmd_backup)
 
     co = sub.add_parser("completion", help="cetak script tab-completion shell")
-    co.add_argument("shell", choices=["bash"], help="shell tujuan")
+    co.add_argument("shell", choices=["bash", "zsh"], help="shell tujuan")
     co.set_defaults(func=cmd_completion)
 
     pu = sub.add_parser("push", help="force-push hasil rewrite")

@@ -26,3 +26,10 @@ def test_bash_completion_is_valid_bash():
 
     script = bash(build_parser())
     subprocess.run(["bash", "-n"], input=script, text=True, check=True)
+
+
+def test_zsh_completion_loads_bashcompinit(capsys):
+    assert main(["completion", "zsh"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("autoload -U +X bashcompinit && bashcompinit\n")
+    assert "complete -o default -F _gitclaim gitclaim" in out

@@ -55,7 +55,7 @@ Other commands: `scan --summary|--format json|markdown|csv|--check|--quiet`, `ba
 `restore --dry-run`, `push --all --tags --dry-run`, `mailmap [--write|--check]`,
 `hook install [--mode clean|check]|uninstall|status`, `clean-msg FILE`, `config show [--json]|path|init`,
 `patterns [--json] [--match TEXT]`,
-`gitclaim completion bash` (add `eval "$(gitclaim completion bash)"` to `~/.bashrc`).
+`gitclaim completion bash|zsh` (add `eval "$(gitclaim completion bash)"` to `~/.bashrc`).
 
 ## Exit codes
 

@@ -22,7 +22,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - File config `.gitclaim.toml` (repo) dan config user, plus `gitclaim config show|path|init` (`show --json`).
 - `gitclaim mailmap` sebagai alternatif tanpa rewrite, dengan `--check` untuk CI.
 - `--color auto|always|never`.
-- `gitclaim completion bash` untuk tab completion.
+- `gitclaim completion bash|zsh` untuk tab completion.
 - `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru.
 - Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`, dan `gitclaim-scan` untuk pre-push).
 - `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite, termasuk repo yang belum punya commit.
