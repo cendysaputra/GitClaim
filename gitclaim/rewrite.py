@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 
 from gitclaim.detect import Meta, Rules, transform, transform_tag
-from gitclaim.gitutil import GitError, git_text
+from gitclaim.gitutil import GitError, git, git_text
 
 
 def _d(b: bytes) -> str:
@@ -39,6 +39,29 @@ def ensure_available() -> None:
     if ver and ver < MIN_GIT:
         need = ".".join(map(str, MIN_GIT))
         raise GitError(f"git {'.'.join(map(str, ver))} terlalu lama, butuh git >= {need} untuk git-filter-repo.")
+
+
+def _remote_config() -> list[tuple[str, str]]:
+    out = git_text("config", "--get-regexp", r"^remote\.", check=False)
+    pairs = []
+    for line in out.splitlines():
+        key, _, value = line.partition(" ")
+        pairs.append((key, value))
+    return pairs
+
+
+def _restore_remotes(before: list[tuple[str, str]]) -> list[str]:
+    """Beberapa versi git-filter-repo menghapus remote `origin`. Pasang lagi kalau hilang."""
+    present = {k.split(".")[1] for k, _ in _remote_config()}
+    restored = []
+    for key, value in before:
+        name = key.split(".")[1]
+        if name in present:
+            continue
+        git("config", "--add", key, value)
+        if name not in restored:
+            restored.append(name)
+    return restored
 
 
 def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, tags: bool = True) -> tuple[int, int]:
@@ -82,7 +105,9 @@ def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, t
     cwd = os.getcwd()
     os.chdir(repo)
     try:
+        remotes = _remote_config()
         fr.RepoFilter(args, commit_callback=commit_callback, tag_callback=tag_callback).run()
+        _restore_remotes(remotes)
     finally:
         os.chdir(cwd)
     return changed, changed_tags

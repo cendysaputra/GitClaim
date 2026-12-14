@@ -28,3 +28,14 @@ def test_missing_filter_repo_is_reported(monkeypatch):
     monkeypatch.setattr(builtins, "__import__", fake_import)
     with pytest.raises(GitError, match="pip install git-filter-repo"):
         rewrite.ensure_available()
+
+
+def test_restore_remotes_puts_back_a_dropped_origin(empty_repo):
+    from .helpers import sh
+    sh("git", "remote", "add", "origin", "https://example.com/a.git", cwd=empty_repo)
+    sh("git", "remote", "add", "fork", "https://example.com/b.git", cwd=empty_repo)
+    before = rewrite._remote_config()
+    sh("git", "remote", "remove", "origin", cwd=empty_repo)
+    assert rewrite._restore_remotes(before) == ["origin"]
+    assert sh("git", "remote", "get-url", "origin", cwd=empty_repo) == "https://example.com/a.git"
+    assert sh("git", "config", "--get", "remote.origin.fetch", cwd=empty_repo) == "+refs/heads/*:refs/remotes/origin/*"
