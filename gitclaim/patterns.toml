@@ -102,6 +102,9 @@ identities = ['greptile-apps\[bot\]']
 [tools.ellipsis]
 identities = ['ellipsis-dev\[bot\]']
 
+[tools.qodo]
+identities = ['qodo-merge(-pro)?\[bot\]']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

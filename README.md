@@ -33,6 +33,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `jules` | Google Jules |
 | `lovable` | Lovable |
 | `openhands` | OpenHands |
+| `qodo` | Qodo Merge |
 | `sourcery` | Sourcery |
 | `sweep` | Sweep |
 | `umum` | Baris atribusi umum (`🤖 Generated with ...`, `Generated-by: ...`) |

@@ -231,3 +231,11 @@ def test_ellipsis_suggestions_are_ai():
     assert rules.tool_of(*ident) == "ellipsis"
     msg = "fix: z\n\nCo-authored-by: ellipsis-dev[bot] <12345+ellipsis-dev[bot]@users.noreply.github.com>\n"
     assert clean_message(msg, rules)[0] == "fix: z\n"
+
+
+def test_qodo_suggestions_are_ai():
+    rules = Rules.load()
+    ident = ("qodo-merge-pro[bot]", "12345+qodo-merge-pro[bot]@users.noreply.github.com")
+    assert rules.tool_of(*ident) == "qodo"
+    msg = "fix: z\n\nCo-authored-by: qodo-merge-pro[bot] <12345+qodo-merge-pro[bot]@users.noreply.github.com>\n"
+    assert clean_message(msg, rules)[0] == "fix: z\n"
