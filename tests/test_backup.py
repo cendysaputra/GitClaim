@@ -102,3 +102,15 @@ def test_verify_reports_a_missing_or_broken_bundle(empty_repo):
     assert any("bundle rusak" in p for p in backup.verify(ts))
     bundle.unlink()
     assert backup.verify(ts) == ["bundle tidak ada"]
+
+
+def test_verify_reports_a_saved_commit_that_was_deleted(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    commit(empty_repo, "b.txt", "sementara")
+    sha = sh("git", "rev-parse", "HEAD", cwd=empty_repo)
+    ts = backup.create()
+    sh("git", "reset", "-q", "--hard", "HEAD~1", cwd=empty_repo)
+    obj = empty_repo / ".git" / "objects" / sha[:2] / sha[2:]
+    obj.chmod(0o644)
+    obj.unlink()
+    assert f"commit {sha[:12]} untuk refs/heads/main hilang" in backup.verify(ts)

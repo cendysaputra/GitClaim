@@ -530,6 +530,25 @@ def test_scan_json_and_csv_carry_the_date(empty_repo, capsys):
     assert rows[0]["date"] == "2025-03-03T22:06:07Z"
 
 
+def test_until_rejects_bad_dates(repo, capsys):
+    with pytest.raises(SystemExit) as e:
+        main(["scan", "--until", "besok"])
+    assert e.value.code == 2
+    assert "tidak dikenali" in capsys.readouterr().err
+
+
+def test_since_skips_older_annotated_tags(empty_repo, capsys):
+    r = empty_repo
+    trailer = "\n\nCo-authored-by: Claude <noreply@anthropic.com>"
+    commit(r, "a.txt", "a", date="2020-01-01T00:00:00+00:00")
+    sh("git", "tag", "-a", "lama", "-m", "rilis lama" + trailer, cwd=r,
+       env={"GIT_COMMITTER_DATE": "2020-01-02T00:00:00+00:00"})
+    sh("git", "tag", "-a", "baru", "-m", "rilis baru" + trailer, cwd=r,
+       env={"GIT_COMMITTER_DATE": "2025-01-02T00:00:00+00:00"})
+    assert main(["scan", "--json", "--since", "2024-01-01"]) == 0
+    assert [i.get("name") for i in json.loads(capsys.readouterr().out)] == ["baru"]
+
+
 def test_since_rejects_bad_dates(repo):
     with pytest.raises(SystemExit) as e:
         main(["scan", "--since", "kemarin"])
