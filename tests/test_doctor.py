@@ -10,7 +10,7 @@ def by_name(checks):
 
 def test_healthy_repo(repo):
     checks = by_name(doctor.run(Rules.load()))
-    assert all(c.ok for c in checks.values()), [c for c in checks.values() if not c.ok]
+    assert all(c.ok for c in checks.values() if c.fatal), [c for c in checks.values() if not c.ok]
     assert checks["identitas"].detail == "Budi <budi@example.com>"
 
 
@@ -27,3 +27,8 @@ def test_linked_worktree_is_flagged(repo, tmp_path_factory):
     sh("git", "worktree", "add", "-q", "-b", "feature", str(wt), cwd=repo)
     check = by_name(doctor.run(Rules.load()))["worktree"]
     assert not check.ok and "feature" in check.detail
+
+
+def test_missing_hook_is_only_a_warning(repo):
+    check = by_name(doctor.run(Rules.load()))["hook commit-msg"]
+    assert not check.ok and not check.fatal

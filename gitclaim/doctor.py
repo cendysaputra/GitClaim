@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from gitclaim import rewrite
+from gitclaim import hook, rewrite
 from gitclaim.detect import Rules
 from gitclaim.gitutil import GitError, config, in_progress_operation, is_clean, is_shallow, other_worktrees
 
@@ -48,6 +48,10 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         busy = other_worktrees()
         checks.append(Check("worktree", not busy,
                             ", ".join(f"{b} di {p}" for p, b in busy) if busy else "tidak ada worktree lain"))
+        state = hook.status()
+        detail = {"installed": "terpasang", "foreign": "ada hook commit-msg lain",
+                  "absent": "belum dipasang (gitclaim hook install)"}[state]
+        checks.append(Check("hook commit-msg", state == "installed", detail, fatal=False))
     except GitError as e:
         checks.append(Check("repo", False, str(e)))
     return checks
