@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from gitclaim import __version__, hook, rewrite
+from gitclaim import __version__, backup, hook, rewrite
 from gitclaim.detect import Rules
 from gitclaim.gitutil import (
     GitError,
@@ -70,6 +70,19 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         checks.append(Check("remote", bool(remotes),
                             ", ".join(remotes) if remotes else "belum ada (rewrite tetap bisa, push butuh remote)",
                             fatal=False))
+        checks.append(backup_check())
     except GitError as e:
         checks.append(Check("repo", False, str(e)))
     return checks
+
+
+def backup_check() -> Check:
+    """Backup terbaru harus bisa dipakai; kalau rusak, restore setelah rewrite tidak bisa diandalkan."""
+    names = backup.list_backups()
+    if not names:
+        return Check("backup", True, "belum ada (dibuat otomatis saat rewrite)", fatal=False)
+    latest = names[-1]
+    problems = backup.verify(latest)
+    if problems:
+        return Check("backup", False, f"terbaru {latest}: {'; '.join(problems)}", fatal=False)
+    return Check("backup", True, f"{len(names)} backup, terbaru {latest} utuh", fatal=False)

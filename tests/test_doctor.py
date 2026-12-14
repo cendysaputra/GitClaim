@@ -85,3 +85,15 @@ def test_remote_is_reported_but_never_fatal(repo):
     sh("git", "remote", "add", "fork", "https://example.com/y.git", cwd=repo)
     check = by_name(doctor.run(Rules.load()))["remote"]
     assert check.ok and check.detail == "fork, origin"
+
+
+def test_latest_backup_is_verified(repo):
+    from gitclaim import backup
+
+    assert by_name(doctor.run(Rules.load()))["backup"].detail.startswith("belum ada")
+    ts = backup.create()
+    check = by_name(doctor.run(Rules.load()))["backup"]
+    assert check.ok and check.detail == f"1 backup, terbaru {ts} utuh"
+    backup.bundle_path(ts).unlink()
+    check = by_name(doctor.run(Rules.load()))["backup"]
+    assert not check.ok and not check.fatal and "bundle tidak ada" in check.detail
