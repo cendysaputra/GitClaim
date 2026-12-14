@@ -31,6 +31,7 @@ gitclaim rewrite --dry-run    # show before/after
 gitclaim rewrite              # automatic backup, then rewrite
 gitclaim push                 # force-push (--force-with-lease), asks first
 gitclaim restore              # go back to the latest backup
+gitclaim patterns --match "Devin <devin-ai-integration[bot]@users.noreply.github.com>"  # which rule matches?
 ```
 
 Common options:

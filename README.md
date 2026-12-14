@@ -35,6 +35,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `umum` | Baris atribusi umum (`🤖 Generated with ...`, `Generated-by: ...`) |
 
 Tool lain bisa ditambahkan lewat file pola sendiri, lihat [docs/patterns.md](docs/patterns.md).
+Untuk mengecek apakah sebuah identitas atau baris pesan dikenali: `gitclaim patterns --match "Nama <email>"`.
 
 ## Install
 
