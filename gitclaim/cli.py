@@ -390,10 +390,20 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     return EXIT_OK if not left and not left_tags else EXIT_FOUND
 
 
+def print_backups(names: list[str]) -> None:
+    """Satu baris per backup: nama, jumlah ref, ukuran bundle."""
+    for ts in names:
+        bundle = backup.bundle_path(ts)
+        kb = f"{bundle.stat().st_size / 1024:.0f} KB" if bundle.exists() else "tanpa bundle"
+        print(f"{ts}  {len(backup.saved_refs(ts))} ref, {kb}")
+    if not names:
+        print("Belum ada backup.")
+
+
 def cmd_restore(args: argparse.Namespace) -> int:
     backups = backup.list_backups()
     if args.list or not backups:
-        print("\n".join(backups) if backups else "Belum ada backup.")
+        print_backups(backups)
         return 0
     ts = args.backup or backups[-1]
     if ts not in backups:
@@ -606,12 +616,7 @@ def cmd_backup(args: argparse.Namespace) -> int:
                               "bundle_bytes": bundle.stat().st_size if bundle.exists() else None})
             print(json.dumps(items, indent=2))
             return 0
-        for ts in names:
-            size = backup.bundle_path(ts)
-            kb = f"{size.stat().st_size / 1024:.0f} KB" if size.exists() else "tanpa bundle"
-            print(f"{ts}  {len(backup.saved_refs(ts))} ref, {kb}")
-        if not names:
-            print("Belum ada backup.")
+        print_backups(names)
         return 0
     if args.action == "create":
         if not local_refs():

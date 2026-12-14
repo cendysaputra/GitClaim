@@ -121,3 +121,13 @@ def test_hook_status_warns_about_a_deleted_python(repo, capsys):
     path.write_text(path.read_text().replace(Path(sys.executable).as_posix(), "/nonexistent/python"))
     assert main(["hook", "status"]) == 0
     assert "sudah tidak ada" in capsys.readouterr().out
+
+
+def test_restore_list_matches_backup_list(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    main(["restore", "--list"])
+    from_restore = capsys.readouterr().out
+    main(["backup", "list"])
+    assert from_restore == capsys.readouterr().out
+    assert " ref, " in from_restore
