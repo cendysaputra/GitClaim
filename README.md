@@ -39,7 +39,7 @@ Opsi umum:
 
 - `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal.
 - `--name` / `--email`: identitas pengganti.
-- `--patterns file.toml`: pola tambahan, formatnya sama dengan `gitclaim/patterns.toml`.
+- `--patterns file.toml`: pola tambahan. Formatnya dijelaskan di [docs/patterns.md](docs/patterns.md).
 - `--include-bots`: ikut proses bot non-AI.
 - `--no-tags`: jangan ubah tagger/pesan tag annotated.
 - `--only claude,copilot` / `--exclude devin`: batasi ke tool tertentu. Daftar nama tool: `gitclaim patterns`.
