@@ -66,6 +66,7 @@ Opsi umum:
 - `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal. Nama branch boleh diulang: `--range main --range dev`.
 - `--since 2026-01-01`: hanya commit/tag sejak tanggal itu (tanggal committer/tagger). History sebelum tanggal itu, termasuk hash-nya, tidak berubah.
 - `--name` / `--email`: identitas pengganti.
+- `--color auto|always|never`: warna output (taruh sebelum nama perintah, mis. `gitclaim --color never scan`). `NO_COLOR` juga dihormati.
 - `--patterns file.toml`: pola tambahan. Formatnya dijelaskan di [docs/patterns.md](docs/patterns.md).
 - `--include-bots`: ikut proses bot non-AI.
 - `--no-tags`: jangan ubah tagger/pesan tag annotated.
@@ -136,6 +137,7 @@ Kalau history tidak boleh diubah, `.mailmap` bisa memetakan identitas AI ke kamu
 ```bash
 gitclaim mailmap          # tampilkan entri
 gitclaim mailmap --write  # tambahkan ke .mailmap di root repo
+gitclaim mailmap --check  # exit 1 kalau ada identitas AI yang belum dipetakan (untuk CI)
 ```
 
 ## Config

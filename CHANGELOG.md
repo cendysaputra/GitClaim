@@ -19,7 +19,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `gitclaim backup list|prune|drop` untuk mengelola backup; `list --json` dan `prune --dry-run`.
 - `gitclaim push --all`, `--dry-run`, dan pengecekan remote.
 - File config `.gitclaim.toml` (repo) dan config user, plus `gitclaim config show|path|init` (`show --json`).
-- `gitclaim mailmap` sebagai alternatif tanpa rewrite.
+- `gitclaim mailmap` sebagai alternatif tanpa rewrite, dengan `--check` untuk CI.
+- `--color auto|always|never`.
 - `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru.
 - Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`).
 - `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite, termasuk repo yang belum punya commit.
