@@ -181,6 +181,7 @@ def cmd_rewrite(args) -> int:
         print("Batal.")
         return 1
 
+    rewrite.ensure_available()
     ts = backup.create()
     print(f"Backup dibuat: {ts}  (balikin: gitclaim restore {ts})")
     repo = toplevel()

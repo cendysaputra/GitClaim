@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 
 from gitclaim.detect import Meta, Rules, transform, transform_tag
+from gitclaim.gitutil import GitError, git_text
 
 
 def _d(b: bytes) -> str:
@@ -13,6 +14,31 @@ def _d(b: bytes) -> str:
 
 def _e(s: str) -> bytes:
     return s.encode("utf-8", errors="surrogateescape")
+
+
+MIN_GIT = (2, 36)
+
+
+def git_version() -> tuple[int, ...]:
+    out = git_text("version")  # "git version 2.43.0" / "git version 2.45.1.windows.1"
+    nums = []
+    for part in out.split()[2].split("."):
+        if not part.isdigit():
+            break
+        nums.append(int(part))
+    return tuple(nums)
+
+
+def ensure_available() -> None:
+    """Pastikan git-filter-repo bisa di-import dan versi git cukup baru."""
+    try:
+        import git_filter_repo  # noqa: F401
+    except ImportError:
+        raise GitError("Modul git-filter-repo tidak ditemukan. Install: pip install git-filter-repo") from None
+    ver = git_version()
+    if ver and ver < MIN_GIT:
+        need = ".".join(map(str, MIN_GIT))
+        raise GitError(f"git {'.'.join(map(str, ver))} terlalu lama, butuh git >= {need} untuk git-filter-repo.")
 
 
 def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, tags: bool = True) -> tuple[int, int]:
