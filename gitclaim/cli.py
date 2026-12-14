@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from gitclaim import __version__, backup, hook, mailmap, rewrite
+from gitclaim import __version__, backup, doctor, hook, mailmap, rewrite
 from gitclaim import config as cfgmod
 from gitclaim.detect import PatternError, Rules, clean_message, transform, transform_tag
 from gitclaim.gitutil import (
@@ -340,6 +340,20 @@ def cmd_hook(args) -> int:
     return 0
 
 
+def cmd_doctor(args) -> int:
+    checks = doctor.run(load_rules(args), args.name, args.email)
+    width = max(len(ch.name) for ch in checks)
+    for ch in checks:
+        mark = c("32", "✓") if ch.ok else (c("31", "✗") if ch.fatal else c("33", "!"))
+        print(f"{mark} {ch.name.ljust(width)}  {ch.detail}")
+    failed = [ch for ch in checks if not ch.ok and ch.fatal]
+    if failed:
+        print(c("31", f"\n{len(failed)} masalah perlu dibereskan sebelum rewrite."))
+        return 1
+    print(c("32", "\nSiap untuk rewrite."))
+    return 0
+
+
 def cmd_patterns(args) -> int:
     rules = load_rules(args)
     groups = {"identities": rules.ai_ids, "message_lines": rules.message_lines,
@@ -486,6 +500,9 @@ def build_parser() -> argparse.ArgumentParser:
     hk.add_argument("action", choices=["install", "uninstall", "status"])
     hk.add_argument("--force", action="store_true", help="ganti hook commit-msg lain (disimpan sebagai .bak)")
     hk.set_defaults(func=cmd_hook)
+
+    dr = sub.add_parser("doctor", parents=[common], help="cek apakah lingkungan siap untuk rewrite")
+    dr.set_defaults(func=cmd_doctor)
 
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
     pt.add_argument("--json", action="store_true")

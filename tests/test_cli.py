@@ -316,3 +316,11 @@ def test_hook_command(repo, capsys):
     assert "terpasang" in capsys.readouterr().out
     assert main(["hook", "uninstall"]) == 0
     assert "dilepas" in capsys.readouterr().out
+
+
+def test_doctor_ok_and_failing(repo, capsys):
+    assert main(["doctor"]) == 0
+    assert "Siap untuk rewrite" in capsys.readouterr().out
+    (repo / "a.txt").write_text("dirty")
+    assert main(["doctor"]) == 1
+    assert "working tree" in capsys.readouterr().out
