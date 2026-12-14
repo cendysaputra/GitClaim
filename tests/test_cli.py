@@ -95,7 +95,7 @@ def test_scan_reports_annotated_tags(repo, capsys):
     ai_tag(repo)
     assert main(["scan"]) == 0
     out = capsys.readouterr().out
-    assert "1 tag annotated ada jejak AI" in out and "tagger (ai)" in out
+    assert "1 tag annotated ada jejak AI" in out and "tagger (claude)" in out
 
 
 def test_scan_no_tags_skips_tags(repo, capsys):

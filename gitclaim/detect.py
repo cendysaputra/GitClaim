@@ -121,10 +121,7 @@ class Reason:
     text: str  # identitas atau baris yang dihapus
 
     def __str__(self) -> str:
-        label = self.kind
-        if self.kind in ("author", "committer", "tagger"):
-            label += f" ({'ai' if self.tool else 'bot'})"
-        return f"{label}: {self.text}"
+        return f"{self.kind} ({self.tool or 'bot'}): {self.text}"
 
     @property
     def is_identity(self) -> bool:

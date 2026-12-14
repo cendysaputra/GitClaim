@@ -69,7 +69,7 @@ def test_unknown_trailer_key_is_left_alone():
 def test_aider_subject_prefix_is_removed():
     new, reasons = clean_message("aider: add retry to fetch\n\nbody\n", Rules.load())
     assert new == "add retry to fetch\n\nbody\n"
-    assert [str(r) for r in reasons] == ["prefix subject: aider:"]
+    assert [str(r) for r in reasons] == ["prefix subject (aider): aider:"]
 
 
 def test_prefix_alone_is_not_stripped_to_empty_subject():
@@ -144,3 +144,19 @@ def test_flat_ai_section_still_supported(tmp_path):
 ])
 def test_builtin_patterns_are_named(name, email, tool):
     assert Rules.load().tool_of(name, email) == tool
+
+
+def test_reasons_name_the_tool():
+    m = Meta("Copilot", "198982749+Copilot@users.noreply.github.com", "Budi", "budi@example.com",
+             "x\n\nCo-authored-by: Claude <noreply@anthropic.com>\n\n🤖 Generated with [Claude Code](https://x.y)\n")
+    ch = transform(m, Rules.load(), *ME)
+    assert [(r.kind, r.tool) for r in ch.reasons] == [
+        ("author", "copilot"), ("trailer", "claude"), ("baris", "umum"),
+    ]
+    assert str(ch.reasons[0]).startswith("author (copilot): Copilot <")
+
+
+def test_bot_reason_is_labelled_bot():
+    m = Meta("dependabot[bot]", "x@users.noreply.github.com", "a", "b", "bump\n")
+    ch = transform(m, Rules.load(include_bots=True), *ME)
+    assert str(ch.reasons[0]) == "author (bot): dependabot[bot] <x@users.noreply.github.com>"
