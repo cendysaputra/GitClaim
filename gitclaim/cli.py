@@ -16,6 +16,7 @@ from gitclaim.gitutil import (
     current_branch,
     git,
     git_text,
+    in_progress_operation,
     is_clean,
     local_refs,
     read_commits,
@@ -131,6 +132,9 @@ def cmd_scan(args) -> int:
 def cmd_rewrite(args) -> int:
     rules = Rules.load(args.patterns, args.include_bots)
     me = identity(args, rules)
+    op = in_progress_operation()
+    if op:
+        return die(f"Ada {op} yang belum selesai. Selesaikan atau batalkan dulu (git {op.split('/')[0]} --abort).")
     if not is_clean():
         return die("Working tree tidak bersih. Commit atau stash dulu.")
     commits, hits = analyze(args, rules, me)

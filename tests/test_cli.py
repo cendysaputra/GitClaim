@@ -130,3 +130,10 @@ def test_rewrite_no_tags_keeps_tag_object_metadata(repo):
     raw = sh("git", "cat-file", "tag", "v2", cwd=repo)
     assert "tagger Claude <noreply@anthropic.com>" in raw
     assert sh("git", "rev-parse", "v2^{commit}", cwd=repo) == sh("git", "rev-parse", "HEAD", cwd=repo)
+
+
+def test_refuses_during_unfinished_merge(repo, capsys):
+    git_dir = repo / ".git"
+    (git_dir / "MERGE_HEAD").write_text(sh("git", "rev-parse", "HEAD", cwd=repo) + "\n")
+    assert main(["rewrite", "--yes"]) == 1
+    assert "merge yang belum selesai" in capsys.readouterr().err

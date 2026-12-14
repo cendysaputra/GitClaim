@@ -34,6 +34,27 @@ def is_clean() -> bool:
     return git_text("status", "--porcelain", "--untracked-files=no") == ""
 
 
+_IN_PROGRESS = {
+    "MERGE_HEAD": "merge",
+    "CHERRY_PICK_HEAD": "cherry-pick",
+    "REVERT_HEAD": "revert",
+    "BISECT_LOG": "bisect",
+    "rebase-merge": "rebase",
+    "rebase-apply": "rebase/am",
+}
+
+
+def in_progress_operation() -> str | None:
+    """Nama operasi git yang belum selesai (merge, rebase, ...), atau None."""
+    from pathlib import Path
+
+    git_dir = Path(git_text("rev-parse", "--absolute-git-dir"))
+    for marker, name in _IN_PROGRESS.items():
+        if (git_dir / marker).exists():
+            return name
+    return None
+
+
 def config(key: str) -> str:
     return git_text("config", "--get", key, check=False)
 
