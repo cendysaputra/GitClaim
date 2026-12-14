@@ -38,3 +38,13 @@ def test_removed_block_in_the_middle_leaves_one_blank_line():
     msg = ("a\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n"
            "Co-authored-by: Claude <noreply@anthropic.com>\n\nlast\n")
     assert clean_message(msg, Rules.load())[0] == "a\n\nlast\n"
+
+
+def test_crlf_messages_are_cleaned():
+    msg = "a\r\n\r\nbody\r\n\r\nCo-authored-by: Claude <noreply@anthropic.com>\r\n\r\nx\r\n"
+    assert clean_message(msg, Rules.load())[0] == "a\r\n\r\nbody\r\n\r\nx\r\n"
+
+
+def test_crlf_placeholder_keeps_line_ending():
+    msg = "Co-authored-by: Claude <noreply@anthropic.com>\r\n"
+    assert clean_message(msg, Rules.load())[0] == "(no message)\r\n"
