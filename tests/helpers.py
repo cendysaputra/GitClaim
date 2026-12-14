@@ -10,7 +10,7 @@ DEPENDABOT = ("dependabot[bot]", "49699333+dependabot[bot]@users.noreply.github.
 
 
 def sh(*args, cwd, env=None):
-    return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True,
+    return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True, encoding="utf-8",
                           env={**os.environ, **(env or {})}).stdout.strip()
 
 
