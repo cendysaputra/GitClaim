@@ -52,3 +52,14 @@ def test_bash_completion_fills_option_values(capsys, words, expected):
     probe = f'{script}\nCOMP_WORDS=({" ".join(words)}); COMP_CWORD={cword}; _gitclaim; echo "${{COMPREPLY[@]}}"'
     out = subprocess.run(["bash", "-c", probe], text=True, capture_output=True, check=True).stdout.split()
     assert out == [expected]
+
+
+def test_every_command_and_option_is_in_the_completion():
+    from gitclaim.completion import _options, _subparsers, bash
+
+    parser = build_parser()
+    script = bash(parser)
+    for name, sub in _subparsers(parser).items():
+        line = next(ln for ln in script.splitlines() if ln.strip().startswith(f"{name})"))
+        missing = [opt for opt in _options(sub) if opt not in line.split('"')[1].split()]
+        assert not missing, (name, missing)
