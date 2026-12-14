@@ -25,14 +25,17 @@ def _load_toml(path: Path) -> dict:
         raise PatternError(f"File pola {path} bukan TOML yang valid: {e}") from None
 
 
+FLAT_TOOL = "lainnya"  # label untuk pola di section [ai] lama yang tidak menyebut nama tool
+
+
 @dataclass
 class Rules:
-    ai_ids: list[re.Pattern]
+    ai_ids: list[tuple[str, re.Pattern]]
     bot_ids: list[re.Pattern]
-    message_lines: list[re.Pattern]
+    message_lines: list[tuple[str, re.Pattern]]
     include_bots: bool = False
     trailer_keys: frozenset[str] = frozenset(DEFAULT_TRAILER_KEYS)
-    subject_prefixes: list[re.Pattern] = field(default_factory=list)
+    subject_prefixes: list[tuple[str, re.Pattern]] = field(default_factory=list)
 
     @classmethod
     def load(cls, extra: list[Path] | None = None, include_bots: bool = False) -> Rules:
@@ -42,32 +45,50 @@ class Rules:
             data.append(_load_toml(p))
             sources.append(str(p))
 
-        def collect(section: str, key: str) -> list[re.Pattern]:
+        def compile_(pat: str, src: str, where: str) -> re.Pattern:
+            try:
+                return re.compile(pat, re.IGNORECASE)
+            except re.error as e:
+                raise PatternError(f"Regex tidak valid di {src} [{where}: {pat!r} ({e})") from None
+
+        def collect(key: str) -> list[tuple[str, re.Pattern]]:
+            """Pola AI dari [ai] (format lama) dan [tools.<nama>] (format baru), diberi label tool."""
             out = []
             for d, src in zip(data, sources, strict=True):
-                for pat in d.get(section, {}).get(key, []):
-                    try:
-                        out.append(re.compile(pat, re.IGNORECASE))
-                    except re.error as e:
-                        raise PatternError(f"Regex tidak valid di {src} [{section}].{key}: {pat!r} ({e})") from None
+                for pat in d.get("ai", {}).get(key, []):
+                    out.append((FLAT_TOOL, compile_(pat, src, f"ai].{key}")))
+                for tool, section in d.get("tools", {}).items():
+                    for pat in section.get(key, []):
+                        out.append((tool, compile_(pat, src, f"tools.{tool}].{key}")))
             return out
 
+        bots = [compile_(pat, src, "bots].identities")
+                for d, src in zip(data, sources, strict=True)
+                for pat in d.get("bots", {}).get("identities", [])]
         return cls(
-            ai_ids=collect("ai", "identities"),
-            bot_ids=collect("bots", "identities"),
-            message_lines=collect("ai", "message_lines"),
-            subject_prefixes=collect("ai", "subject_prefixes"),
+            ai_ids=collect("identities"),
+            bot_ids=bots,
+            message_lines=collect("message_lines"),
+            subject_prefixes=collect("subject_prefixes"),
             include_bots=include_bots,
             trailer_keys=frozenset(
                 k.lower() for d in data for k in d.get("ai", {}).get("trailer_keys", [])
             ) or frozenset(DEFAULT_TRAILER_KEYS),
         )
 
+    def tool_of(self, name: str, email: str) -> str | None:
+        """Nama tool AI yang cocok dengan identitas ini, atau None."""
+        ident = f"{name} <{email}>"
+        for tool, p in self.ai_ids:
+            if p.search(ident):
+                return tool
+        return None
+
     def classify(self, name: str, email: str) -> str | None:
         """Return 'ai', 'bot' (kalau include_bots), atau None."""
-        ident = f"{name} <{email}>"
-        if any(p.search(ident) for p in self.ai_ids):
+        if self.tool_of(name, email):
             return "ai"
+        ident = f"{name} <{email}>"
         if self.include_bots and any(p.search(ident) for p in self.bot_ids):
             return "bot"
         return None
@@ -107,7 +128,7 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
     kept: list[str] = []
     removed_at: set[int] = set()  # index di `kept` tempat baris dihapus
     lines = message.split("\n")
-    for p in rules.subject_prefixes:
+    for _tool, p in rules.subject_prefixes:
         m = p.match(lines[0])
         if m and lines[0][m.end():].strip():
             reasons.append(f"prefix subject: {m.group(0).strip()}")
@@ -119,7 +140,7 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
             reasons.append(f"trailer: {line.strip()}")
             removed_at.add(len(kept))
             continue
-        if any(p.match(line) for p in rules.message_lines):
+        if any(p.match(line) for _tool, p in rules.message_lines):
             reasons.append(f"baris: {line.strip()}")
             removed_at.add(len(kept))
             continue

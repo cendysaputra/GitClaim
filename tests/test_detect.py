@@ -120,3 +120,17 @@ def test_transform_tag_replaces_ai_tagger_and_cleans_message():
 
 def test_transform_tag_human_tagger_untouched():
     assert not transform_tag("Budi", "budi@example.com", "v1\n", Rules.load(), *ME).changed
+
+
+def test_tools_sections_are_loaded_with_their_name(tmp_path):
+    f = tmp_path / "p.toml"
+    f.write_text("[tools.robo]\nidentities = ['robo@internal']\nmessage_lines = ['^robo-run: .*$']\n")
+    rules = Rules.load([f])
+    assert rules.tool_of("Robo", "robo@internal") == "robo"
+    assert clean_message("x\n\nrobo-run: 42\n", rules)[0] == "x\n"
+
+
+def test_flat_ai_section_still_supported(tmp_path):
+    f = tmp_path / "p.toml"
+    f.write_text("[ai]\nidentities = ['robo@internal']\n")
+    assert Rules.load([f]).tool_of("Robo", "robo@internal") == "lainnya"
