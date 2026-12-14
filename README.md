@@ -75,6 +75,27 @@ gitclaim push --dry-run           # cek dulu tanpa mengirim
 gitclaim push --remote upstream --branch main --branch dev
 ```
 
+## Commit baru
+
+Supaya commit berikutnya tidak membawa atribusi AI lagi, pasang hook `commit-msg`:
+
+```bash
+gitclaim hook install     # --force kalau sudah ada hook lain (disimpan jadi .bak)
+gitclaim hook status
+gitclaim hook uninstall   # hook lama dari .bak dikembalikan
+```
+
+Kalau pakai [pre-commit](https://pre-commit.com):
+
+```yaml
+- repo: https://github.com/cendysaputra/GitClaim
+  rev: main
+  hooks:
+    - id: gitclaim-clean-msg   # atau gitclaim-check-msg untuk menolak saja
+```
+
+`gitclaim clean-msg FILE` (atau `-` untuk stdin) bisa juga dipakai langsung dari script lain.
+
 ## Perlu diketahui
 
 - Rewrite mengubah hash commit yang diubah **dan semua commit sesudahnya**. Collaborator harus clone ulang atau rebase.
