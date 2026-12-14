@@ -168,8 +168,8 @@ def analyze_tags(args: argparse.Namespace, rules: Rules, me: tuple[str, str]) ->
 
 # ---------- commands ----------
 
-def print_summary(hits: CommitHits, tag_hits: TagHits) -> None:
-    """Ringkasan per tool: berapa commit/tag dan jenis jejaknya."""
+def summarize(hits: CommitHits, tag_hits: TagHits) -> dict[str, dict[str, int]]:
+    """Per tool: {"item": jumlah commit/tag, "<jenis jejak>": jumlah, ...}."""
     per_tool: dict[str, dict[str, int]] = {}
     items = [ch for _, ch in hits] + [ch for _, ch in tag_hits]
     for ch in items:
@@ -179,12 +179,17 @@ def print_summary(hits: CommitHits, tag_hits: TagHits) -> None:
         for r in ch.reasons:
             row = per_tool[r.tool or "bot"]
             row[r.kind] = row.get(r.kind, 0) + 1
+    return dict(sorted(per_tool.items(), key=lambda kv: (-kv[1]["item"], kv[0])))
+
+
+def print_summary(hits: CommitHits, tag_hits: TagHits) -> None:
+    """Ringkasan per tool: berapa commit/tag dan jenis jejaknya."""
+    per_tool = summarize(hits, tag_hits)
     if not per_tool:
         print("Tidak ada jejak AI.")
         return
     width = max(len(t) for t in per_tool)
-    for tool in sorted(per_tool, key=lambda t: (-per_tool[t]["item"], t)):
-        row = per_tool[tool]
+    for tool, row in per_tool.items():
         detail = ", ".join(f"{k} {v}" for k, v in sorted(row.items()) if k != "item")
         print(f"  {c('1', tool.ljust(width))}  {row['item']:>4} commit/tag  ({detail})")
 
