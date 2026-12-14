@@ -107,6 +107,8 @@ gitclaim backup prune --keep 3    # sisakan 3 backup terbaru (--dry-run untuk li
 gitclaim backup drop 20261214-103000
 ```
 
+Restore hanya mengubah branch dan tag yang ada di backup. Branch atau tag yang dibuat setelah backup dibiarkan, dan namanya disebut di output.
+
 ## Push
 
 ```bash
