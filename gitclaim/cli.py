@@ -421,6 +421,16 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
     if not lines:
         print("Tidak ada identitas AI di author/committer.")
         return 0
+    if args.check:
+        todo = mailmap.missing(Path(toplevel()) / ".mailmap", lines)
+        for line in todo:
+            print(line)
+        if todo:
+            print(f"\n{len(todo)} identitas AI belum ada di .mailmap. Tambahkan: gitclaim mailmap --write",
+                  file=sys.stderr)
+            return EXIT_FOUND
+        print(c("32", "✓ Semua identitas AI sudah dipetakan di .mailmap."))
+        return 0
     if not args.write:
         print("\n".join(lines))
         print("\n# Simpan ke .mailmap: gitclaim mailmap --write", file=sys.stderr)
@@ -707,7 +717,9 @@ def build_parser() -> argparse.ArgumentParser:
     rs.set_defaults(func=cmd_restore)
 
     mm = sub.add_parser("mailmap", parents=[common], help="buat .mailmap (tanpa rewrite history)")
-    mm.add_argument("--write", action="store_true", help="tulis/tambahkan ke .mailmap di root repo")
+    mmx = mm.add_mutually_exclusive_group()
+    mmx.add_argument("--write", action="store_true", help="tulis/tambahkan ke .mailmap di root repo")
+    mmx.add_argument("--check", action="store_true", help="exit 1 kalau ada identitas AI yang belum dipetakan")
     mm.set_defaults(func=cmd_mailmap)
 
     cm_ = sub.add_parser("clean-msg", parents=[common], help="bersihkan satu pesan commit (file atau - untuk stdin)")

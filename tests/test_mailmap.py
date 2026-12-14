@@ -19,3 +19,10 @@ def test_merge_into_is_idempotent(tmp_path):
     assert mailmap.merge_into(f, ["A <a@x> B <b@x>", "A <a@x> C <c@x>"]) == ["A <a@x> C <c@x>"]
     assert mailmap.merge_into(f, ["A <a@x> C <c@x>"]) == []
     assert f.read_text().splitlines() == ["A <a@x> B <b@x>", "A <a@x> C <c@x>"]
+
+
+def test_missing_lines(tmp_path):
+    path = tmp_path / ".mailmap"
+    assert mailmap.missing(path, ["a", "b"]) == ["a", "b"]
+    path.write_text("a\n")
+    assert mailmap.missing(path, ["a", "b"]) == ["b"]

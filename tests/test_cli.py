@@ -291,6 +291,15 @@ def test_config_show_json(repo, capsys):
     assert data["only"]["source"].endswith(".gitclaim.toml")
 
 
+def test_mailmap_check(repo, capsys):
+    assert main(["mailmap", "--check"]) == 1
+    assert "Copilot <" in capsys.readouterr().out
+    assert main(["mailmap", "--write"]) == 0
+    capsys.readouterr()
+    assert main(["mailmap", "--check"]) == 0
+    assert "sudah dipetakan" in capsys.readouterr().out
+
+
 def test_mailmap_prints_and_writes(repo, capsys):
     head = sh("git", "rev-parse", "HEAD", cwd=repo)
     assert main(["mailmap"]) == 0
