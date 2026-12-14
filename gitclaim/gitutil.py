@@ -88,8 +88,26 @@ def _decode(b: bytes) -> str:
     return b.decode("utf-8", errors="surrogateescape")
 
 
+def _decode_as(b: bytes, encoding: str | None) -> str:
+    """Decode sesuai header `encoding` commit/tag (mis. ISO-8859-1); fallback ke UTF-8."""
+    if encoding:
+        try:
+            return b.decode(encoding)
+        except (LookupError, UnicodeDecodeError):
+            pass
+    return _decode(b)
+
+
+def _header_encoding(head: bytes) -> str | None:
+    for line in head.split(b"\n"):
+        if line.startswith(b"encoding "):
+            return line[9:].decode("ascii", errors="replace").strip()
+    return None
+
+
 def parse_raw_commit(sha: str, raw: bytes) -> Commit:
     head, _, body = raw.partition(b"\n\n")
+    encoding = _header_encoding(head)
     an = ae = cn = ce = ""
     signed = False
     when = 0
@@ -102,7 +120,8 @@ def parse_raw_commit(sha: str, raw: bytes) -> Commit:
                 an, ae = m.group(2), m.group(3)
             else:
                 cn, ce, when = m.group(2), m.group(3), int(m.group(4))
-    return Commit(sha=sha, meta=Meta(an, ae, cn, ce, _decode(body)), signed=signed, committed_at=when)
+    return Commit(sha=sha, meta=Meta(an, ae, cn, ce, _decode_as(body, encoding)), signed=signed,
+                  committed_at=when)
 
 
 def read_commits(scope: list[str]) -> list[Commit]:
