@@ -1,5 +1,6 @@
 """Rewrite pada bentuk history yang tidak linear atau tidak biasa."""
 
+import subprocess
 
 from gitclaim.cli import main
 
@@ -48,3 +49,15 @@ def test_rewriting_one_branch_leaves_others_alone(empty_repo):
     assert sh("git", "rev-parse", "other", cwd=r) == other
     assert "anthropic" not in sh("git", "log", "-1", "--format=%B", "main", cwd=r)
 
+
+def test_message_without_trailing_newline_stays_that_way(empty_repo):
+    r = empty_repo
+    commit(r, "a.txt", "init")
+    (r / "b.txt").write_text("b")
+    sh("git", "add", "b.txt", cwd=r)
+    (r / "MSG").write_bytes(b"feat: b\n\nCo-authored-by: Claude <noreply@anthropic.com>")
+    sh("git", "commit", "-q", "--cleanup=verbatim", "-F", "MSG", cwd=r)
+    (r / "MSG").unlink()
+    assert main(["rewrite", "--yes"]) == 0
+    raw = subprocess.run(["git", "cat-file", "commit", "HEAD"], cwd=r, capture_output=True, check=True).stdout
+    assert raw.endswith(b"\n\nfeat: b")
