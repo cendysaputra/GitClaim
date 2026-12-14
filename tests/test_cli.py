@@ -84,3 +84,21 @@ def test_extra_patterns_file_adds_identities(repo, capsys):
     main(["scan", "--json", "--patterns", "extra.toml"])
     extra = {h["sha"] for h in json.loads(capsys.readouterr().out)}
     assert len(extra - base) == 1
+
+
+def ai_tag(repo, name="v2"):
+    sh("git", "tag", "-a", name, "-m", f"{name}\n\nCo-authored-by: Claude <noreply@anthropic.com>", cwd=repo,
+       env={"GIT_COMMITTER_NAME": "Claude", "GIT_COMMITTER_EMAIL": "noreply@anthropic.com"})
+
+
+def test_scan_reports_annotated_tags(repo, capsys):
+    ai_tag(repo)
+    assert main(["scan"]) == 0
+    out = capsys.readouterr().out
+    assert "1 tag annotated ada jejak AI" in out and "tagger (ai)" in out
+
+
+def test_scan_no_tags_skips_tags(repo, capsys):
+    ai_tag(repo)
+    main(["scan", "--no-tags"])
+    assert "tag annotated" not in capsys.readouterr().out

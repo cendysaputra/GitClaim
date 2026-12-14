@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from gitclaim import __version__, backup, rewrite
-from gitclaim.detect import PatternError, Rules, transform
+from gitclaim.detect import PatternError, Rules, transform, transform_tag
 from gitclaim.gitutil import (
     GitError,
     config,
@@ -19,6 +19,7 @@ from gitclaim.gitutil import (
     is_clean,
     local_refs,
     read_commits,
+    read_tags,
     toplevel,
 )
 
@@ -76,12 +77,28 @@ def analyze(args, rules: Rules, me: tuple[str, str]):
     return commits, hits
 
 
+def tags_in_scope(args) -> bool:
+    return not args.range and not args.no_tags
+
+
+def analyze_tags(args, rules: Rules, me: tuple[str, str]):
+    if not tags_in_scope(args):
+        return []
+    hits = []
+    for t in read_tags():
+        ch = transform_tag(t.tagger_name, t.tagger_email, t.message, rules, *me)
+        if ch.changed:
+            hits.append((t, ch))
+    return hits
+
+
 # ---------- commands ----------
 
 def cmd_scan(args) -> int:
     rules = Rules.load(args.patterns, args.include_bots)
     me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
     commits, hits = analyze(args, rules, me)
+    tag_hits = analyze_tags(args, rules, me)
     if args.json:
         print(json.dumps([
             {"sha": cm.sha, "subject": cm.meta.message.split("\n", 1)[0], "reasons": ch.reasons, "signed": cm.signed}
@@ -93,7 +110,13 @@ def cmd_scan(args) -> int:
         print(f"{c('36', cm.sha[:10])}  {cm.meta.message.split(chr(10), 1)[0][:70]}")
         for r in ch.reasons:
             print(f"    - {r}")
-    if hits:
+    if tag_hits:
+        print(f"\n{len(tag_hits)} tag annotated ada jejak AI:")
+        for t, ch in tag_hits:
+            print(f"{c('36', t.name)}")
+            for r in ch.reasons:
+                print(f"    - {r}")
+    if hits or tag_hits:
         print("\nLanjut: gitclaim rewrite --dry-run")
     return 0
 
@@ -195,6 +218,8 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--include-bots", action="store_true",
                         help="ikut proses bot non-AI (dependabot, github-actions, dll)")
     common.add_argument("--range", help="batasi ke rev-range, mis. main~20..main (default: semua branch & tag lokal)")
+    common.add_argument("--no-tags", action="store_true",
+                        help="jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru)")
     common.add_argument("--name", help="nama pengganti (default: git config user.name)")
     common.add_argument("--email", help="email pengganti (default: git config user.email)")
 
