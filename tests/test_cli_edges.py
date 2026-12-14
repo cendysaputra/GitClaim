@@ -78,3 +78,10 @@ def test_push_with_tags_and_cancelled_push(repo, remote, monkeypatch):
     assert main(["push"]) == 1
     assert main(["push", "--tags", "--yes"]) == 0
     assert "refs/tags/v1" in sh("git", "ls-remote", "--tags", str(remote), cwd=repo)
+
+
+def test_repo_without_commits_is_a_clear_error(empty_repo, capsys):
+    assert main(["scan"]) == 2
+    err = capsys.readouterr().err
+    assert "belum punya commit" in err
+    assert "usage: git rev-list" not in err

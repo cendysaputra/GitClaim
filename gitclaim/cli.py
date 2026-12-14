@@ -128,7 +128,10 @@ def load_rules(args: argparse.Namespace) -> Rules:
 
 def scope_of(args: argparse.Namespace) -> list[str]:
     if not args.range:
-        return local_refs()
+        refs = local_refs()
+        if not refs:
+            raise CliError("Repo ini belum punya commit, belum ada yang bisa diproses.")
+        return refs
     if len(args.range) > 1 and any(".." in r or r.startswith("^") for r in args.range):
         # git menggabungkan semua batas bawah, jadi `a..b c..d` tidak sama dengan gabungan dua range.
         raise CliError("--range berkali-kali hanya untuk nama branch/ref. Pakai satu --range untuk rentang a..b.")
