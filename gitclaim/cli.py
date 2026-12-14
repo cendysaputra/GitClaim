@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import re
@@ -232,6 +233,18 @@ def print_details(hits: CommitHits, tag_hits: TagHits) -> None:
         print("\nLanjut: gitclaim rewrite --dry-run")
 
 
+CSV_FIELDS = ["kind", "sha", "name", "subject", "author", "committer", "tagger", "tools", "reasons", "signed"]
+
+
+def write_csv(items: list[dict[str, object]], stream: IO[str]) -> None:
+    """Satu baris per commit/tag; list digabung dengan ' | ' supaya muat di satu sel."""
+    writer = csv.DictWriter(stream, fieldnames=CSV_FIELDS, lineterminator="\n")
+    writer.writeheader()
+    for item in items:
+        row = {k: " | ".join(map(str, v)) if isinstance(v, list) else v for k, v in item.items()}
+        writer.writerow({k: row.get(k, "") for k in CSV_FIELDS})
+
+
 def markdown_report(commits: list[Commit], hits: CommitHits, tag_hits: TagHits) -> str:
     def cell(text: str) -> str:
         return text.replace("|", "\\|").replace("\n", " ")
@@ -264,6 +277,8 @@ def cmd_scan(args: argparse.Namespace) -> int:
         print(json.dumps(scan_items(hits, tag_hits), ensure_ascii=False, indent=2))
     elif fmt == "markdown":
         print(markdown_report(commits, hits, tag_hits))
+    elif fmt == "csv":
+        write_csv(scan_items(hits, tag_hits), sys.stdout)
     else:
         print(f"Dicek {len(commits)} commit, {c('1', str(len(hits)))} ada jejak AI.\n")
         if args.summary:
@@ -608,7 +623,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("scan", parents=[common], help="lapor commit yang ada jejak AI (read-only)")
-    s.add_argument("--format", choices=["text", "json", "markdown"], default="text", help="format output")
+    s.add_argument("--format", choices=["text", "json", "markdown", "csv"], default="text", help="format output")
     s.add_argument("--json", action="store_true", help="sama dengan --format json")
     s.add_argument("--summary", action="store_true", help="ringkasan per tool AI saja")
     s.add_argument("--check", action="store_true", help="exit code 1 kalau ada jejak AI (untuk CI)")

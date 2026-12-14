@@ -474,3 +474,15 @@ def test_scan_summary_as_json(repo, capsys):
     data = json.loads(capsys.readouterr().out)
     assert data["commits"] == 5 and data["commits_with_traces"] == 3 and data["tags_with_traces"] == 0
     assert data["tools"]["claude"]["item"] == 1
+
+
+def test_scan_csv(repo, capsys):
+    import csv
+    import io
+
+    assert main(["scan", "--format", "csv"]) == 0
+    rows = list(csv.DictReader(io.StringIO(capsys.readouterr().out)))
+    assert len(rows) == 3
+    assert {r["kind"] for r in rows} == {"commit"}
+    claude = next(r for r in rows if r["tools"] == "claude")
+    assert " | " in claude["reasons"]
