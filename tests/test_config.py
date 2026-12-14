@@ -73,6 +73,9 @@ def test_part_flags_conflict_and_since_is_validated(tmp_path):
     f.write_text("since = 'kemarin'\n")
     with pytest.raises(config.ConfigError, match="tidak dikenali"):
         config.read_file(f)
+    f.write_text("until = 'besok'\n")
+    with pytest.raises(config.ConfigError, match="tidak dikenali"):
+        config.read_file(f)
 
 
 def test_unknown_key_suggests_the_closest_one(tmp_path):

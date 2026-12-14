@@ -180,7 +180,7 @@ gitclaim config show          # nilai yang sedang berlaku (--json untuk script)
 gitclaim config path          # lokasi file yang dibaca
 ```
 
-Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`, `no_tags`, `identities_only`, `messages_only`, `since`.
+Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`, `no_tags`, `identities_only`, `messages_only`, `since`, `until`.
 
 ## Exit code
 

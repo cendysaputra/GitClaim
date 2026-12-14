@@ -848,6 +848,8 @@ def apply_config(args: argparse.Namespace, cfg: cfgmod.Config) -> None:
             setattr(args, key, True)
     if hasattr(args, "since") and args.since is None and "since" in v:
         args.since = parse_since(v["since"])
+    if hasattr(args, "until") and args.until is None and "until" in v:
+        args.until = parse_until(v["until"])
     for key in ("only", "exclude"):
         if hasattr(args, key) and getattr(args, key) is None and key in v:
             setattr(args, key, list(v[key]))

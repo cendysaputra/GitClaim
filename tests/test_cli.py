@@ -495,6 +495,18 @@ def test_until_before_since_is_an_error(repo, capsys):
     assert "--until lebih awal" in capsys.readouterr().err
 
 
+def test_config_until_applies_when_flag_is_missing(empty_repo, capsys):
+    r = empty_repo
+    trailer = "\n\nCo-authored-by: Claude <noreply@anthropic.com>"
+    commit(r, "old.txt", "old" + trailer, date="2020-01-01T00:00:00+00:00")
+    commit(r, "new.txt", "new" + trailer, date="2025-01-01T00:00:00+00:00")
+    (r / ".gitclaim.toml").write_text("until = '2024-01-01T00:00+00:00'\n")
+    assert main(["scan", "--json"]) == 0
+    assert [i["subject"] for i in json.loads(capsys.readouterr().out)] == ["old"]
+    assert main(["scan", "--json", "--until", "2026-01-01"]) == 0
+    assert len(json.loads(capsys.readouterr().out)) == 2
+
+
 def test_since_rejects_bad_dates(repo):
     with pytest.raises(SystemExit) as e:
         main(["scan", "--since", "kemarin"])

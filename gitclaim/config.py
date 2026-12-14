@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from gitclaim.dates import parse_since
+from gitclaim.dates import parse_since, parse_until
 
 REPO_FILE = ".gitclaim.toml"
 
@@ -26,6 +26,7 @@ KEYS: dict[str, type] = {
     "identities_only": bool,
     "messages_only": bool,
     "since": str,
+    "until": str,
 }
 
 
@@ -64,11 +65,12 @@ def read_file(path: Path) -> dict[str, Any]:
             raise ConfigError(f"Config {path}: semua isi '{key}' harus string")
     if data.get("identities_only") and data.get("messages_only"):
         raise ConfigError(f"Config {path}: identities_only dan messages_only tidak bisa dipakai bersamaan")
-    if "since" in data:
-        try:
-            parse_since(data["since"])
-        except ValueError as e:
-            raise ConfigError(f"Config {path}: {e}") from None
+    for key, parse in (("since", parse_since), ("until", parse_until)):
+        if key in data:
+            try:
+                parse(data[key])
+            except ValueError as e:
+                raise ConfigError(f"Config {path}: {e}") from None
     return data
 
 
@@ -102,6 +104,7 @@ TEMPLATE = """\
 # identities_only = false
 # messages_only = false
 # since = "2026-01-01"
+# until = "2026-06-30"
 """
 
 
