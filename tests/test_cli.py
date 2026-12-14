@@ -149,11 +149,7 @@ def test_refuses_shallow_clone(repo, tmp_path_factory, monkeypatch, capsys):
     assert "shallow" in capsys.readouterr().err
 
 
-def test_rewrite_warns_about_published_commits(repo, tmp_path_factory, capsys):
-    remote = tmp_path_factory.mktemp("remote")
-    sh("git", "init", "-q", "--bare", str(remote), cwd=repo)
-    sh("git", "remote", "add", "origin", str(remote), cwd=repo)
-    sh("git", "push", "-q", "origin", "main", cwd=repo)
+def test_rewrite_warns_about_published_commits(repo, remote, capsys):
     assert main(["rewrite", "--dry-run"]) == 0
     assert "3 commit yang akan diubah sudah ada di remote" in capsys.readouterr().out
 
@@ -170,15 +166,6 @@ def test_backup_command_list_prune_drop(repo, capsys):
     assert main(["backup", "drop", first, "--yes"]) == 0
     assert main(["backup", "prune", "--keep", "0"]) == 0
     assert "0 backup dihapus" in capsys.readouterr().out.splitlines()[-1]
-
-
-@pytest.fixture
-def remote(repo, tmp_path_factory):
-    path = tmp_path_factory.mktemp("remote")
-    sh("git", "init", "-q", "--bare", str(path), cwd=repo)
-    sh("git", "remote", "add", "origin", str(path), cwd=repo)
-    sh("git", "push", "-q", "origin", "main", cwd=repo)
-    return path
 
 
 def test_push_unknown_remote(repo, capsys):

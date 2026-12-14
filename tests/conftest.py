@@ -23,3 +23,12 @@ def repo(empty_repo):
     commit(r, "e.txt", "docs: e\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)")
     sh("git", "tag", "v1", cwd=r)
     return r
+
+
+@pytest.fixture
+def remote(repo, tmp_path_factory):
+    path = tmp_path_factory.mktemp("remote")
+    sh("git", "init", "-q", "--bare", str(path), cwd=repo)
+    sh("git", "remote", "add", "origin", str(path), cwd=repo)
+    sh("git", "push", "-q", "origin", "main", cwd=repo)
+    return path
