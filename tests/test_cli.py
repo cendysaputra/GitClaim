@@ -443,3 +443,9 @@ def test_config_messages_only_and_since(repo, capsys):
 def test_scan_quiet_check(repo, capsys):
     assert main(["scan", "--check", "--quiet"]) == 1
     assert capsys.readouterr().out == ""
+
+
+def test_rewrite_dry_run_summary(repo, capsys):
+    assert main(["rewrite", "--dry-run", "--summary"]) == 0
+    out = capsys.readouterr().out
+    assert "commit/tag" in out and "→" not in out

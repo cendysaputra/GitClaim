@@ -285,7 +285,10 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
         print("Tidak ada jejak AI. Tidak ada yang diubah.")
         return 0
 
-    print_plan(hits, tag_hits)
+    if args.summary:
+        print_summary(hits, tag_hits)
+    else:
+        print_plan(hits, tag_hits)
     print(f"\n{len(hits)} dari {len(commits)} commit akan diubah. Hash commit setelahnya ikut berubah.")
     if tag_hits:
         print(f"{len(tag_hits)} tag annotated akan diubah.")
@@ -574,6 +577,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     r = sub.add_parser("rewrite", parents=[common], help="rewrite history lokal (dengan backup)")
     r.add_argument("--dry-run", action="store_true", help="tampilkan perubahan saja")
+    r.add_argument("--summary", action="store_true", help="ringkasan per tool, bukan daftar per commit")
     r.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
     r.set_defaults(func=cmd_rewrite)
 
