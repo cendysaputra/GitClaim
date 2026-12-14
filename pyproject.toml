@@ -29,6 +29,7 @@ dev = ["pytest", "pytest-cov", "mypy", "ruff", "build"]
 [project.urls]
 Homepage = "https://github.com/cendysaputra/GitClaim"
 Issues = "https://github.com/cendysaputra/GitClaim/issues"
+Changelog = "https://github.com/cendysaputra/GitClaim/blob/main/CHANGELOG.md"
 
 [project.scripts]
 gitclaim = "gitclaim.cli:main"
