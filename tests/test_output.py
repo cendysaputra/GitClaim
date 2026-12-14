@@ -34,3 +34,11 @@ def test_ensure_utf8_output_replaces_unencodable(monkeypatch):
     print("✓ ok", file=stream)
     stream.flush()
     assert buf.getvalue().endswith(b"? ok\n") or b"ok" in buf.getvalue()
+
+
+def test_subject_truncates_with_ellipsis():
+    from gitclaim.cli import subject
+
+    assert subject("short\nbody") == "short"
+    assert subject("a" * 80, 70) == "a" * 69 + "…"
+    assert subject("crlf\r\nbody") == "crlf"

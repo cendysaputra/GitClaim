@@ -142,8 +142,12 @@ def print_summary(hits, tag_hits) -> None:
         print(f"  {c('1', tool.ljust(width))}  {row['item']:>4} commit/tag  ({detail})")
 
 
-def subject(message: str) -> str:
-    return message.split("\n", 1)[0]
+def subject(message: str, width: int | None = None) -> str:
+    """Baris pertama pesan, dipotong dengan … kalau lebih dari width karakter."""
+    line = message.split("\n", 1)[0].rstrip("\r")
+    if width and len(line) > width:
+        return line[: width - 1] + "…"
+    return line
 
 
 def scan_items(hits, tag_hits) -> list[dict]:
@@ -163,7 +167,7 @@ def scan_items(hits, tag_hits) -> list[dict]:
 
 def print_details(hits, tag_hits) -> None:
     for cm, ch in hits:
-        print(f"{c('36', cm.sha[:10])}  {subject(cm.meta.message)[:70]}")
+        print(f"{c('36', cm.sha[:10])}  {subject(cm.meta.message, 70)}")
         for r in ch.reasons:
             print(f"    - {r}")
     if tag_hits:
@@ -184,10 +188,10 @@ def markdown_report(commits, hits, tag_hits) -> str:
     if hits or tag_hits:
         lines += ["| Commit | Subject | Tool | Jejak |", "| --- | --- | --- | --- |"]
         for cm, ch in hits:
-            lines.append(f"| `{cm.sha[:10]}` | {cell(subject(cm.meta.message)[:70])} | {', '.join(ch.tools)} "
+            lines.append(f"| `{cm.sha[:10]}` | {cell(subject(cm.meta.message, 70))} | {', '.join(ch.tools)} "
                          f"| {'<br>'.join(cell(str(r)) for r in ch.reasons)} |")
         for t, ch in tag_hits:
-            lines.append(f"| tag `{cell(t.name)}` | {cell(subject(t.message)[:70])} | {', '.join(ch.tools)} "
+            lines.append(f"| tag `{cell(t.name)}` | {cell(subject(t.message, 70))} | {', '.join(ch.tools)} "
                          f"| {'<br>'.join(cell(str(r)) for r in ch.reasons)} |")
     return "\n".join(lines)
 
