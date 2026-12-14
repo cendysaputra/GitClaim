@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import os
 import sys
 import tomllib
@@ -52,7 +53,9 @@ def read_file(path: Path) -> dict[str, Any]:
         raise ConfigError(f"Config {path} bukan TOML yang valid: {e}") from None
     for key, value in data.items():
         if key not in KEYS:
-            raise ConfigError(f"Config {path}: key '{key}' tidak dikenal. Pilihan: {', '.join(KEYS)}")
+            close = difflib.get_close_matches(key, KEYS, n=1)
+            hint = f" Mungkin maksudnya '{close[0]}'?" if close else ""
+            raise ConfigError(f"Config {path}: key '{key}' tidak dikenal.{hint} Pilihan: {', '.join(KEYS)}")
         if not isinstance(value, KEYS[key]):
             raise ConfigError(f"Config {path}: '{key}' harus bertipe {KEYS[key].__name__}")
         if isinstance(value, list) and not all(isinstance(item, str) for item in value):
