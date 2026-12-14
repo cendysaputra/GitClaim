@@ -67,3 +67,22 @@ def test_plan_restore_reads_a_bundle_without_importing_it(repo):
     commit(repo, "z.txt", "after backup")
     assert [ref for ref, _, _ in backup.plan_restore(ts)] == ["refs/heads/main"]
     assert sh("git", "for-each-ref", backup.NS, cwd=repo) == ""
+
+
+def test_restore_is_all_or_nothing(empty_repo):
+    import pytest
+
+    from gitclaim.gitutil import GitError
+
+    commit(empty_repo, "a.txt", "one")
+    sh("git", "branch", "dev", cwd=empty_repo)
+    ts = backup.create()
+    commit(empty_repo, "b.txt", "two")
+    sh("git", "branch", "-f", "dev", "HEAD", cwd=empty_repo)
+    after = sh("git", "rev-parse", "main", cwd=empty_repo)
+    lock = empty_repo / ".git" / "refs" / "heads" / "dev.lock"
+    lock.write_text("")
+    with pytest.raises(GitError):
+        backup.restore(ts)
+    lock.unlink()
+    assert sh("git", "rev-parse", "main", cwd=empty_repo) == after  # main ikut tidak berubah
