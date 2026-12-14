@@ -1,0 +1,23 @@
+from gitclaim.detect import Meta, Rules, transform
+
+from .helpers import ME
+
+
+def test_transform_keeps_human_coauthor():
+    rules = Rules.load()
+    m = Meta("Budi", "budi@example.com", "Budi", "budi@example.com",
+             "x\n\nCo-authored-by: Claude <noreply@anthropic.com>\nCo-authored-by: Ani <ani@example.com>\n")
+    ch = transform(m, rules, *ME)
+    assert ch.new.message == "x\n\nCo-authored-by: Ani <ani@example.com>\n"
+
+
+def test_transform_untouched_commit():
+    rules = Rules.load()
+    m = Meta("Budi", "budi@example.com", "Budi", "budi@example.com", "hello\n")
+    assert not transform(m, rules, *ME).changed
+
+
+def test_bots_only_with_flag():
+    m = Meta("dependabot[bot]", "x@users.noreply.github.com", "a", "b", "bump\n")
+    assert not transform(m, Rules.load(), *ME).changed
+    assert transform(m, Rules.load(include_bots=True), *ME).changed
