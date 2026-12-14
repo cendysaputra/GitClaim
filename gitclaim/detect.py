@@ -72,28 +72,55 @@ class Change:
         return bool(self.reasons)
 
 
+def _is_blank(line: str) -> bool:
+    return not line.strip()
+
+
 def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
     reasons: list[str] = []
     kept: list[str] = []
+    removed_at: set[int] = set()  # index di `kept` tempat baris dihapus
     for line in message.split("\n"):
         m = COAUTHOR_RE.match(line)
         if m and rules._coauthor_is_target(m.group(1)):
             reasons.append(f"trailer: {line.strip()}")
+            removed_at.add(len(kept))
             continue
         if any(p.match(line) for p in rules.message_lines):
             reasons.append(f"baris: {line.strip()}")
+            removed_at.add(len(kept))
             continue
         kept.append(line)
     if not reasons:
         return message, reasons
 
-    new = "\n".join(kept)
-    new = re.sub(r"\n{3,}", "\n\n", new).rstrip()
+    # Rapikan baris kosong hanya di titik penghapusan, spasi lain milik user tidak disentuh.
+    out: list[str] = []
+    for i, line in enumerate(kept):
+        if _is_blank(line) and out and _is_blank(out[-1]) and _gap_from_removal(i, removed_at, kept):
+            continue
+        out.append(line)
+    while out and _is_blank(out[-1]):
+        out.pop()
+
+    eol = "\r\n" if "\r\n" in message else "\n"
+    new = "\n".join(out)
     if not new.strip():  # jangan sampai pesan kosong
-        new = "(no message)"
+        new = "(no message)" + ("\r" if eol == "\r\n" else "")
     if message.endswith("\n"):
         new += "\n"
     return new, reasons
+
+
+def _gap_from_removal(i: int, removed_at: set[int], kept: list[str]) -> bool:
+    """True kalau deretan baris kosong yang memuat index i berbatasan dengan baris yang dihapus."""
+    j = i
+    while j > 0 and _is_blank(kept[j - 1]):
+        j -= 1
+    k = i
+    while k < len(kept) and _is_blank(kept[k]):
+        k += 1
+    return any(j <= r <= k for r in removed_at)
 
 
 def transform(meta: Meta, rules: Rules, me_name: str, me_email: str) -> Change:

@@ -27,3 +27,14 @@ def test_message_made_only_of_ai_trailer_gets_placeholder():
     msg, reasons = clean_message("Co-authored-by: Claude <noreply@anthropic.com>\n", Rules.load())
     assert msg == "(no message)\n"
     assert reasons
+
+
+def test_user_spacing_outside_removed_lines_is_kept():
+    msg = "a\n\n\n\nb\n\nCo-authored-by: Claude <noreply@anthropic.com>\n"
+    assert clean_message(msg, Rules.load())[0] == "a\n\n\n\nb\n"
+
+
+def test_removed_block_in_the_middle_leaves_one_blank_line():
+    msg = ("a\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n"
+           "Co-authored-by: Claude <noreply@anthropic.com>\n\nlast\n")
+    assert clean_message(msg, Rules.load())[0] == "a\n\nlast\n"
