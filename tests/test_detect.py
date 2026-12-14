@@ -76,7 +76,7 @@ def test_prefix_alone_is_not_stripped_to_empty_subject():
     assert clean_message("aider:\n", Rules.load())[0] == "aider:\n"
 
 
-@pytest.mark.parametrize("name,email", [
+@pytest.mark.parametrize(("name", "email"), [
     ("Claude", "noreply@anthropic.com"),
     ("claude[bot]", "209825114+claude[bot]@users.noreply.github.com"),
     ("Copilot", "198982749+Copilot@users.noreply.github.com"),
@@ -91,7 +91,7 @@ def test_known_ai_identities(name, email):
     assert Rules.load().classify(name, email) == "ai"
 
 
-@pytest.mark.parametrize("name,email", [
+@pytest.mark.parametrize(("name", "email"), [
     ("Budi", "budi@example.com"),
     ("Claude Monet", "claude.monet@example.com"),
     ("GitHub", "noreply@github.com"),
@@ -136,7 +136,7 @@ def test_flat_ai_section_still_supported(tmp_path):
     assert Rules.load([f]).tool_of("Robo", "robo@internal") == "lainnya"
 
 
-@pytest.mark.parametrize("name,email,tool", [
+@pytest.mark.parametrize(("name", "email", "tool"), [
     ("Claude", "noreply@anthropic.com", "claude"),
     ("Copilot", "198982749+Copilot@users.noreply.github.com", "copilot"),
     ("Cursor Agent", "cursoragent@cursor.com", "cursor"),

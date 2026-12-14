@@ -12,7 +12,7 @@ def test_read_file_accepts_known_keys(tmp_path):
                                    "only": ["claude"]}
 
 
-@pytest.mark.parametrize("body,msg", [
+@pytest.mark.parametrize(("body", "msg"), [
     ('nama = "x"\n', "tidak dikenal"),
     ("include_bots = 1\n", "harus bertipe bool"),
     ("name = [\n", "bukan TOML"),
