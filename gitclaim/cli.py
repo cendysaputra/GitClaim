@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from gitclaim import __version__, backup, rewrite
+from gitclaim import __version__, backup, mailmap, rewrite
 from gitclaim import config as cfgmod
 from gitclaim.detect import PatternError, Rules, transform, transform_tag
 from gitclaim.gitutil import (
@@ -288,6 +288,25 @@ def cmd_restore(args) -> int:
     return 0
 
 
+def cmd_mailmap(args) -> int:
+    rules = load_rules(args)
+    me = identity(args, rules)
+    ids = mailmap.ai_identities(read_commits(scope_of(args)), rules)
+    lines = mailmap.entries(ids, *me)
+    if not lines:
+        print("Tidak ada identitas AI di author/committer.")
+        return 0
+    if not args.write:
+        print("\n".join(lines))
+        print("\n# Simpan ke .mailmap: gitclaim mailmap --write", file=sys.stderr)
+        return 0
+    path = Path(toplevel()) / ".mailmap"
+    added = mailmap.merge_into(path, lines)
+    print(c("32", f"✓ {len(added)} baris ditambahkan ke {path}"))
+    print("History tidak diubah. Cek: git shortlog -sne")
+    return 0
+
+
 def cmd_patterns(args) -> int:
     rules = load_rules(args)
     groups = {"identities": rules.ai_ids, "message_lines": rules.message_lines,
@@ -420,6 +439,10 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("backup", nargs="?", help="timestamp backup (default: terbaru)")
     rs.add_argument("--list", action="store_true")
     rs.set_defaults(func=cmd_restore)
+
+    mm = sub.add_parser("mailmap", parents=[common], help="buat .mailmap (tanpa rewrite history)")
+    mm.add_argument("--write", action="store_true", help="tulis/tambahkan ke .mailmap di root repo")
+    mm.set_defaults(func=cmd_mailmap)
 
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
     pt.add_argument("--json", action="store_true")

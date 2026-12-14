@@ -279,3 +279,13 @@ def test_config_init_show_and_path(repo, capsys, isolated_user_config):
     assert str(isolated_user_config) in capsys.readouterr().out
     assert main(["config", "init", "--user"]) == 0
     assert isolated_user_config.exists()
+
+
+def test_mailmap_prints_and_writes(repo, capsys):
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert main(["mailmap"]) == 0
+    assert "Budi <budi@example.com> Copilot <" in capsys.readouterr().out
+    assert main(["mailmap", "--write"]) == 0
+    assert (repo / ".mailmap").read_text().startswith("Budi <budi@example.com> Copilot <")
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
+    assert "Copilot" not in sh("git", "shortlog", "-sne", "HEAD", cwd=repo)
