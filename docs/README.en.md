@@ -49,7 +49,8 @@ Common options:
 | `--include-bots` | also process non-AI bots |
 | `--no-tags` | leave annotated tag objects alone |
 
-Global option: `--color auto|always|never` (before the command name; `NO_COLOR` is honoured too).
+Global options (before the command name): `--color auto|always|never` (`NO_COLOR` is honoured too) and
+`--no-config` to ignore `.gitclaim.toml` and the user config. `GITCLAIM_CONFIG` points at another user config file.
 
 Other commands: `scan --summary|--format json|markdown|csv|--check|--quiet`, `backup list [--json]|create|show|prune [--dry-run]|drop`,
 `restore --dry-run`, `push --all --tags --dry-run`, `mailmap [--write|--check]`,

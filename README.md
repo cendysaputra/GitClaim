@@ -171,6 +171,8 @@ Opsi yang sering dipakai bisa disimpan di file TOML, supaya tidak perlu diketik 
 
 Config repo menimpa config user, dan opsi command line menimpa keduanya.
 
+`GITCLAIM_CONFIG=path/ke/config.toml` memakai file lain sebagai config user (berguna di CI), dan `gitclaim --no-config ...` mengabaikan semua file config.
+
 ```bash
 gitclaim config init          # buat .gitclaim.toml dari template
 gitclaim config init --user   # buat config user

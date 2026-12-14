@@ -21,7 +21,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `gitclaim push --all`, `--dry-run`, dan pengecekan remote.
 - File config `.gitclaim.toml` (repo) dan config user, plus `gitclaim config show|path|init` (`show --json`).
 - `gitclaim mailmap` sebagai alternatif tanpa rewrite, dengan `--check` untuk CI.
-- `--color auto|always|never`.
+- `--color auto|always|never`, `--no-config`, dan variabel `GITCLAIM_CONFIG`.
 - Salah ketik nama tool (`--only`) atau key config dijawab dengan saran nama yang paling mirip.
 - `gitclaim completion bash|zsh` untuk tab completion.
 - `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru.
