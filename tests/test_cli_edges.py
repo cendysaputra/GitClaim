@@ -131,3 +131,20 @@ def test_restore_list_matches_backup_list(repo, capsys):
     main(["backup", "list"])
     assert from_restore == capsys.readouterr().out
     assert " ref, " in from_restore
+
+
+def test_backup_verify_reports_each_backup(repo, capsys):
+    from gitclaim import backup
+
+    assert main(["backup", "verify"]) == 0
+    assert "Belum ada backup." in capsys.readouterr().out
+    good = backup.create()
+    sh("git", "commit", "-q", "--allow-empty", "-m", "lagi", cwd=repo)
+    bad = backup.create()
+    backup.bundle_path(bad).unlink()
+    assert main(["backup", "verify"]) == 1
+    out = capsys.readouterr().out
+    assert f"✓ {good}  utuh" in out
+    assert f"✗ {bad}  bundle tidak ada" in out
+    assert main(["backup", "verify", good]) == 0
+    assert main(["backup", "verify", "19990101-000000"]) == 2

@@ -633,6 +633,19 @@ def cmd_backup(args: argparse.Namespace) -> int:
         for ref, sha in backup.saved_refs(args.backup).items():
             print(f"{sha[:12]}  {ref}")
         return 0
+    if args.action == "verify":
+        names = backup.list_backups()
+        if args.backup and args.backup not in names:
+            return die(f"Backup '{args.backup}' tidak ada.")
+        broken = 0
+        for ts in [args.backup] if args.backup else names:
+            problems = backup.verify(ts)
+            broken += bool(problems)
+            mark = c("31", "✗") if problems else c("32", "✓")
+            print(f"{mark} {ts}  {'; '.join(problems) or 'utuh'}")
+        if not names:
+            print("Belum ada backup.")
+        return EXIT_FOUND if broken else EXIT_OK
     if args.action == "prune":
         removed = backup.prune(args.keep, dry_run=args.dry_run)
         if args.dry_run:
@@ -801,13 +814,15 @@ def build_parser() -> argparse.ArgumentParser:
     cf.add_argument("--json", action="store_true", help="show dalam format JSON")
     cf.set_defaults(func=cmd_config)
 
-    b = sub.add_parser("backup", help="kelola backup (list, create, show, prune, drop)")
+    b = sub.add_parser("backup", help="kelola backup (list, create, show, verify, prune, drop)")
     bsub = b.add_subparsers(dest="action", required=True)
     bl = bsub.add_parser("list", help="daftar backup")
     bl.add_argument("--json", action="store_true", help="output dalam format JSON")
     bsub.add_parser("create", help="buat backup sekarang tanpa rewrite")
     bs = bsub.add_parser("show", help="daftar ref di satu backup")
     bs.add_argument("backup", help="timestamp backup")
+    bv = bsub.add_parser("verify", help="cek bundle dan commit di backup masih utuh")
+    bv.add_argument("backup", nargs="?", help="timestamp backup (default: semua)")
     bp = bsub.add_parser("prune", help="hapus backup lama")
     bp.add_argument("--keep", type=non_negative, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
     bp.add_argument("--dry-run", action="store_true", help="tampilkan backup yang akan dihapus saja")
