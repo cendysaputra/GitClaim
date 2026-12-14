@@ -53,7 +53,7 @@ pip install git+https://github.com/cendysaputra/GitClaim
 
 ```bash
 gitclaim scan                 # lapor saja, read-only
-gitclaim rewrite --dry-run    # tampilkan before/after
+gitclaim rewrite --dry-run    # tampilkan before/after (--json untuk script)
 gitclaim rewrite              # backup otomatis lalu rewrite
 gitclaim push                 # force-push (--force-with-lease), pakai konfirmasi
 gitclaim restore              # balik ke backup terakhir (--list untuk lihat semua)

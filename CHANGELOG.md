@@ -41,6 +41,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - Contoh CI: `examples/github-actions.yml` dan `examples/gitlab-ci.yml` untuk mengecek pull/merge request.
 - `scan --output FILE` menulis laporan ke file.
 - `gitclaim backup verify` mengecek bundle dan commit di setiap backup masih utuh.
+- `rewrite --dry-run --json` mencetak rencana rewrite untuk script.
+- `restore` menampilkan sha lama dan baru untuk setiap ref yang dikembalikan.
 - `doctor` menyebut remote yang ada dan mengecek backup terbaru masih bisa dipakai (peringatan, bukan error).
 - `--until TANGGAL` (juga key config `until`) sebagai batas atas `--since`.
 
