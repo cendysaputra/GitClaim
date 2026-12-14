@@ -14,7 +14,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import IO
 
-from gitclaim import __version__, backup, doctor, hook, mailmap, rewrite
+from gitclaim import __version__, backup, completion, doctor, hook, mailmap, rewrite
 from gitclaim import config as cfgmod
 from gitclaim.dates import parse_since
 from gitclaim.detect import (
@@ -584,6 +584,11 @@ def cmd_config(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_completion(args: argparse.Namespace) -> int:
+    print(completion.bash(build_parser()), end="")
+    return 0
+
+
 def cmd_backup(args: argparse.Namespace) -> int:
     if args.action == "list":
         names = backup.list_backups()
@@ -786,6 +791,10 @@ def build_parser() -> argparse.ArgumentParser:
     bd.add_argument("backup", help="timestamp backup")
     bd.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
     b.set_defaults(func=cmd_backup)
+
+    co = sub.add_parser("completion", help="cetak script tab-completion shell")
+    co.add_argument("shell", choices=["bash"], help="shell tujuan")
+    co.set_defaults(func=cmd_completion)
 
     pu = sub.add_parser("push", help="force-push hasil rewrite")
     pu.add_argument("--remote", default="origin", help="remote tujuan (default: origin)")

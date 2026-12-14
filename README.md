@@ -155,6 +155,12 @@ gitclaim mailmap --write  # tambahkan ke .mailmap di root repo
 gitclaim mailmap --check  # exit 1 kalau ada identitas AI yang belum dipetakan (untuk CI)
 ```
 
+## Tab completion
+
+```bash
+eval "$(gitclaim completion bash)"   # taruh di ~/.bashrc
+```
+
 ## Config
 
 Opsi yang sering dipakai bisa disimpan di file TOML, supaya tidak perlu diketik ulang:
