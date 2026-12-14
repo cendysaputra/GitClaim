@@ -98,11 +98,10 @@ def plan_restore(ts: str) -> list[tuple[str, str | None, str]]:
 
 def restore(ts: str) -> list[str]:
     recover(ts)
-    restored = []
-    for target, sha in saved_refs(ts).items():
-        git("update-ref", target, sha)
-        restored.append(target)
-    return restored
+    saved = saved_refs(ts)
+    if saved:
+        git("update-ref", "--stdin", input="".join(f"update {ref} {sha}\n" for ref, sha in saved.items()).encode())
+    return list(saved)
 
 
 def prune(keep: int, dry_run: bool = False) -> list[str]:
