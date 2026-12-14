@@ -16,13 +16,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `scan --format markdown`, `scan --summary` (ringkasan per tool) dan `scan --check` untuk CI.
 - `--only` / `--exclude` untuk membatasi tool AI yang diproses; pola dikelompokkan per tool.
 - `gitclaim patterns` menampilkan pola yang aktif; `--json` dan `--match TEKS` untuk mengecek satu identitas atau baris.
-- `gitclaim backup list|prune|drop` untuk mengelola backup.
+- `gitclaim backup list|prune|drop` untuk mengelola backup; `list --json` dan `prune --dry-run`.
 - `gitclaim push --all`, `--dry-run`, dan pengecekan remote.
-- File config `.gitclaim.toml` (repo) dan config user, plus `gitclaim config show|path|init`.
+- File config `.gitclaim.toml` (repo) dan config user, plus `gitclaim config show|path|init` (`show --json`).
 - `gitclaim mailmap` sebagai alternatif tanpa rewrite.
 - `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru.
 - Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`).
-- `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite.
+- `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite, termasuk repo yang belum punya commit.
 - `scan --format csv`, `scan --summary --format json`, `scan --quiet`, dan `rewrite --summary`.
 - `--range` boleh diulang untuk beberapa branch.
 - `hook install --mode check` untuk menolak commit, bukan membersihkannya.
@@ -46,6 +46,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `push --dry-run --tags` ikut mengecek tag dan menampilkan ref yang akan di-push.
 - Rewrite ditolak kalau ada branch yang sedang di-checkout di worktree lain.
 - `patterns` dan `config` bisa dijalankan di luar repo git.
+- Repo tanpa commit memberi pesan yang jelas, bukan teks bantuan `git rev-list`.
 
 ### Changed
 

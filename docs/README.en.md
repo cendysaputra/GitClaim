@@ -47,9 +47,10 @@ Common options:
 | `--include-bots` | also process non-AI bots |
 | `--no-tags` | leave annotated tag objects alone |
 
-Other commands: `scan --summary|--format json|markdown|csv|--check|--quiet`, `backup list|prune|drop`,
+Other commands: `scan --summary|--format json|markdown|csv|--check|--quiet`, `backup list [--json]|prune [--dry-run]|drop`,
 `restore --dry-run`, `push --all --tags --dry-run`, `mailmap [--write]`,
-`hook install [--mode clean|check]|uninstall|status`, `clean-msg FILE`, `config show|path|init`.
+`hook install [--mode clean|check]|uninstall|status`, `clean-msg FILE`, `config show [--json]|path|init`,
+`patterns [--json] [--match TEXT]`.
 
 ## Exit codes
 

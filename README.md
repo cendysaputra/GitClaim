@@ -91,10 +91,10 @@ gitclaim scan --check             # exit 1 kalau ada jejak AI, untuk CI
 Setiap `rewrite` membuat backup dulu: semua ref disalin ke `refs/gitclaim/backup/<waktu>/` dan satu file bundle disimpan di `.git/gitclaim/`.
 
 ```bash
-gitclaim backup list              # daftar backup
+gitclaim backup list              # daftar backup (--json untuk script)
 gitclaim restore                  # balik ke backup terbaru
 gitclaim restore 20261214-103000  # balik ke backup tertentu
-gitclaim backup prune --keep 3    # sisakan 3 backup terbaru
+gitclaim backup prune --keep 3    # sisakan 3 backup terbaru (--dry-run untuk lihat dulu)
 gitclaim backup drop 20261214-103000
 ```
 
@@ -150,7 +150,7 @@ Config repo menimpa config user, dan opsi command line menimpa keduanya.
 ```bash
 gitclaim config init          # buat .gitclaim.toml dari template
 gitclaim config init --user   # buat config user
-gitclaim config show          # nilai yang sedang berlaku
+gitclaim config show          # nilai yang sedang berlaku (--json untuk script)
 gitclaim config path          # lokasi file yang dibaca
 ```
 
