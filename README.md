@@ -42,7 +42,17 @@ Opsi umum:
 - `--patterns file.toml`: pola tambahan, formatnya sama dengan `gitclaim/patterns.toml`.
 - `--include-bots`: ikut proses bot non-AI.
 - `--no-tags`: jangan ubah tagger/pesan tag annotated.
-- `scan --json`: output dalam format JSON.
+- `--only claude,copilot` / `--exclude devin`: batasi ke tool tertentu. Daftar nama tool: `gitclaim patterns`.
+
+## Scan
+
+```bash
+gitclaim scan                     # detail per commit
+gitclaim scan --summary           # ringkasan per tool
+gitclaim scan --format json       # untuk diproses script (--json juga bisa)
+gitclaim scan --format markdown   # tabel, enak ditempel di PR atau issue
+gitclaim scan --check             # exit 1 kalau ada jejak AI, untuk CI
+```
 
 ## Perlu diketahui
 
