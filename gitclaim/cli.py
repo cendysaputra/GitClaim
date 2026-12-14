@@ -256,6 +256,10 @@ def cmd_scan(args: argparse.Namespace) -> int:
     fmt = "json" if args.json else args.format
     if args.quiet:
         pass
+    elif fmt == "json" and args.summary:
+        summary = {"commits": len(commits), "commits_with_traces": len(hits), "tags_with_traces": len(tag_hits),
+                   "tools": summarize(hits, tag_hits)}
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
     elif fmt == "json":
         print(json.dumps(scan_items(hits, tag_hits), ensure_ascii=False, indent=2))
     elif fmt == "markdown":

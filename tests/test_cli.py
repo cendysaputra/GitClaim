@@ -467,3 +467,10 @@ def test_clean_msg_check_explains_what_to_do(tmp_path, capsys):
     assert main(["clean-msg", "--check", str(f)]) == 1
     err = capsys.readouterr().err
     assert "ditemukan trailer" in err and "commit lagi" in err
+
+
+def test_scan_summary_as_json(repo, capsys):
+    assert main(["scan", "--summary", "--format", "json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["commits"] == 5 and data["commits_with_traces"] == 3 and data["tags_with_traces"] == 0
+    assert data["tools"]["claude"]["item"] == 1
