@@ -66,7 +66,7 @@ CI examples that check every pull/merge request: [GitHub Actions](../examples/gi
 
 ## Exit codes
 
-`0` success, `1` findings (`--check`, `doctor`) or a cancelled prompt, `2` error, `130` Ctrl+C.
+`0` success, `1` findings (`--check`, `doctor`, a broken backup in `backup verify`) or a cancelled prompt, `2` error, `130` Ctrl+C.
 
 ## Good to know
 
