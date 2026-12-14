@@ -134,7 +134,8 @@ def cmd_rewrite(args) -> int:
     if not is_clean():
         return die("Working tree tidak bersih. Commit atau stash dulu.")
     commits, hits = analyze(args, rules, me)
-    if not hits:
+    tag_hits = analyze_tags(args, rules, me)
+    if not hits and not tag_hits:
         print("Tidak ada jejak AI. Tidak ada yang diubah.")
         return 0
 
@@ -148,7 +149,13 @@ def cmd_rewrite(args) -> int:
         for r in ch.reasons:
             if not r.startswith(("author", "committer")):
                 print(f"    hapus {r}")
+    for t, ch in tag_hits:
+        print(c("36", f"tag {t.name}"))
+        for r in ch.reasons:
+            print(f"    {r if r.startswith('tagger') else 'hapus ' + r}")
     print(f"\n{len(hits)} dari {len(commits)} commit akan diubah. Hash commit setelahnya ikut berubah.")
+    if tag_hits:
+        print(f"{len(tag_hits)} tag annotated akan diubah.")
 
     signed = sum(cm.signed for cm in commits)
     if signed:
@@ -169,14 +176,16 @@ def cmd_rewrite(args) -> int:
     ts = backup.create()
     print(f"Backup dibuat: {ts}  (balikin: gitclaim restore {ts})")
     repo = toplevel()
-    changed = rewrite.run(repo, scope_of(args), rules, *me)
+    changed, changed_tags = rewrite.run(repo, scope_of(args), rules, *me, tags=tags_in_scope(args))
     if current_branch():
         git("reset", "--hard", "-q", "HEAD")
 
     _, left = analyze(args, rules, me)
-    print(c("32", f"✓ {changed} commit di-rewrite."), f"Sisa jejak AI: {len(left)}.")
+    left_tags = analyze_tags(args, rules, me)
+    print(c("32", f"✓ {changed} commit dan {changed_tags} tag di-rewrite."),
+          f"Sisa jejak AI: {len(left) + len(left_tags)}.")
     print("Cek dulu (git log), lalu: gitclaim push")
-    return 0 if not left else 2
+    return 0 if not left and not left_tags else 2
 
 
 def cmd_restore(args) -> int:

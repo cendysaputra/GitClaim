@@ -113,3 +113,20 @@ def test_scan_json_has_kind_and_identities(repo, capsys):
     copilot = next(i for i in items if i["subject"] == "fix: c")
     assert copilot["author"].startswith("Copilot <")
     assert next(i for i in items if i["kind"] == "tag")["name"] == "v2"
+
+
+def test_rewrite_cleans_annotated_tags(repo):
+    ai_tag(repo)
+    assert main(["rewrite", "--yes"]) == 0
+    raw = sh("git", "cat-file", "tag", "v2", cwd=repo)
+    assert "tagger Budi <budi@example.com>" in raw
+    assert "anthropic" not in raw
+    assert sh("git", "rev-parse", "v2^{commit}", cwd=repo) == sh("git", "rev-parse", "HEAD", cwd=repo)
+
+
+def test_rewrite_no_tags_keeps_tag_object_metadata(repo):
+    ai_tag(repo)
+    assert main(["rewrite", "--yes", "--no-tags"]) == 0
+    raw = sh("git", "cat-file", "tag", "v2", cwd=repo)
+    assert "tagger Claude <noreply@anthropic.com>" in raw
+    assert sh("git", "rev-parse", "v2^{commit}", cwd=repo) == sh("git", "rev-parse", "HEAD", cwd=repo)
