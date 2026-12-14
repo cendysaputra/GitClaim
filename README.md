@@ -38,6 +38,7 @@ gitclaim doctor
 Opsi umum:
 
 - `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal.
+- `--since 2026-01-01`: hanya commit/tag sejak tanggal itu (tanggal committer/tagger). History sebelum tanggal itu, termasuk hash-nya, tidak berubah.
 - `--name` / `--email`: identitas pengganti.
 - `--patterns file.toml`: pola tambahan. Formatnya dijelaskan di [docs/patterns.md](docs/patterns.md).
 - `--include-bots`: ikut proses bot non-AI.
