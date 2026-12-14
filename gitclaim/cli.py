@@ -100,10 +100,17 @@ def cmd_scan(args) -> int:
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
     if args.json:
-        print(json.dumps([
-            {"sha": cm.sha, "subject": cm.meta.message.split("\n", 1)[0], "reasons": ch.reasons, "signed": cm.signed}
+        items = [
+            {"kind": "commit", "sha": cm.sha, "subject": cm.meta.message.split("\n", 1)[0],
+             "author": ident(cm.meta, "author"), "committer": ident(cm.meta, "committer"),
+             "reasons": ch.reasons, "signed": cm.signed}
             for cm, ch in hits
-        ], ensure_ascii=False, indent=2))
+        ] + [
+            {"kind": "tag", "name": t.name, "sha": t.sha, "subject": t.message.split("\n", 1)[0],
+             "tagger": f"{t.tagger_name} <{t.tagger_email}>", "reasons": ch.reasons, "signed": t.signed}
+            for t, ch in tag_hits
+        ]
+        print(json.dumps(items, ensure_ascii=False, indent=2))
         return 0
     print(f"Dicek {len(commits)} commit, {c('1', str(len(hits)))} ada jejak AI.\n")
     for cm, ch in hits:

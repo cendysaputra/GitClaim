@@ -102,3 +102,14 @@ def test_scan_no_tags_skips_tags(repo, capsys):
     ai_tag(repo)
     main(["scan", "--no-tags"])
     assert "tag annotated" not in capsys.readouterr().out
+
+
+def test_scan_json_has_kind_and_identities(repo, capsys):
+    ai_tag(repo)
+    main(["scan", "--json"])
+    items = json.loads(capsys.readouterr().out)
+    kinds = [i["kind"] for i in items]
+    assert kinds.count("commit") == 3 and kinds.count("tag") == 1
+    copilot = next(i for i in items if i["subject"] == "fix: c")
+    assert copilot["author"].startswith("Copilot <")
+    assert next(i for i in items if i["kind"] == "tag")["name"] == "v2"
