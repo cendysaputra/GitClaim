@@ -27,6 +27,14 @@ gitclaim push                 # force-push (--force-with-lease), pakai konfirmas
 gitclaim restore              # balik ke backup terakhir (--list untuk lihat semua)
 ```
 
+Sebelum rewrite pertama, cek dulu lingkungannya:
+
+```bash
+gitclaim doctor
+```
+
+`doctor` memeriksa versi git, git-filter-repo, identitas pengganti (tidak boleh cocok dengan pola AI), operasi git yang belum selesai, working tree, dan shallow clone. Exit code 1 kalau ada yang harus dibereskan.
+
 Opsi umum:
 
 - `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal.
