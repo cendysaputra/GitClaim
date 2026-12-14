@@ -305,6 +305,12 @@ def cmd_restore(args: argparse.Namespace) -> int:
     ts = args.backup or backups[-1]
     if ts not in backups:
         return die(f"Backup '{ts}' tidak ada. Pilihan: {', '.join(backups)}")
+    if args.dry_run:
+        plan = backup.plan_restore(ts)
+        for ref, now, saved in plan:
+            print(f"  {ref}: {(now or 'tidak ada')[:10]} -> {saved[:10]}")
+        print(f"{len(plan)} ref akan dikembalikan dari backup {ts}." if plan else "Semua ref sudah sama dengan backup.")
+        return 0
     if not is_clean():
         return die("Working tree tidak bersih. Commit atau stash dulu.")
     for ref in backup.restore(ts):
@@ -512,6 +518,7 @@ def build_parser() -> argparse.ArgumentParser:
     rs = sub.add_parser("restore", help="kembalikan refs dari backup")
     rs.add_argument("backup", nargs="?", help="timestamp backup (default: terbaru)")
     rs.add_argument("--list", action="store_true", help="daftar backup yang ada lalu keluar")
+    rs.add_argument("--dry-run", action="store_true", help="tampilkan ref yang akan berubah tanpa mengubahnya")
     rs.set_defaults(func=cmd_restore)
 
     mm = sub.add_parser("mailmap", parents=[common], help="buat .mailmap (tanpa rewrite history)")

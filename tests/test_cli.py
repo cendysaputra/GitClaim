@@ -324,3 +324,13 @@ def test_doctor_ok_and_failing(repo, capsys):
     (repo / "a.txt").write_text("dirty")
     assert main(["doctor"]) == 1
     assert "working tree" in capsys.readouterr().out
+
+
+def test_restore_dry_run_changes_nothing(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    capsys.readouterr()
+    assert main(["restore", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "refs/heads/main" in out and "akan dikembalikan" in out
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
