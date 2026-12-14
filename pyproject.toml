@@ -39,7 +39,7 @@ packages = ["gitclaim"]
 version = { attr = "gitclaim.__version__" }
 
 [tool.setuptools.package-data]
-gitclaim = ["patterns.toml"]
+gitclaim = ["patterns.toml", "py.typed"]
 
 [tool.ruff]
 line-length = 120
