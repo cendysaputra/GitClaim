@@ -93,6 +93,8 @@ gitclaim scan --check --quiet     # cuma exit code
 gitclaim scan --check             # exit 1 kalau ada jejak AI, untuk CI
 ```
 
+Contoh workflow GitHub Actions yang mengecek setiap pull request: [examples/github-actions.yml](examples/github-actions.yml).
+
 ## Backup dan restore
 
 Setiap `rewrite` membuat backup dulu: semua ref disalin ke `refs/gitclaim/backup/<waktu>/` dan satu file bundle disimpan di `.git/gitclaim/`.

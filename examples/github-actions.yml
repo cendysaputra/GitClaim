@@ -1,0 +1,25 @@
+# Contoh workflow: tolak pull request yang membawa commit dengan jejak AI.
+# Salin ke .github/workflows/gitclaim.yml di repo kamu.
+name: gitclaim
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # butuh history lengkap untuk membandingkan dengan base branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install git+https://github.com/cendysaputra/GitClaim
+      - name: Cek commit di pull request ini
+        run: |
+          gitclaim scan --check --no-tags --range "origin/${{ github.base_ref }}..HEAD" --format markdown \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
