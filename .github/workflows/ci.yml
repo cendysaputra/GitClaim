@@ -51,6 +51,9 @@ jobs:
           cd /tmp
           /tmp/smoke/bin/gitclaim --version
           /tmp/smoke/bin/gitclaim patterns --json > /dev/null
+          # di luar repo doctor exit 1, tapi JSON-nya harus tetap valid (bukan traceback)
+          { /tmp/smoke/bin/gitclaim doctor --json || true; } | /tmp/smoke/bin/python -c "import json, sys; json.load(sys.stdin)"
+          /tmp/smoke/bin/python -c "import importlib.resources as r; assert r.files('gitclaim').joinpath('py.typed').is_file()"
           /tmp/smoke/bin/python -m gitclaim --version
       - uses: actions/upload-artifact@v4
         with:
