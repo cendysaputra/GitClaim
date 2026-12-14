@@ -10,7 +10,7 @@ from pathlib import Path
 
 from gitclaim import __version__, backup, mailmap, rewrite
 from gitclaim import config as cfgmod
-from gitclaim.detect import PatternError, Rules, transform, transform_tag
+from gitclaim.detect import PatternError, Rules, clean_message, transform, transform_tag
 from gitclaim.gitutil import (
     GitError,
     config,
@@ -308,8 +308,6 @@ def cmd_mailmap(args) -> int:
 
 
 def cmd_clean_msg(args) -> int:
-    from gitclaim.detect import clean_message
-
     rules = load_rules(args)
     text = sys.stdin.read() if str(args.file) == "-" else args.file.read_text("utf-8")
     new, reasons = clean_message(text, rules)
