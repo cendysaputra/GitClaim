@@ -598,55 +598,64 @@ def cmd_completion(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_backup(args: argparse.Namespace) -> int:
-    if args.action == "list":
-        names = backup.list_backups()
-        if args.json:
-            items = []
-            for ts in names:
-                bundle = backup.bundle_path(ts)
-                items.append({"name": ts, "refs": backup.saved_refs(ts),
-                              "bundle": str(bundle) if bundle.exists() else None,
-                              "bundle_bytes": bundle.stat().st_size if bundle.exists() else None})
-            print(json.dumps(items, indent=2))
-            return 0
+def backup_list(args: argparse.Namespace) -> int:
+    names = backup.list_backups()
+    if not args.json:
         print_backups(names)
         return 0
-    if args.action == "create":
-        if not local_refs():
-            return die("Repo ini belum punya commit, tidak ada yang bisa di-backup.")
-        ts = backup.create()
-        print(c("32", f"✓ Backup {ts} dibuat ({len(backup.saved_refs(ts))} ref)."))
+    items = []
+    for ts in names:
+        bundle = backup.bundle_path(ts)
+        items.append({"name": ts, "refs": backup.saved_refs(ts),
+                      "bundle": str(bundle) if bundle.exists() else None,
+                      "bundle_bytes": bundle.stat().st_size if bundle.exists() else None})
+    print(json.dumps(items, indent=2))
+    return 0
+
+
+def backup_create(args: argparse.Namespace) -> int:
+    if not local_refs():
+        return die("Repo ini belum punya commit, tidak ada yang bisa di-backup.")
+    ts = backup.create()
+    print(c("32", f"✓ Backup {ts} dibuat ({len(backup.saved_refs(ts))} ref)."))
+    return 0
+
+
+def backup_show(args: argparse.Namespace) -> int:
+    if args.backup not in backup.list_backups():
+        return die(f"Backup '{args.backup}' tidak ada.")
+    for ref, sha in backup.saved_refs(args.backup).items():
+        print(f"{sha[:12]}  {ref}")
+    return 0
+
+
+def backup_verify(args: argparse.Namespace) -> int:
+    names = backup.list_backups()
+    if args.backup and args.backup not in names:
+        return die(f"Backup '{args.backup}' tidak ada.")
+    broken = 0
+    for ts in [args.backup] if args.backup else names:
+        problems = backup.verify(ts)
+        broken += bool(problems)
+        mark = c("31", "✗") if problems else c("32", "✓")
+        print(f"{mark} {ts}  {'; '.join(problems) or 'utuh'}")
+    if not names:
+        print("Belum ada backup.")
+    return EXIT_FOUND if broken else EXIT_OK
+
+
+def backup_prune(args: argparse.Namespace) -> int:
+    removed = backup.prune(args.keep, dry_run=args.dry_run)
+    if args.dry_run:
+        for ts in removed:
+            print(f"akan dihapus: {ts}")
+        print(f"{len(removed)} backup akan dihapus, {len(backup.list_backups()) - len(removed)} tersisa.")
         return 0
-    if args.action == "show":
-        if args.backup not in backup.list_backups():
-            return die(f"Backup '{args.backup}' tidak ada.")
-        for ref, sha in backup.saved_refs(args.backup).items():
-            print(f"{sha[:12]}  {ref}")
-        return 0
-    if args.action == "verify":
-        names = backup.list_backups()
-        if args.backup and args.backup not in names:
-            return die(f"Backup '{args.backup}' tidak ada.")
-        broken = 0
-        for ts in [args.backup] if args.backup else names:
-            problems = backup.verify(ts)
-            broken += bool(problems)
-            mark = c("31", "✗") if problems else c("32", "✓")
-            print(f"{mark} {ts}  {'; '.join(problems) or 'utuh'}")
-        if not names:
-            print("Belum ada backup.")
-        return EXIT_FOUND if broken else EXIT_OK
-    if args.action == "prune":
-        removed = backup.prune(args.keep, dry_run=args.dry_run)
-        if args.dry_run:
-            for ts in removed:
-                print(f"akan dihapus: {ts}")
-            print(f"{len(removed)} backup akan dihapus, {len(backup.list_backups()) - len(removed)} tersisa.")
-            return 0
-        print(f"{len(removed)} backup dihapus, {len(backup.list_backups())} tersisa.")
-        return 0
-    # drop
+    print(f"{len(removed)} backup dihapus, {len(backup.list_backups())} tersisa.")
+    return 0
+
+
+def backup_drop(args: argparse.Namespace) -> int:
     if args.backup not in backup.list_backups():
         return die(f"Backup '{args.backup}' tidak ada.")
     if not confirm(f"Hapus backup {args.backup}? Ini tidak bisa dibatalkan.", args.yes):
@@ -655,6 +664,14 @@ def cmd_backup(args: argparse.Namespace) -> int:
     backup.delete(args.backup)
     print(c("32", f"✓ Backup {args.backup} dihapus."))
     return 0
+
+
+BACKUP_ACTIONS = {"list": backup_list, "create": backup_create, "show": backup_show,
+                  "verify": backup_verify, "prune": backup_prune, "drop": backup_drop}
+
+
+def cmd_backup(args: argparse.Namespace) -> int:
+    return BACKUP_ACTIONS[args.action](args)
 
 
 def cmd_push(args: argparse.Namespace) -> int:
