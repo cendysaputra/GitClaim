@@ -406,8 +406,12 @@ def cmd_restore(args: argparse.Namespace) -> int:
         return 0
     if not is_clean():
         return die("Working tree tidak bersih. Commit atau stash dulu.")
-    for ref in backup.restore(ts):
-        print(f"  {ref}")
+    plan = backup.plan_restore(ts)
+    backup.restore(ts)
+    for ref, now, saved in plan:
+        print(f"  {ref}: {(now or 'tidak ada')[:10]} -> {saved[:10]}")
+    if not plan:
+        print("  Semua ref sudah sama dengan backup.")
     if current_branch():
         git("reset", "--hard", "-q", "HEAD")
     print(c("32", f"✓ Refs dikembalikan dari backup {ts}."))

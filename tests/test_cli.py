@@ -38,6 +38,20 @@ def test_rewrite_and_restore(repo):
 
     assert main(["restore"]) == 0
     assert sh("git", "rev-parse", "HEAD", cwd=repo) == before
+    assert main(["restore"]) == 0  # kedua kalinya tidak ada yang berubah
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == before
+
+
+def test_restore_prints_old_and_new_sha(repo, capsys):
+    before = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert main(["rewrite", "--yes"]) == 0
+    after = sh("git", "rev-parse", "HEAD", cwd=repo)
+    capsys.readouterr()
+    assert main(["restore"]) == 0
+    out = capsys.readouterr().out
+    assert f"refs/heads/main: {after[:10]} -> {before[:10]}" in out
+    assert main(["restore"]) == 0
+    assert "Semua ref sudah sama dengan backup." in capsys.readouterr().out
 
 
 def test_refuses_ai_identity(repo):
