@@ -6,7 +6,15 @@ from dataclasses import dataclass
 
 from gitclaim import hook, rewrite
 from gitclaim.detect import Rules
-from gitclaim.gitutil import GitError, config, in_progress_operation, is_clean, is_shallow, other_worktrees
+from gitclaim.gitutil import (
+    GitError,
+    config,
+    in_progress_operation,
+    is_clean,
+    is_shallow,
+    local_refs,
+    other_worktrees,
+)
 
 
 @dataclass
@@ -40,6 +48,8 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         checks.append(Check("identitas", True, f"{name} <{email}>"))
 
     try:
+        refs = len(local_refs())
+        checks.append(Check("commit", refs > 0, f"{refs} branch/tag" if refs else "repo belum punya commit"))
         op = in_progress_operation()
         checks.append(Check("operasi git", op is None, f"{op} belum selesai" if op else "tidak ada yang tertunda"))
         checks.append(Check("working tree", is_clean(), "bersih" if is_clean() else "ada perubahan belum di-commit"))

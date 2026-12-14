@@ -55,3 +55,8 @@ def test_outside_a_repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     checks = by_name(doctor.run(Rules.load(), "Me", "me@example.com"))
     assert not checks["repo"].ok
+
+
+def test_repo_without_commits_is_flagged(empty_repo):
+    check = by_name(doctor.run(Rules.load()))["commit"]
+    assert not check.ok and "belum punya commit" in check.detail
