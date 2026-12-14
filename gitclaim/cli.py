@@ -246,6 +246,24 @@ def cmd_scan(args: argparse.Namespace) -> int:
     return EXIT_FOUND if args.check and (hits or tag_hits) else EXIT_OK
 
 
+def print_plan(hits: CommitHits, tag_hits: TagHits) -> None:
+    """Before/after per commit dan tag untuk rewrite."""
+    for cm, ch in hits:
+        o, n = cm.meta, ch.new
+        print(c("36", cm.sha[:10]), subject(o.message, 70))
+        for role in ("author", "committer"):
+            before, after = ident(o, role), ident(n, role)
+            if before != after:
+                print(f"    {role + ':':<10} {before}  →  {after}")
+        for r in ch.reasons:
+            if not r.is_identity:
+                print(f"    hapus {r}")
+    for t, ch in tag_hits:
+        print(c("36", f"tag {t.name}"))
+        for r in ch.reasons:
+            print(f"    {r}" if r.is_identity else f"    hapus {r}")
+
+
 def cmd_rewrite(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     me = identity(args, rules)
@@ -267,20 +285,7 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
         print("Tidak ada jejak AI. Tidak ada yang diubah.")
         return 0
 
-    for cm, ch in hits:
-        o, n = cm.meta, ch.new
-        print(c("36", cm.sha[:10]), subject(o.message, 70))
-        for role in ("author", "committer"):
-            before, after = ident(o, role), ident(n, role)
-            if before != after:
-                print(f"    {role + ':':<10} {before}  →  {after}")
-        for r in ch.reasons:
-            if not r.is_identity:
-                print(f"    hapus {r}")
-    for t, ch in tag_hits:
-        print(c("36", f"tag {t.name}"))
-        for r in ch.reasons:
-            print(f"    {r}" if r.is_identity else f"    hapus {r}")
+    print_plan(hits, tag_hits)
     print(f"\n{len(hits)} dari {len(commits)} commit akan diubah. Hash commit setelahnya ikut berubah.")
     if tag_hits:
         print(f"{len(tag_hits)} tag annotated akan diubah.")
