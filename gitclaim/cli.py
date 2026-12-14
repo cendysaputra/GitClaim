@@ -97,6 +97,27 @@ def analyze_tags(args, rules: Rules, me: tuple[str, str]):
 
 # ---------- commands ----------
 
+def print_summary(hits, tag_hits) -> None:
+    """Ringkasan per tool: berapa commit/tag dan jenis jejaknya."""
+    per_tool: dict[str, dict[str, int]] = {}
+    items = [ch for _, ch in hits] + [ch for _, ch in tag_hits]
+    for ch in items:
+        for tool in ch.tools:
+            row = per_tool.setdefault(tool, {"item": 0})
+            row["item"] += 1
+        for r in ch.reasons:
+            row = per_tool[r.tool or "bot"]
+            row[r.kind] = row.get(r.kind, 0) + 1
+    if not per_tool:
+        print("Tidak ada jejak AI.")
+        return
+    width = max(len(t) for t in per_tool)
+    for tool in sorted(per_tool, key=lambda t: (-per_tool[t]["item"], t)):
+        row = per_tool[tool]
+        detail = ", ".join(f"{k} {v}" for k, v in sorted(row.items()) if k != "item")
+        print(f"  {c('1', tool.ljust(width))}  {row['item']:>4} commit/tag  ({detail})")
+
+
 def cmd_scan(args) -> int:
     rules = Rules.load(args.patterns, args.include_bots)
     me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
@@ -118,6 +139,9 @@ def cmd_scan(args) -> int:
         print(json.dumps(items, ensure_ascii=False, indent=2))
         return 0
     print(f"Dicek {len(commits)} commit, {c('1', str(len(hits)))} ada jejak AI.\n")
+    if args.summary:
+        print_summary(hits, tag_hits)
+        return 0
     for cm, ch in hits:
         print(f"{c('36', cm.sha[:10])}  {cm.meta.message.split(chr(10), 1)[0][:70]}")
         for r in ch.reasons:
@@ -295,7 +319,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("scan", parents=[common], help="lapor commit yang ada jejak AI (read-only)")
-    s.add_argument("--json", action="store_true")
+    s.add_argument("--json", action="store_true", help="output JSON")
+    s.add_argument("--summary", action="store_true", help="ringkasan per tool AI saja")
     s.set_defaults(func=cmd_scan)
 
     r = sub.add_parser("rewrite", parents=[common], help="rewrite history lokal (dengan backup)")

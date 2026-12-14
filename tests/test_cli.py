@@ -187,3 +187,12 @@ def test_push_dry_run_leaves_remote_alone(repo, remote):
     assert main(["rewrite", "--yes"]) == 0
     assert main(["push", "--dry-run"]) == 0
     assert sh("git", "rev-parse", "main", cwd=remote) == before
+
+
+def test_scan_summary_groups_by_tool(repo, capsys):
+    assert main(["scan", "--summary"]) == 0
+    out = capsys.readouterr().out
+    lines = [ln.split() for ln in out.splitlines() if ln.startswith("  ")]
+    tools = {ln[0]: int(ln[1]) for ln in lines}
+    assert tools == {"claude": 1, "copilot": 1, "umum": 1}
+    assert "author 1, committer 1" in out
