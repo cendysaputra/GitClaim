@@ -110,3 +110,14 @@ def test_no_config_ignores_config_files(repo, capsys):
     assert "claude" not in capsys.readouterr().out
     assert main(["--no-config", "scan", "--summary"]) == 0
     assert "claude" in capsys.readouterr().out
+
+
+def test_hook_status_warns_about_a_deleted_python(repo, capsys):
+    from pathlib import Path
+
+    from gitclaim import hook
+
+    path = hook.install()
+    path.write_text(path.read_text().replace(Path(sys.executable).as_posix(), "/nonexistent/python"))
+    assert main(["hook", "status"]) == 0
+    assert "sudah tidak ada" in capsys.readouterr().out
