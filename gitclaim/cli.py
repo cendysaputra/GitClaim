@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-from gitclaim import __version__, backup, mailmap, rewrite
+from gitclaim import __version__, backup, hook, mailmap, rewrite
 from gitclaim import config as cfgmod
 from gitclaim.detect import PatternError, Rules, clean_message, transform, transform_tag
 from gitclaim.gitutil import (
@@ -320,6 +320,26 @@ def cmd_clean_msg(args) -> int:
     return 1 if args.check and reasons else 0
 
 
+def cmd_hook(args) -> int:
+    if args.action == "install":
+        try:
+            path = hook.install(force=args.force)
+        except FileExistsError as e:
+            return die(f"Sudah ada hook commit-msg lain di {e}. Pakai --force (hook lama disimpan sebagai .bak).")
+        print(c("32", f"✓ Hook dipasang: {path}"))
+        print("Commit baru otomatis dibersihkan dari atribusi AI.")
+        return 0
+    if args.action == "uninstall":
+        if hook.uninstall():
+            print(c("32", "✓ Hook GitClaim dilepas."))
+        else:
+            print("Hook GitClaim tidak terpasang.")
+        return 0
+    labels = {"installed": "terpasang", "foreign": "ada hook commit-msg lain (bukan GitClaim)", "absent": "tidak ada"}
+    print(f"Hook commit-msg: {labels[hook.status()]} ({hook.hooks_dir() / 'commit-msg'})")
+    return 0
+
+
 def cmd_patterns(args) -> int:
     rules = load_rules(args)
     groups = {"identities": rules.ai_ids, "message_lines": rules.message_lines,
@@ -461,6 +481,11 @@ def build_parser() -> argparse.ArgumentParser:
     cm_.add_argument("file", type=Path, help="file pesan commit, mis. .git/COMMIT_EDITMSG, atau - untuk stdin")
     cm_.add_argument("--check", action="store_true", help="jangan ubah file, exit 1 kalau ada jejak AI")
     cm_.set_defaults(func=cmd_clean_msg)
+
+    hk = sub.add_parser("hook", help="pasang/lepas hook commit-msg untuk commit baru")
+    hk.add_argument("action", choices=["install", "uninstall", "status"])
+    hk.add_argument("--force", action="store_true", help="ganti hook commit-msg lain (disimpan sebagai .bak)")
+    hk.set_defaults(func=cmd_hook)
 
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
     pt.add_argument("--json", action="store_true")

@@ -306,3 +306,13 @@ def test_clean_msg_stdin(repo, capsys, monkeypatch):
     monkeypatch.setattr("sys.stdin", io.StringIO("aider: fix bug\n"))
     assert main(["clean-msg", "-"]) == 0
     assert capsys.readouterr().out == "fix bug\n"
+
+
+def test_hook_command(repo, capsys):
+    assert main(["hook", "status"]) == 0
+    assert "tidak ada" in capsys.readouterr().out
+    assert main(["hook", "install"]) == 0
+    assert main(["hook", "status"]) == 0
+    assert "terpasang" in capsys.readouterr().out
+    assert main(["hook", "uninstall"]) == 0
+    assert "dilepas" in capsys.readouterr().out
