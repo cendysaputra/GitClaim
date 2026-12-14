@@ -1,8 +1,9 @@
 """Rewrite pada bentuk history yang tidak linear atau tidak biasa."""
 
+
 from gitclaim.cli import main
 
-from .helpers import commit, sh
+from .helpers import CLAUDE, commit, sh
 
 
 def parents(repo, rev):
@@ -24,3 +25,13 @@ def test_merge_commits_keep_their_shape(empty_repo):
     assert parents(r, "HEAD")[1] == sh("git", "rev-parse", "feature", cwd=r)
     assert "anthropic" not in sh("git", "log", "--branches", "--format=%B", cwd=r)
     assert sh("git", "log", "-1", "--format=%s", cwd=r) == "Merge feature"
+
+
+def test_non_ascii_identity_and_message_survive(empty_repo):
+    r = empty_repo
+    sh("git", "config", "user.name", "Đặng Thị Bích", cwd=r)
+    sh("git", "config", "user.email", "bich@example.com", cwd=r)
+    commit(r, "a.txt", "feat: añadir ñandú 🦤\n\nCo-authored-by: Claude <noreply@anthropic.com>", author=CLAUDE)
+    assert main(["rewrite", "--yes"]) == 0
+    assert sh("git", "log", "-1", "--format=%an|%B", cwd=r) == "Đặng Thị Bích|feat: añadir ñandú 🦤"
+
