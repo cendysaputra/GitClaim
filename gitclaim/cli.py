@@ -65,6 +65,10 @@ def warn(s: str) -> None:
 EXIT_OK, EXIT_FOUND, EXIT_ERROR = 0, 1, 2
 
 
+class CliError(Exception):
+    """Kesalahan yang dilaporkan ke pengguna dengan exit code 2."""
+
+
 def die(s: str) -> int:
     print(c("31", "✗ " + s), file=sys.stderr)
     return EXIT_ERROR
@@ -120,10 +124,10 @@ def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
     name = args.name or config("user.name")
     email = args.email or config("user.email")
     if not name or not email:
-        raise SystemExit(die("Identitas kosong. Set git config user.name/user.email atau pakai --name/--email."))
+        raise CliError("Identitas kosong. Set git config user.name/user.email atau pakai --name/--email.")
     if rules.classify(name, email):
-        raise SystemExit(die(f"Identitas target '{name} <{email}>' sendiri cocok dengan pola AI. "
-                             "Pakai --name/--email dengan identitas kamu."))
+        raise CliError(f"Identitas target '{name} <{email}>' sendiri cocok dengan pola AI. "
+                       "Pakai --name/--email dengan identitas kamu.")
     return name, email
 
 
@@ -711,7 +715,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         apply_config(args, cfgmod.load(repo_root_or_none()))
         return args.func(args)
-    except (GitError, PatternError, cfgmod.ConfigError) as e:
+    except (CliError, GitError, PatternError, cfgmod.ConfigError) as e:
         return die(str(e))
     except KeyboardInterrupt:
         return 130

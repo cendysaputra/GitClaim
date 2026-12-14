@@ -42,8 +42,7 @@ def test_rewrite_and_restore(repo):
 def test_refuses_ai_identity(repo):
     sh("git", "config", "user.name", "Claude", cwd=repo)
     sh("git", "config", "user.email", "noreply@anthropic.com", cwd=repo)
-    with pytest.raises(SystemExit):
-        main(["rewrite", "--yes"])
+    assert main(["rewrite", "--yes"]) == 2
 
 
 def test_refuses_dirty_tree(repo):
