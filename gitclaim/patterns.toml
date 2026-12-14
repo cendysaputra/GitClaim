@@ -86,6 +86,9 @@ identities = ['lovable-dev\[bot\]']
 [tools.factory]
 identities = ['factory-droid\[bot\]']
 
+[tools.coderabbit]
+identities = ['coderabbitai\[bot\]']
+
 [tools.amp]
 identities = ['amp@ampcode\.com']
 message_lines = ['^\s*amp-thread(-id)?:\s*\S+\s*$']

@@ -200,3 +200,10 @@ def test_amp_trailer_and_thread_line_are_removed():
 def test_amp_word_in_prose_is_kept():
     msg = "fix: amp up the retries\n\namp-thread pool resized\n"
     assert clean_message(msg, Rules.load())[0] == msg
+
+
+def test_coderabbit_is_ai_even_without_include_bots():
+    rules = Rules.load()
+    ident = ("coderabbitai[bot]", "136622811+coderabbitai[bot]@users.noreply.github.com")
+    assert rules.classify(*ident) == "ai"
+    assert rules.tool_of(*ident) == "coderabbit"
