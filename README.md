@@ -65,7 +65,7 @@ Sebelum rewrite pertama, cek dulu lingkungannya:
 gitclaim doctor
 ```
 
-`doctor` memeriksa versi git, git-filter-repo, identitas pengganti (tidak boleh cocok dengan pola AI), operasi git yang belum selesai, working tree, dan shallow clone. Exit code 1 kalau ada yang harus dibereskan.
+`doctor` memeriksa versi git, git-filter-repo, identitas pengganti (tidak boleh cocok dengan pola AI), operasi git yang belum selesai, working tree, dan shallow clone. Exit code 1 kalau ada yang harus dibereskan. Hook commit-msg, remote, dan kondisi backup terbaru juga dicek, tapi hanya sebagai peringatan.
 
 Opsi umum:
 
