@@ -105,6 +105,24 @@ gitclaim mailmap          # tampilkan entri
 gitclaim mailmap --write  # tambahkan ke .mailmap di root repo
 ```
 
+## Config
+
+Opsi yang sering dipakai bisa disimpan di file TOML, supaya tidak perlu diketik ulang:
+
+- `.gitclaim.toml` di root repo
+- config user: `~/.config/gitclaim/config.toml` (atau `$XDG_CONFIG_HOME`, `%APPDATA%` di Windows)
+
+Config repo menimpa config user, dan opsi command line menimpa keduanya.
+
+```bash
+gitclaim config init          # buat .gitclaim.toml dari template
+gitclaim config init --user   # buat config user
+gitclaim config show          # nilai yang sedang berlaku
+gitclaim config path          # lokasi file yang dibaca
+```
+
+Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`, `no_tags`.
+
 ## Perlu diketahui
 
 - Rewrite mengubah hash commit yang diubah **dan semua commit sesudahnya**. Collaborator harus clone ulang atau rebase.
