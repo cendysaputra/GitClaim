@@ -23,6 +23,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru.
 - Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`).
 - `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite.
+- `--identities-only` dan `--messages-only` (juga sebagai key config).
 - `--since TANGGAL` untuk membatasi scan dan rewrite ke commit/tag terbaru.
 - `restore --dry-run`, dan restore dari bundle kalau refs backup terhapus.
 - `doctor --json`; `doctor` juga mengecek worktree lain dan hook commit-msg.

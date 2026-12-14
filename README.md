@@ -43,6 +43,8 @@ Opsi umum:
 - `--patterns file.toml`: pola tambahan. Formatnya dijelaskan di [docs/patterns.md](docs/patterns.md).
 - `--include-bots`: ikut proses bot non-AI.
 - `--no-tags`: jangan ubah tagger/pesan tag annotated.
+- `--identities-only`: hanya ganti author/committer/tagger AI; trailer dan baris atribusi di pesan dibiarkan.
+- `--messages-only`: hanya bersihkan pesan; author/committer AI dibiarkan.
 - `--only claude,copilot` / `--exclude devin`: batasi ke tool tertentu. Daftar nama tool: `gitclaim patterns`.
 
 ## Scan
@@ -122,7 +124,7 @@ gitclaim config show          # nilai yang sedang berlaku
 gitclaim config path          # lokasi file yang dibaca
 ```
 
-Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`, `no_tags`.
+Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`, `no_tags`, `identities_only`, `messages_only`, `since`.
 
 ## Exit code
 
