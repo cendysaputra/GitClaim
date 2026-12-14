@@ -327,7 +327,8 @@ def scan_report(args: argparse.Namespace) -> int:
     elif fmt == "csv":
         write_csv(scan_items(hits, tag_hits), sys.stdout)
     else:
-        print(f"Dicek {len(commits)} commit, {c('1', str(len(hits)))} ada jejak AI.\n")
+        tags = f" (plus {len(tag_hits)} tag annotated)" if tag_hits else ""
+        print(f"Dicek {len(commits)} commit, {c('1', str(len(hits)))} ada jejak AI{tags}.\n")
         if args.summary:
             print_summary(hits, tag_hits)
         else:

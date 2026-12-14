@@ -249,6 +249,8 @@ def test_scan_markdown_counts_tags(repo, capsys):
     out = capsys.readouterr().out
     assert out.startswith("**GitClaim:** 3 dari 5 commit ada jejak AI, juga 1 tag annotated.")
     assert "| tag `v2` |" in out
+    assert main(["scan"]) == 0
+    assert "3 ada jejak AI (plus 1 tag annotated)." in capsys.readouterr().out
 
 
 def test_repo_config_supplies_identity_and_filters(repo, capsys):
