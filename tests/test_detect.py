@@ -258,3 +258,11 @@ def test_copilot_code_review_suggestions_are_ai():
 )
 def test_review_bot_patterns_do_not_catch_humans(ident):
     assert Rules.load().tool_of(*ident) is None
+
+
+def test_unknown_tool_suggests_the_closest_name():
+    with pytest.raises(PatternError, match="claud → claude"):
+        Rules.load().restrict(only=["claud"])
+    with pytest.raises(PatternError) as e:
+        Rules.load().restrict(exclude=["zzz"])
+    assert "Mungkin" not in str(e.value)

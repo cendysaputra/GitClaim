@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import re
 import tomllib
 from dataclasses import dataclass, field, replace
@@ -86,7 +87,11 @@ class Rules:
         known = set(self.tool_names)
         unknown = sorted({t for t in (only or []) + (exclude or []) if t not in known})
         if unknown:
-            raise PatternError(f"Tool tidak dikenal: {', '.join(unknown)}. Pilihan: {', '.join(sorted(known))}")
+            hints = [f"{u} → {m[0]}" for u in unknown if (m := difflib.get_close_matches(u, known, n=1))]
+            hint = f" Mungkin maksudnya: {', '.join(hints)}." if hints else ""
+            raise PatternError(
+                f"Tool tidak dikenal: {', '.join(unknown)}.{hint} Pilihan: {', '.join(sorted(known))}"
+            )
 
         def keep(tool: str) -> bool:
             return (not only or tool in only) and tool not in (exclude or [])
