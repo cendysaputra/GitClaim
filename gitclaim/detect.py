@@ -7,6 +7,7 @@ import tomllib
 from dataclasses import dataclass, field, replace
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 TRAILER_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9-]*)\s*:\s*(.+?)\s*$")
 DEFAULT_TRAILER_KEYS = ("co-authored-by",)
@@ -16,7 +17,7 @@ class PatternError(ValueError):
     """File pola tidak bisa dibaca atau berisi regex yang tidak valid."""
 
 
-def _load_toml(path: Path) -> dict:
+def _load_toml(path: Path) -> dict[str, Any]:
     try:
         return tomllib.loads(Path(path).read_text("utf-8"))
     except FileNotFoundError:
@@ -30,12 +31,12 @@ FLAT_TOOL = "lainnya"  # label untuk pola di section [ai] lama yang tidak menyeb
 
 @dataclass
 class Rules:
-    ai_ids: list[tuple[str, re.Pattern]]
-    bot_ids: list[re.Pattern]
-    message_lines: list[tuple[str, re.Pattern]]
+    ai_ids: list[tuple[str, re.Pattern[str]]]
+    bot_ids: list[re.Pattern[str]]
+    message_lines: list[tuple[str, re.Pattern[str]]]
     include_bots: bool = False
     trailer_keys: frozenset[str] = frozenset(DEFAULT_TRAILER_KEYS)
-    subject_prefixes: list[tuple[str, re.Pattern]] = field(default_factory=list)
+    subject_prefixes: list[tuple[str, re.Pattern[str]]] = field(default_factory=list)
     fix_identities: bool = True  # ganti author/committer/tagger AI
     fix_messages: bool = True  # bersihkan trailer, baris, dan prefix di pesan
 
@@ -47,15 +48,15 @@ class Rules:
             data.append(_load_toml(p))
             sources.append(str(p))
 
-        def compile_(pat: str, src: str, where: str) -> re.Pattern:
+        def compile_(pat: str, src: str, where: str) -> re.Pattern[str]:
             try:
                 return re.compile(pat, re.IGNORECASE)
             except re.error as e:
                 raise PatternError(f"Regex tidak valid di {src} [{where}: {pat!r} ({e})") from None
 
-        def collect(key: str) -> list[tuple[str, re.Pattern]]:
+        def collect(key: str) -> list[tuple[str, re.Pattern[str]]]:
             """Pola AI dari [ai] (format lama) dan [tools.<nama>] (format baru), diberi label tool."""
-            out: list[tuple[str, re.Pattern]] = []
+            out: list[tuple[str, re.Pattern[str]]] = []
             for d, src in zip(data, sources, strict=True):
                 out.extend((FLAT_TOOL, compile_(pat, src, f"ai].{key}")) for pat in d.get("ai", {}).get(key, []))
                 for tool, section in d.get("tools", {}).items():

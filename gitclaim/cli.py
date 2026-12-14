@@ -837,7 +837,8 @@ def main(argv: list[str] | None = None) -> int:
     C = {"always": True, "never": False}.get(args.color, use_color())
     try:
         apply_config(args, cfgmod.load(repo_root_or_none()))
-        return args.func(args)
+        result: int = args.func(args)
+        return result
     except (CliError, GitError, PatternError, cfgmod.ConfigError) as e:
         return die(str(e))
     except KeyboardInterrupt:

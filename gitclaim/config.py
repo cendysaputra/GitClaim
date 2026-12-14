@@ -7,6 +7,7 @@ import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from gitclaim.dates import parse_since
 
@@ -40,11 +41,11 @@ def user_config_path() -> Path:
 
 @dataclass
 class Config:
-    values: dict = field(default_factory=dict)
+    values: dict[str, Any] = field(default_factory=dict)
     sources: dict[str, Path] = field(default_factory=dict)  # key -> file asalnya
 
 
-def read_file(path: Path) -> dict:
+def read_file(path: Path) -> dict[str, Any]:
     try:
         data = tomllib.loads(path.read_text("utf-8"))
     except tomllib.TOMLDecodeError as e:
