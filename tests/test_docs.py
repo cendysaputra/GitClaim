@@ -34,9 +34,11 @@ def test_english_readme_mentions_every_command():
 
 def test_pre_commit_hooks_point_at_real_commands():
     text = (Path(__file__).resolve().parents[1] / ".pre-commit-hooks.yaml").read_text("utf-8")
-    entries = [line.split("entry:", 1)[1].split() for line in text.splitlines() if "entry:" in line]
-    assert entries
+    hooks = text.split("- id:")[1:]
+    assert hooks
     sub = next(a for a in build_parser()._actions if a.dest == "cmd")
-    for argv in entries:
+    for block in hooks:
+        argv = block.split("entry:", 1)[1].splitlines()[0].split()
         assert argv[0] == "gitclaim" and argv[1] in sub.choices
-        sub.choices[argv[1]].parse_args([*argv[2:], "MSG"])
+        files = ["MSG"] if "pass_filenames: true" in block else []
+        sub.choices[argv[1]].parse_args([*argv[2:], *files])

@@ -136,7 +136,10 @@ Kalau pakai [pre-commit](https://pre-commit.com):
   rev: main
   hooks:
     - id: gitclaim-clean-msg   # atau gitclaim-check-msg untuk menolak saja
+    - id: gitclaim-scan        # pre-push: tolak push kalau history masih ada jejak AI
 ```
+
+`gitclaim-scan` jalan di stage `pre-push`, jadi pasang dengan `pre-commit install --hook-type pre-push`.
 
 `gitclaim clean-msg FILE` (atau `-` untuk stdin) bisa juga dipakai langsung dari script lain.
 

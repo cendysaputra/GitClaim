@@ -23,7 +23,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `gitclaim mailmap` sebagai alternatif tanpa rewrite, dengan `--check` untuk CI.
 - `--color auto|always|never`.
 - `gitclaim clean-msg` dan `gitclaim hook install|uninstall|status` untuk membersihkan commit baru.
-- Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`).
+- Hook untuk framework pre-commit (`gitclaim-clean-msg`, `gitclaim-check-msg`, dan `gitclaim-scan` untuk pre-push).
 - `gitclaim doctor` untuk mengecek kesiapan sebelum rewrite, termasuk repo yang belum punya commit.
 - `scan --format csv`, `scan --summary --format json`, `scan --quiet`, dan `rewrite --summary`.
 - `--range` boleh diulang untuk beberapa branch.
