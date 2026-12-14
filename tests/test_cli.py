@@ -438,3 +438,8 @@ def test_config_messages_only_and_since(repo, capsys):
     assert main(["scan", "--json", "--identities-only"]) == 0
     items = json.loads(capsys.readouterr().out)
     assert any(r.startswith("author") for i in items for r in i["reasons"])
+
+
+def test_scan_quiet_check(repo, capsys):
+    assert main(["scan", "--check", "--quiet"]) == 1
+    assert capsys.readouterr().out == ""

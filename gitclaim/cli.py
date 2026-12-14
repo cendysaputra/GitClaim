@@ -231,7 +231,9 @@ def cmd_scan(args: argparse.Namespace) -> int:
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
     fmt = "json" if args.json else args.format
-    if fmt == "json":
+    if args.quiet:
+        pass
+    elif fmt == "json":
         print(json.dumps(scan_items(hits, tag_hits), ensure_ascii=False, indent=2))
     elif fmt == "markdown":
         print(markdown_report(commits, hits, tag_hits))
@@ -562,6 +564,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true", help="sama dengan --format json")
     s.add_argument("--summary", action="store_true", help="ringkasan per tool AI saja")
     s.add_argument("--check", action="store_true", help="exit code 1 kalau ada jejak AI (untuk CI)")
+    s.add_argument("-q", "--quiet", action="store_true", help="tanpa output; pakai bersama --check")
     s.set_defaults(func=cmd_scan)
 
     r = sub.add_parser("rewrite", parents=[common], help="rewrite history lokal (dengan backup)")
