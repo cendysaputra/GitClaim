@@ -187,9 +187,9 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[Reason]]:
             reasons.append(Reason("trailer", rules.tool_of(*_split_ident(m.group(2))), line.strip()))
             removed_at.add(len(kept))
             continue
-        tool = next((t for t, p in rules.message_lines if p.match(line)), None)
-        if tool:
-            reasons.append(Reason("baris", tool, line.strip()))
+        line_tool = next((t for t, p in rules.message_lines if p.match(line)), None)
+        if line_tool:
+            reasons.append(Reason("baris", line_tool, line.strip()))
             removed_at.add(len(kept))
             continue
         kept.append(line)
