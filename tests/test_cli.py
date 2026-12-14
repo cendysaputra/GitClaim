@@ -263,3 +263,19 @@ def test_bad_config_is_reported(repo, capsys):
     (repo / ".gitclaim.toml").write_text("oops = 1\n")
     assert main(["scan"]) == 1
     assert "tidak dikenal" in capsys.readouterr().err
+
+
+def test_config_init_show_and_path(repo, capsys, isolated_user_config):
+    assert main(["config"]) == 0
+    assert "Tidak ada config" in capsys.readouterr().out
+    assert main(["config", "init"]) == 0
+    assert (repo / ".gitclaim.toml").exists()
+    assert main(["config", "init"]) == 1  # tidak menimpa
+    (repo / ".gitclaim.toml").write_text('email = "x@example.com"\n')
+    capsys.readouterr()
+    main(["config"])
+    assert "email = 'x@example.com'" in capsys.readouterr().out
+    main(["config", "path"])
+    assert str(isolated_user_config) in capsys.readouterr().out
+    assert main(["config", "init", "--user"]) == 0
+    assert isolated_user_config.exists()

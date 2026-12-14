@@ -310,6 +310,25 @@ def cmd_patterns(args) -> int:
     return 0
 
 
+def cmd_config(args) -> int:
+    if args.action == "path":
+        print(f"user: {cfgmod.user_config_path()}")
+        print(f"repo: {Path(toplevel()) / cfgmod.REPO_FILE}")
+        return 0
+    if args.action == "init":
+        path = cfgmod.user_config_path() if args.user else Path(toplevel()) / cfgmod.REPO_FILE
+        if not cfgmod.init(path):
+            return die(f"{path} sudah ada, tidak ditimpa.")
+        print(c("32", f"✓ Template config ditulis ke {path}"))
+        return 0
+    cfg = cfgmod.load(toplevel())
+    if not cfg.values:
+        print("Tidak ada config. Buat dengan: gitclaim config init")
+    for key, value in cfg.values.items():
+        print(f"{key} = {value!r}    # {cfg.sources[key]}")
+    return 0
+
+
 def cmd_backup(args) -> int:
     if args.action == "list":
         names = backup.list_backups()
@@ -405,6 +424,11 @@ def build_parser() -> argparse.ArgumentParser:
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
     pt.add_argument("--json", action="store_true")
     pt.set_defaults(func=cmd_patterns)
+
+    cf = sub.add_parser("config", help="lihat atau buat file config")
+    cf.add_argument("action", nargs="?", choices=["show", "path", "init"], default="show")
+    cf.add_argument("--user", action="store_true", help="init di config user, bukan repo")
+    cf.set_defaults(func=cmd_config)
 
     b = sub.add_parser("backup", help="kelola backup (list, prune, drop)")
     bsub = b.add_subparsers(dest="action", required=True)

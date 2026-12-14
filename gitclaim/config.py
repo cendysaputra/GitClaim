@@ -68,3 +68,24 @@ def load(repo_root: str | Path | None) -> Config:
             cfg.values[key] = value
             cfg.sources[key] = path
     return cfg
+
+
+TEMPLATE = """\
+# Config GitClaim. Semua key opsional; opsi command line selalu menang.
+# name = "Nama Kamu"
+# email = "kamu@example.com"
+# patterns = ["pola-tambahan.toml"]   # relatif terhadap file ini
+# include_bots = false
+# only = ["claude", "copilot"]
+# exclude = []
+# no_tags = false
+"""
+
+
+def init(path: Path) -> bool:
+    """Tulis template config. Return False kalau file sudah ada (tidak ditimpa)."""
+    if path.exists():
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(TEMPLATE, "utf-8")
+    return True
