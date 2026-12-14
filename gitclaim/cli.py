@@ -18,6 +18,7 @@ from gitclaim.gitutil import (
     git_text,
     in_progress_operation,
     is_clean,
+    is_shallow,
     local_refs,
     read_commits,
     read_tags,
@@ -135,6 +136,9 @@ def cmd_rewrite(args) -> int:
     op = in_progress_operation()
     if op:
         return die(f"Ada {op} yang belum selesai. Selesaikan atau batalkan dulu (git {op.split('/')[0]} --abort).")
+    if is_shallow():
+        return die("Repo ini shallow clone. Rewrite di history yang terpotong bisa merusak. "
+                   "Jalankan `git fetch --unshallow` dulu.")
     if not is_clean():
         return die("Working tree tidak bersih. Commit atau stash dulu.")
     commits, hits = analyze(args, rules, me)

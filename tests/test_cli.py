@@ -137,3 +137,13 @@ def test_refuses_during_unfinished_merge(repo, capsys):
     (git_dir / "MERGE_HEAD").write_text(sh("git", "rev-parse", "HEAD", cwd=repo) + "\n")
     assert main(["rewrite", "--yes"]) == 1
     assert "merge yang belum selesai" in capsys.readouterr().err
+
+
+def test_refuses_shallow_clone(repo, tmp_path_factory, monkeypatch, capsys):
+    dest = tmp_path_factory.mktemp("shallow") / "r"
+    sh("git", "clone", "-q", "--depth", "1", repo.as_uri(), str(dest), cwd=repo)
+    monkeypatch.chdir(dest)
+    sh("git", "config", "user.name", "Budi", cwd=dest)
+    sh("git", "config", "user.email", "budi@example.com", cwd=dest)
+    assert main(["rewrite", "--yes"]) == 1
+    assert "shallow" in capsys.readouterr().err

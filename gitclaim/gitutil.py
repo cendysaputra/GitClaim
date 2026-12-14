@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import subprocess
 from dataclasses import dataclass
+from pathlib import Path
 
 from gitclaim.detect import Meta
 
@@ -46,13 +47,15 @@ _IN_PROGRESS = {
 
 def in_progress_operation() -> str | None:
     """Nama operasi git yang belum selesai (merge, rebase, ...), atau None."""
-    from pathlib import Path
-
     git_dir = Path(git_text("rev-parse", "--absolute-git-dir"))
     for marker, name in _IN_PROGRESS.items():
         if (git_dir / marker).exists():
             return name
     return None
+
+
+def is_shallow() -> bool:
+    return git_text("rev-parse", "--is-shallow-repository") == "true"
 
 
 def config(key: str) -> str:
