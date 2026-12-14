@@ -1,0 +1,30 @@
+name: Laporan bug
+description: Ada yang tidak jalan sebagaimana mestinya
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Apa yang terjadi?
+      description: Perintah yang dijalankan dan output-nya.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Yang diharapkan
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output `gitclaim doctor`
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: Versi
+      description: Output `gitclaim --version`, `git --version`, dan OS.
+    validations:
+      required: true
