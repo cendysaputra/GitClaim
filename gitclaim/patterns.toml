@@ -23,6 +23,19 @@ identities = [
   'openhands@all-hands\.dev',
 ]
 
+# Trailer yang dihapus kalau nilainya identitas AI di atas (case-insensitive).
+trailer_keys = [
+  'Co-authored-by',
+  'Signed-off-by',
+  'Reviewed-by',
+  'Helped-by',
+  'Assisted-by',
+  'Acked-by',
+  'Tested-by',
+  'Suggested-by',
+  'Reported-by',
+]
+
 # Baris pesan commit yang dihapus utuh (selain Co-authored-by AI).
 message_lines = [
   '^\s*🤖\s*generated with \[.*\]\(.*\)\s*$',

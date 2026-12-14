@@ -48,3 +48,17 @@ def test_crlf_messages_are_cleaned():
 def test_crlf_placeholder_keeps_line_ending():
     msg = "Co-authored-by: Claude <noreply@anthropic.com>\r\n"
     assert clean_message(msg, Rules.load())[0] == "(no message)\r\n"
+
+
+def test_other_trailers_with_ai_identity_are_removed():
+    msg = ("fix\n\nSigned-off-by: Budi <budi@example.com>\n"
+           "Signed-off-by: Claude <noreply@anthropic.com>\n"
+           "Reviewed-by: Copilot <198982749+Copilot@users.noreply.github.com>\n")
+    new, reasons = clean_message(msg, Rules.load())
+    assert new == "fix\n\nSigned-off-by: Budi <budi@example.com>\n"
+    assert len(reasons) == 2
+
+
+def test_unknown_trailer_key_is_left_alone():
+    msg = "fix\n\nSee-also: Claude <noreply@anthropic.com>\n"
+    assert clean_message(msg, Rules.load())[0] == msg

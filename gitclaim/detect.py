@@ -8,7 +8,8 @@ from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
 
-COAUTHOR_RE = re.compile(r"^\s*co-authored-by:\s*(.+?)\s*$", re.IGNORECASE)
+TRAILER_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9-]*)\s*:\s*(.+?)\s*$")
+DEFAULT_TRAILER_KEYS = ("co-authored-by",)
 
 
 @dataclass
@@ -17,6 +18,7 @@ class Rules:
     bot_ids: list[re.Pattern]
     message_lines: list[re.Pattern]
     include_bots: bool = False
+    trailer_keys: frozenset[str] = frozenset(DEFAULT_TRAILER_KEYS)
 
     @classmethod
     def load(cls, extra: list[Path] | None = None, include_bots: bool = False) -> Rules:
@@ -36,6 +38,9 @@ class Rules:
             bot_ids=collect("bots", "identities"),
             message_lines=collect("ai", "message_lines"),
             include_bots=include_bots,
+            trailer_keys=frozenset(
+                k.lower() for d in data for k in d.get("ai", {}).get("trailer_keys", [])
+            ) or frozenset(DEFAULT_TRAILER_KEYS),
         )
 
     def classify(self, name: str, email: str) -> str | None:
@@ -81,8 +86,8 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[str]]:
     kept: list[str] = []
     removed_at: set[int] = set()  # index di `kept` tempat baris dihapus
     for line in message.split("\n"):
-        m = COAUTHOR_RE.match(line)
-        if m and rules._coauthor_is_target(m.group(1)):
+        m = TRAILER_RE.match(line)
+        if m and m.group(1).lower() in rules.trailer_keys and rules._coauthor_is_target(m.group(2)):
             reasons.append(f"trailer: {line.strip()}")
             removed_at.add(len(kept))
             continue
