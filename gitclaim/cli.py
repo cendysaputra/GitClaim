@@ -11,7 +11,15 @@ from pathlib import Path
 from gitclaim import __version__, backup, rewrite
 from gitclaim.detect import Rules, transform
 from gitclaim.gitutil import (
-    GitError, config, current_branch, git, git_text, is_clean, local_refs, read_commits, toplevel,
+    GitError,
+    config,
+    current_branch,
+    git,
+    git_text,
+    is_clean,
+    local_refs,
+    read_commits,
+    toplevel,
 )
 
 C = sys.stdout.isatty() and not os.environ.get("NO_COLOR")

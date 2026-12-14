@@ -19,7 +19,7 @@ class Rules:
     include_bots: bool = False
 
     @classmethod
-    def load(cls, extra: list[Path] | None = None, include_bots: bool = False) -> "Rules":
+    def load(cls, extra: list[Path] | None = None, include_bots: bool = False) -> Rules:
         data = [tomllib.loads(resources.files("gitclaim").joinpath("patterns.toml").read_text("utf-8"))]
         for p in extra or []:
             data.append(tomllib.loads(Path(p).read_text("utf-8")))
