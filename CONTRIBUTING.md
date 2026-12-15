@@ -25,7 +25,7 @@ Atau sekaligus: `make check`. CI menjalankan hal yang sama di Linux, Windows, da
 | --- | --- |
 | `gitclaim/cli.py` | parser argparse dan satu fungsi `cmd_*` per perintah |
 | `gitclaim/detect.py` | pola, deteksi jejak AI, dan pembersihan pesan (tanpa git) |
-| `gitclaim/report.py` | format laporan: JSON, CSV, markdown, diff pesan |
+| `gitclaim/report.py` | format laporan: JSON, CSV, markdown, diff pesan, `terminal_safe()` |
 | `gitclaim/gitutil.py` | pemanggilan git dan pembacaan commit/tag |
 | `gitclaim/rewrite.py` | rewrite lewat git-filter-repo |
 | `gitclaim/backup.py` | backup, verify, dan restore refs |
@@ -48,6 +48,7 @@ Atau sekaligus: `make check`. CI menjalankan hal yang sama di Linux, Windows, da
 - Sebut perintah baru di `README.md` dan `docs/README.en.md`; `tests/test_docs.py` gagal kalau lupa.
 - Key config baru masuk ke `KEYS` dan `TEMPLATE` di `gitclaim/config.py`, plus daftar key di README.
 - Tab completion dibuat otomatis dari parser (`gitclaim/completion.py`), tidak perlu diubah manual.
+- Teks dari commit atau tag (subject, identitas, trailer, nama tag) yang dicetak ke terminal lewat `terminal_safe()`, dan output untuk script lewat `emit_json()`.
 - Catat di `CHANGELOG.md` bagian `Unreleased`.
 
 ## Test
