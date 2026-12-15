@@ -47,3 +47,8 @@ def test_human_trailers_survive_next_to_ai_ones():
     assert cleaned(msg) == "fix: a\n\nCo-authored-by: Ani <ani@example.com>\n"
     msg = "fix: a\n\nSigned-off-by: Claude <noreply@anthropic.com>\nSigned-off-by: Ani <ani@example.com>\n"
     assert cleaned(msg) == "fix: a\n\nSigned-off-by: Ani <ani@example.com>\n"
+
+
+def test_unknown_trailer_key_is_not_removed():
+    msg = "fix: a\n\nX-Bot: Claude <noreply@anthropic.com>\n"
+    assert cleaned(msg) == msg
