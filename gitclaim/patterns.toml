@@ -119,6 +119,9 @@ identities = ['agent@warp\.dev']
 [tools.qwen-code]
 identities = ['qwen-coder@alibabacloud\.com']
 
+[tools.v0]
+identities = ['\bv0\[bot\]']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

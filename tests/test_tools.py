@@ -29,3 +29,8 @@ def test_qwen_code_is_recognised():
     assert RULES.tool_of('Qwen-Coder', 'qwen-coder@alibabacloud.com') == 'qwen-code'
     msg = 'feat: q\n\nCo-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>\n'
     assert clean_message(msg, RULES)[0] == 'feat: q\n'
+
+
+def test_v0_is_recognised():
+    assert RULES.tool_of('v0[bot]', '12345+v0[bot]@users.noreply.github.com') == 'v0'
+    assert RULES.tool_of('v0rtex', 'v0rtex@example.com') is None

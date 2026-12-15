@@ -39,6 +39,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `qwen-code` | Qwen Code |
 | `sourcery` | Sourcery |
 | `sweep` | Sweep |
+| `v0` | v0 (Vercel) |
 | `warp` | Warp Agent |
 | `umum` | Baris atribusi umum (`🤖 Generated with ...`, `Generated-by: ...`) |
 
