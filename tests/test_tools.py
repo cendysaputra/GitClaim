@@ -113,3 +113,27 @@ def test_generic_generated_by_trailer_names_newer_tools():
 def test_generic_generated_by_trailer_keeps_human_tools():
     msg = "feat: n\n\nGenerated-by: make docs\n"
     assert clean_message(msg, RULES)[0] == msg
+
+
+def test_every_builtin_tool_has_a_pattern():
+    tools = {t for t, _ in RULES.ai_ids} | {t for t, _ in RULES.message_lines} | {t for t, _ in RULES.subject_prefixes}
+    import tomllib
+    from importlib import resources
+
+    data = tomllib.loads(resources.files("gitclaim").joinpath("patterns.toml").read_text("utf-8"))
+    empty = sorted(set(data["tools"]) - tools)
+    assert not empty, empty
+
+
+HUMAN_LINES = [
+    "Generated the changelog by hand",
+    "Thanks to the Cline family for testing",
+    "Signed-off-by: Budi <budi@example.com>",
+    "Refactor goose-step parser",
+    "See https://example.com/codex for details",
+]
+
+
+def test_builtin_message_lines_leave_ordinary_lines_alone():
+    hits = [(line, tool) for line in HUMAN_LINES for tool, pat in RULES.message_lines if pat.search(line)]
+    assert not hits, hits
