@@ -82,3 +82,10 @@ def test_terminal_safe_keeps_text_and_replaces_control_characters():
 
     assert terminal_safe("fix: \x1b[2Jbersih\ttab") == "fix: �[2Jbersih\ttab"
     assert terminal_safe("café ✓ 🤖") == "café ✓ 🤖"
+
+
+def test_terminal_safe_covers_c1_controls_and_delete():
+    from gitclaim.report import terminal_safe
+
+    assert terminal_safe("a\x9b31mb\x7fc\rd") == "a�31mb�c�d"
+    assert terminal_safe("baris 1\nbaris 2") == "baris 1\nbaris 2"

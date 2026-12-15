@@ -315,3 +315,13 @@ def test_show_keeps_escape_sequences_out_of_the_diff(repo, capsys):
     out = capsys.readouterr().out
     assert "isi" in out and "Co-authored-by" in out
     assert "\x1b" not in out
+
+
+def test_json_output_keeps_the_original_text(repo, capsys):
+    import json
+
+    commit(repo, "esc4.txt", "judul \x1b[31m\n\nCo-authored-by: Claude <noreply@anthropic.com>")
+    capsys.readouterr()
+    assert main(["scan", "--json"]) == 0
+    items = json.loads(capsys.readouterr().out)
+    assert any(item.get("subject") == "judul \x1b[31m" for item in items)
