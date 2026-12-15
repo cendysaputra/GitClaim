@@ -150,6 +150,8 @@ gitclaim push --dry-run           # cek dulu tanpa mengirim
 gitclaim push --remote upstream --branch main --branch dev
 ```
 
+`--dry-run` menampilkan tiap ref dengan keterangannya (baru, fast-forward, ditimpa, sudah sama, ditolak). Kalau ada yang akan ditolak, biasanya karena remote sudah berubah sejak fetch terakhir, exit code-nya 1.
+
 ## Commit baru
 
 Supaya commit berikutnya tidak membawa atribusi AI lagi, pasang hook `commit-msg`:
@@ -225,7 +227,7 @@ Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`
 | Kode | Arti |
 | --- | --- |
 | 0 | Beres, atau tidak ada temuan |
-| 1 | Ada jejak AI (`scan --check`, `clean-msg --check` atau `--diff`, `mailmap --check`), `doctor` menemukan masalah, `backup verify` menemukan backup rusak, atau konfirmasi dibatalkan |
+| 1 | Ada jejak AI (`scan --check`, `clean-msg --check` atau `--diff`, `mailmap --check`), `doctor` menemukan masalah, `backup verify` menemukan backup rusak, `push --dry-run` menemukan ref yang akan ditolak, atau konfirmasi dibatalkan |
 | 2 | Error: argumen salah, bukan repo git, pola tidak valid, repo belum siap di-rewrite, dll |
 | 130 | Dihentikan dengan Ctrl+C |
 

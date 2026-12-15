@@ -86,7 +86,7 @@ instead. The pre-push hooks need `pre-commit install --hook-type pre-push`.
 
 ## Exit codes
 
-`0` success, `1` findings (`--check`, `doctor`, a broken backup in `backup verify`) or a cancelled prompt, `2` error, `130` Ctrl+C.
+`0` success, `1` findings (`--check`, `doctor`, a broken backup in `backup verify`, a ref the remote would reject in `push --dry-run`) or a cancelled prompt, `2` error, `130` Ctrl+C.
 
 ## Good to know
 

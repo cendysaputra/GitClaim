@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `push --dry-run` menyebut ref yang akan ditolak remote beserta alasannya, dengan exit code 1.
 - Hook pre-commit `gitclaim-mailmap-check` (pre-push) untuk repo yang memakai `.mailmap` alih-alih rewrite.
 - `doctor` memperingatkan kalau ada commit ber-signature (GPG/SSH) di repo, karena signature-nya hilang kalau commit itu di-rewrite.
 - Trailer lain (`Signed-off-by`, `Reviewed-by`, `Helped-by`, dll) dengan identitas AI ikut dihapus.
