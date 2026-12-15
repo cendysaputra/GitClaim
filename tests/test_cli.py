@@ -780,3 +780,12 @@ def test_color_from_config_and_command_line_wins(repo, capsys):
     (repo / ".gitclaim.toml").write_text('color = "pelangi"\n')
     assert main(["scan"]) == 2
     assert "'color' harus salah satu" in capsys.readouterr().err
+
+
+def test_backup_prune_older_than_cli(repo, capsys):
+    assert main(["backup", "create"]) == 0
+    capsys.readouterr()
+    assert main(["backup", "prune", "--keep", "0", "--older-than", "30d", "--dry-run"]) == 0
+    assert "0 backup akan dihapus, 1 tersisa." in capsys.readouterr().out
+    assert main(["backup", "prune", "--keep", "0", "--older-than", "@" + str(2**40)]) == 0
+    assert backup.list_backups() == []
