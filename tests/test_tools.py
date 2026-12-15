@@ -16,3 +16,10 @@ def test_crush_is_recognised():
     assert RULES.tool_of('Crush', 'crush@charm.land') == 'crush'
     msg = 'fix: y\n\n💘 Generated with Crush\n\nCo-Authored-By: Crush <crush@charm.land>\n'
     assert clean_message(msg, RULES)[0] == 'fix: y\n'
+
+
+def test_warp_is_recognised():
+    assert RULES.tool_of('Warp', 'agent@warp.dev') == 'warp'
+    msg = 'docs: z\n\nCo-Authored-By: Warp <agent@warp.dev>\n'
+    assert clean_message(msg, RULES)[0] == 'docs: z\n'
+    assert RULES.tool_of('Warp Fan', 'fan@example.com') is None

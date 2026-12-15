@@ -38,6 +38,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `qodo` | Qodo Merge |
 | `sourcery` | Sourcery |
 | `sweep` | Sweep |
+| `warp` | Warp Agent |
 | `umum` | Baris atribusi umum (`🤖 Generated with ...`, `Generated-by: ...`) |
 
 Bot review (CodeRabbit, Sourcery, Greptile, Ellipsis, Qodo Merge, Copilot) jarang membuat commit sendiri, tapi suggestion mereka yang di-accept lewat GitHub menambahkan trailer `Co-authored-by` atas nama bot. Trailer itu ikut dihapus.
