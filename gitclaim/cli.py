@@ -152,6 +152,11 @@ def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
     return name, email
 
 
+def preview_identity(args: argparse.Namespace) -> tuple[str, str]:
+    """Identitas pengganti untuk perintah read-only; boleh kosong karena tidak ada yang ditulis."""
+    return args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com"
+
+
 def commits_in_scope(args: argparse.Namespace) -> list[Commit]:
     """Commit dari --range (atau semua ref lokal), dibatasi --since/--until kalau ada."""
     return [cm for cm in read_commits(scope_of(args)) if in_window(args, cm.committed_at)]
@@ -238,7 +243,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
 def scan_report(args: argparse.Namespace) -> int:
     rules = load_rules(args)
-    me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
+    me = preview_identity(args)
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
     fmt = "json" if args.json else args.format
@@ -266,7 +271,7 @@ def scan_report(args: argparse.Namespace) -> int:
 
 def cmd_show(args: argparse.Namespace) -> int:
     rules = load_rules(args)
-    me = (args.name or config("user.name") or "you", args.email or config("user.email") or "you@example.com")
+    me = preview_identity(args)
     cm = read_commit(args.rev)
     ch = transform(cm.meta, rules, *me)
     if args.json:
