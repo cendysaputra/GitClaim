@@ -39,6 +39,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `openhands` | OpenHands |
 | `qodo` | Qodo Merge |
 | `qwen-code` | Qwen Code |
+| `roo-code` | Roo Code |
 | `sourcery` | Sourcery |
 | `sweep` | Sweep |
 | `v0` | v0 (Vercel) |

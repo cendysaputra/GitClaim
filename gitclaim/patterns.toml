@@ -131,6 +131,9 @@ message_lines = ['^\s*generated (with|by) windsurf\b.*$']
 [tools.cline]
 message_lines = ['^\s*generated (with|by) cline\b.*$']
 
+[tools.roo-code]
+message_lines = ['^\s*generated (with|by) roo( code)?\b.*$']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [
