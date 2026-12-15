@@ -18,3 +18,7 @@ def test_extra_spaces_around_the_trailer():
 def test_trailer_key_case_does_not_matter():
     for key in ("co-authored-by", "CO-AUTHORED-BY", "Co-Authored-By"):
         assert cleaned(f"fix: a\n\n{key}: Claude <noreply@anthropic.com>\n") == "fix: a\n", key
+
+
+def test_trailer_in_the_middle_of_the_body():
+    assert cleaned(f"fix: a\n\n{CLAUDE}\n\nMore body.\n") == "fix: a\n\nMore body.\n"
