@@ -44,6 +44,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `roo-code` | Roo Code |
 | `sourcery` | Sourcery |
 | `sweep` | Sweep |
+| `tabnine` | Tabnine |
 | `v0` | v0 (Vercel) |
 | `warp` | Warp Agent |
 | `windsurf` | Windsurf |

@@ -141,6 +141,9 @@ message_lines = ['^\s*generated (with|by) kilo( code)?\b.*$']
 identities = ['junie@jetbrains\.com']
 message_lines = ['^\s*generated (with|by) (jetbrains )?junie\b.*$']
 
+[tools.tabnine]
+message_lines = ['^\s*generated (with|by) tabnine\b.*$']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [
