@@ -144,6 +144,10 @@ message_lines = ['^\s*generated (with|by) (jetbrains )?junie\b.*$']
 [tools.tabnine]
 message_lines = ['^\s*generated (with|by) tabnine\b.*$']
 
+[tools.augment]
+identities = ['augmentcode\[bot\]']
+message_lines = ['^\s*generated (with|by) augment( code)?\b.*$']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

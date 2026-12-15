@@ -20,6 +20,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `aider` | Aider |
 | `amazon-q` | Amazon Q Developer |
 | `amp` | Amp |
+| `augment` | Augment Code |
 | `claude` | Claude Code |
 | `cline` | Cline |
 | `codegen` | Codegen |
