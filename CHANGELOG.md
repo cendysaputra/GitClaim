@@ -63,6 +63,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `push --dry-run` juga menampilkan branch yang hanya fast-forward, dan setiap ref diberi keterangan (baru, ditimpa, sudah sama, ditolak).
 - `scan --format markdown` menampilkan `Nama <email>` apa adanya, bukan sebagai tag HTML.
 - Ringkasan `scan` (teks dan markdown) ikut menyebut jumlah tag annotated yang ada jejak AI.
 - `--until` yang lebih awal dari `--since` ditolak dengan pesan yang jelas.
