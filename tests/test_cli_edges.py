@@ -271,3 +271,19 @@ def test_show_takes_several_commits(repo, capsys):
 def test_show_without_traces_has_no_rewrite_hint(repo, capsys):
     assert main(["show", "HEAD~4"]) == 0
     assert "rewrite --dry-run" not in capsys.readouterr().out
+
+
+def test_backup_verify_json(repo, capsys):
+    import json
+
+    from gitclaim import backup
+
+    assert main(["backup", "verify", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == {}
+    good = backup.create()
+    sh("git", "commit", "-q", "--allow-empty", "-m", "lagi", cwd=repo)
+    bad = backup.create()
+    backup.bundle_path(bad).unlink()
+    assert main(["backup", "verify", "--json"]) == 1
+    assert json.loads(capsys.readouterr().out) == {good: [], bad: ["bundle tidak ada"]}
+    assert main(["backup", "verify", good, "--json"]) == 0

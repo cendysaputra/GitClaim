@@ -722,6 +722,10 @@ def backup_verify(args: argparse.Namespace) -> int:
     names = backup.list_backups()
     if args.backup and args.backup not in names:
         return die(f"Backup '{args.backup}' tidak ada.")
+    if args.json:
+        report = {ts: backup.verify(ts) for ts in ([args.backup] if args.backup else names)}
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return EXIT_FOUND if any(report.values()) else EXIT_OK
     broken = 0
     for ts in [args.backup] if args.backup else names:
         problems = backup.verify(ts)
@@ -935,6 +939,7 @@ def build_parser() -> argparse.ArgumentParser:
     bs.add_argument("--json", action="store_true", help="output dalam format JSON")
     bv = bsub.add_parser("verify", help="cek bundle dan commit di backup masih utuh")
     bv.add_argument("backup", nargs="?", help="timestamp backup (default: semua)")
+    bv.add_argument("--json", action="store_true", help="masalah per backup dalam format JSON")
     bp = bsub.add_parser("prune", help="hapus backup lama")
     bp.add_argument("--keep", type=non_negative, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
     bp.add_argument("--dry-run", action="store_true", help="tampilkan backup yang akan dihapus saja")
