@@ -37,3 +37,11 @@ def test_gitlab_ci_example_uses_real_scan_options():
     assert args.check and args.no_tags and args.format == "markdown"
     assert str(args.output) == "gitclaim.md"
     assert "GIT_DEPTH: 0" in text
+
+
+def test_ci_examples_fetch_full_history_and_do_not_keep_credentials():
+    actions = (EXAMPLES / "github-actions.yml").read_text("utf-8")
+    assert "fetch-depth: 0" in actions
+    assert "persist-credentials: false" in actions
+    gitlab = (EXAMPLES / "gitlab-ci.yml").read_text("utf-8")
+    assert "expire_in:" in gitlab
