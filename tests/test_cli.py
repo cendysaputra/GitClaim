@@ -848,3 +848,12 @@ def test_push_refuses_to_overwrite_newer_remote_commits(repo, remote, tmp_path_f
     assert main(["push", "--yes"]) == 2
     assert "sudah berubah sejak fetch terakhir" in capsys.readouterr().err
     assert sh("git", "rev-parse", "main", cwd=remote) == theirs
+
+
+def test_push_shows_each_ref_before_pushing(repo, remote, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["push", "--yes"]) == 0
+    out = capsys.readouterr().out
+    assert "refs/heads/main:refs/heads/main  (ditimpa)" in out
+    assert out.index("(ditimpa)") < out.index("Push selesai")

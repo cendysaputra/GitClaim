@@ -809,6 +809,12 @@ def push_plan(remote: str, branches: list[str], tags: bool) -> list[dict[str, st
     return plan
 
 
+def stale_lease_message(remote: str) -> str:
+    return (f"Remote {remote} sudah berubah sejak fetch terakhir, jadi push dibatalkan supaya "
+            f"commit orang lain tidak tertimpa. Jalankan git fetch {remote}, cek perubahannya, "
+            "lalu putuskan sebelum push lagi.")
+
+
 def cmd_push(args: argparse.Namespace) -> int:
     if args.all:
         branches = [r.removeprefix("refs/heads/") for r in local_refs() if r.startswith("refs/heads/")]
@@ -830,18 +836,21 @@ def cmd_push(args: argparse.Namespace) -> int:
     url = git_text("remote", "get-url", args.remote)
     print(f"Force-push {', '.join(branches)}{' + tags' if args.tags else ''} ke {args.remote} ({url}).")
     warn("Ini menimpa history di remote. Collaborator harus clone ulang.")
+    # tampilkan rencana juga sebelum push sungguhan, supaya ref yang akan ditolak ketahuan sebelum konfirmasi
+    plan = push_plan(args.remote, branches, args.tags)
+    for item in plan:
+        reason = f": {item['reason']}" if item["status"] == "ditolak" and item["reason"] else ""
+        print(f"  {item['ref']}  ({item['status']}{reason})")
+    rejected = sum(item["status"] == "ditolak" for item in plan)
     if args.dry_run:
-        plan = push_plan(args.remote, branches, args.tags)
-        for item in plan:
-            reason = f": {item['reason']}" if item["status"] == "ditolak" and item["reason"] else ""
-            print(f"  {item['ref']}  ({item['status']}{reason})")
         print("(dry-run: remote tidak diubah)")
-        rejected = sum(item["status"] == "ditolak" for item in plan)
         if rejected:
             warn(f"{rejected} ref akan ditolak remote. Biasanya remote sudah berubah sejak fetch terakhir: "
                  f"git fetch {args.remote}, cek perubahannya, lalu coba lagi.")
             return EXIT_FOUND
         return 0
+    if rejected:
+        return die(stale_lease_message(args.remote))
     if not confirm("", args.yes):
         print("Batal.")
         return 1
@@ -850,9 +859,7 @@ def cmd_push(args: argparse.Namespace) -> int:
     except GitError as e:
         if "stale info" not in str(e):
             raise
-        return die(f"Remote {args.remote} sudah berubah sejak fetch terakhir, jadi push dibatalkan supaya "
-                   f"commit orang lain tidak tertimpa. Jalankan git fetch {args.remote}, cek perubahannya, "
-                   "lalu putuskan sebelum push lagi.")
+        return die(stale_lease_message(args.remote))
     if args.tags:
         git("push", "--force", args.remote, "--tags")
     print(c("32", "✓ Push selesai."))
