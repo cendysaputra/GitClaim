@@ -26,3 +26,11 @@ def test_write_csv_joins_lists_and_fills_missing_columns():
     assert list(rows[0]) == CSV_FIELDS
     assert rows[0]["tools"] == "claude | copilot"
     assert rows[0]["sha"] == "" and rows[0]["reasons"] == ""
+
+
+def test_write_csv_quotes_awkward_subjects():
+    out = io.StringIO()
+    write_csv([{"kind": "commit", "sha": "a" * 40, "subject": 'fix: "a", b', "tools": ["claude"]}], out)
+    [row] = list(csv.DictReader(io.StringIO(out.getvalue())))
+    assert row["subject"] == 'fix: "a", b'
+    assert '"fix: ""a"", b"' in out.getvalue()
