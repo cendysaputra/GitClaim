@@ -454,9 +454,8 @@ def cmd_restore(args: argparse.Namespace) -> int:
     if args.json and not args.dry_run:
         return die("--json hanya untuk restore --dry-run.")
     if args.dry_run and args.json:
-        emit_json({"backup": ts, "refs": [{"ref": ref, "now": now, "backup": saved}
-                                                 for ref, now, saved in backup.plan_restore(ts)],
-                          "untouched": backup.extra_refs(ts)})
+        refs = [{"ref": ref, "now": now, "backup": saved} for ref, now, saved in backup.plan_restore(ts)]
+        emit_json({"backup": ts, "refs": refs, "untouched": backup.extra_refs(ts)})
         return 0
     if args.dry_run:
         plan = backup.plan_restore(ts)
@@ -490,8 +489,8 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
     if args.json:
         todo = set(mailmap.missing(Path(toplevel()) / ".mailmap", lines))
         emit_json([{"from": f"{name} <{email}>", "to": f"{me[0]} <{me[1]}>", "line": line,
-                           "mapped": line not in todo}
-                          for (name, email), line in zip(ids, lines, strict=True)])
+                    "mapped": line not in todo}
+                   for (name, email), line in zip(ids, lines, strict=True)])
         return 0
     if not lines:
         print("Tidak ada identitas AI di author/committer.")
@@ -566,7 +565,7 @@ def cmd_hook(args: argparse.Namespace) -> int:
     mode = hook.installed_mode()
     if args.json:
         emit_json({"status": hook.status(), "mode": mode, "path": str(hook.hooks_dir() / "commit-msg"),
-                          "python_missing": hook.python_missing()})
+                   "python_missing": hook.python_missing()})
         return 0
     label = labels[hook.status()] + (f", mode {mode}" if mode else "")
     print(f"Hook commit-msg: {label} ({hook.hooks_dir() / 'commit-msg'})")
@@ -637,7 +636,7 @@ def cmd_patterns(args: argparse.Namespace) -> int:
         out = {t: {k: [p.pattern for tool, p in v if tool == t] for k, v in groups.items()} for t in rules.tool_names}
         out = {t: {k: v for k, v in d.items() if v} for t, d in out.items()}
         emit_json({"tools": out, "trailer_keys": sorted(rules.trailer_keys),
-                          "bots": [p.pattern for p in rules.bot_ids]})
+                   "bots": [p.pattern for p in rules.bot_ids]})
         return 0
     for tool in rules.tool_names:
         print(c("1", tool))
