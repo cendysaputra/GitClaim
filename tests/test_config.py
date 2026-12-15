@@ -70,7 +70,7 @@ def test_part_flags_conflict_and_since_is_validated(tmp_path):
     f.write_text("identities_only = true\nmessages_only = true\n")
     with pytest.raises(config.ConfigError, match="bersamaan"):
         config.read_file(f)
-    f.write_text("since = 'kemarin'\n")
+    f.write_text("since = 'lusa'\n")
     with pytest.raises(config.ConfigError, match="tidak dikenali"):
         config.read_file(f)
     f.write_text("until = 'besok'\n")

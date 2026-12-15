@@ -30,7 +30,7 @@ def test_naive_date_uses_local_time(monkeypatch):
 
 def test_garbage_is_rejected():
     with pytest.raises(ValueError, match="tidak dikenali"):
-        parse_since("kemarin")
+        parse_since("lusa")
 
 
 @pytest.mark.parametrize(("value", "ago"), [
@@ -69,3 +69,26 @@ def test_until_with_time_is_exact():
 def test_until_rejects_garbage():
     with pytest.raises(ValueError, match="tidak dikenali"):
         parse_until("besok")
+
+
+@pytest.fixture
+def utc(monkeypatch):
+    import time
+
+    if not hasattr(time, "tzset"):
+        pytest.skip("tzset tidak ada di Windows")
+    monkeypatch.setenv("TZ", "UTC")
+    time.tzset()
+    yield
+    monkeypatch.delenv("TZ")
+    time.tzset()
+
+
+def test_today_and_yesterday(utc):
+    noon = 1704110400  # 2024-01-01 12:00 UTC
+    assert parse_since("today", now=noon) == 1704067200
+    assert parse_since("hari-ini", now=noon) == 1704067200
+    assert parse_since("Yesterday", now=noon) == 1704067200 - 86400
+    assert parse_since("kemarin", now=noon) == 1704067200 - 86400
+    assert parse_until("today", now=noon) == 1704067200 + 86400 - 1
+    assert parse_until("yesterday", now=noon) == 1704067200 - 1

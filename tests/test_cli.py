@@ -577,7 +577,7 @@ def test_since_skips_older_annotated_tags(empty_repo, capsys):
 
 def test_since_rejects_bad_dates(repo):
     with pytest.raises(SystemExit) as e:
-        main(["scan", "--since", "kemarin"])
+        main(["scan", "--since", "lusa"])
     assert e.value.code == 2
 
 
