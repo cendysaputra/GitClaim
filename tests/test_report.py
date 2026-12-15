@@ -43,3 +43,24 @@ def test_subject_cuts_long_lines_and_drops_cr():
     assert subject("abc\r\nbody") == "abc"
     assert subject("abcd", 4) == "abcd"
     assert subject("") == ""
+
+
+def test_summarize_counts_per_tool_and_bot():
+    from gitclaim.detect import Change, Meta, Reason
+    from gitclaim.gitutil import Commit
+    from gitclaim.report import summarize
+
+    meta = Meta("a", "a@x", "a", "a@x", "m\n")
+
+    def hit(*reasons):
+        return (Commit("0" * 40, meta, False), Change(new=meta, reasons=list(reasons)))
+
+    hits = [
+        hit(Reason("trailer", "claude", "x")),
+        hit(Reason("trailer", "claude", "x"), Reason("baris", "umum", "y")),
+        hit(Reason("author", None, "dependabot")),
+    ]
+    per_tool = summarize(hits, [])
+    assert list(per_tool) == ["claude", "bot", "umum"]
+    assert per_tool["claude"] == {"item": 2, "trailer": 2}
+    assert per_tool["bot"] == {"item": 1, "author": 1}
