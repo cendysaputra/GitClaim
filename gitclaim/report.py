@@ -74,7 +74,10 @@ def write_csv(items: list[dict[str, object]], stream: IO[str]) -> None:
 
 def markdown_report(commits: list[Commit], hits: CommitHits, tag_hits: TagHits) -> str:
     def cell(text: str) -> str:
-        return text.replace("|", "\\|").replace("\n", " ")
+        # < dan > di-escape supaya "Nama <email>" tampil apa adanya, bukan dibaca sebagai tag HTML.
+        for raw, safe in (("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ("|", "\\|"), ("\n", " ")):
+            text = text.replace(raw, safe)
+        return text
 
     tags = f", juga {len(tag_hits)} tag annotated" if tag_hits else ""
     lines = [f"**GitClaim:** {len(hits)} dari {len(commits)} commit ada jejak AI{tags}.", ""]

@@ -727,3 +727,11 @@ def test_config_get_missing_and_unknown_keys(repo, capsys):
     assert main(["config", "get", "sinse"]) == 2
     assert "Mungkin maksudnya 'since'" in capsys.readouterr().err
     assert main(["config", "get"]) == 2
+
+
+def test_scan_markdown_escapes_identities(repo, capsys):
+    assert main(["scan", "--format", "markdown"]) == 0
+    out = capsys.readouterr().out
+    assert "Claude &lt;noreply@anthropic.com&gt;" in out
+    assert "<noreply@anthropic.com>" not in out
+    assert "<br>" in out or out.count("| `") == 3  # pemisah antar alasan tetap HTML
