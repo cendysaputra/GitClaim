@@ -1090,8 +1090,14 @@ def main(argv: list[str] | None = None) -> int:
         if since is not None and until is not None and until < since:
             raise CliError("--until lebih awal dari --since, tidak ada commit yang bisa masuk rentang itu.")
         result: int = args.func(args)
+        sys.stdout.flush()  # supaya pipe yang sudah ditutup ketahuan di sini, bukan saat interpreter keluar
         return result
     except (CliError, GitError, PatternError, cfgmod.ConfigError) as e:
         return die(str(e))
     except KeyboardInterrupt:
         return 130
+    except BrokenPipeError:
+        # `gitclaim scan | head`: pembaca berhenti duluan. Diam saja, seperti perintah Unix lain.
+        with contextlib.suppress(OSError, ValueError):
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 141

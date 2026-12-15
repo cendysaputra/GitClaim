@@ -3,6 +3,8 @@
 import io
 import sys
 
+import pytest
+
 from gitclaim.cli import main
 
 from .helpers import commit, sh
@@ -325,3 +327,17 @@ def test_json_output_keeps_the_original_text(repo, capsys):
     assert main(["scan", "--json"]) == 0
     items = json.loads(capsys.readouterr().out)
     assert any(item.get("subject") == "judul \x1b[31m" for item in items)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="pipe yang ditutup berperilaku lain di Windows")
+def test_closed_pipe_does_not_print_a_traceback(repo):
+    import subprocess
+
+    proc = subprocess.Popen([sys.executable, "-m", "gitclaim", "--no-config", "patterns", "--json"],
+                            cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    proc.stdout.close()  # pembaca berhenti sebelum output pertama, seperti `| head -0`
+    err = proc.stderr.read().decode()
+    proc.wait(timeout=60)
+    proc.stderr.close()
+    assert "Traceback" not in err and "BrokenPipeError" not in err
+    assert proc.returncode == 141
