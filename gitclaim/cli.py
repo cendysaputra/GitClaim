@@ -503,7 +503,7 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
     if args.check:
         todo = mailmap.missing(Path(toplevel()) / ".mailmap", lines)
         for line in todo:
-            print(line)
+            print(terminal_safe(line))
         if todo:
             print(f"\n{len(todo)} identitas AI belum ada di .mailmap. Tambahkan: gitclaim mailmap --write",
                   file=sys.stderr)
@@ -511,7 +511,7 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
         print(c("32", "✓ Semua identitas AI sudah dipetakan di .mailmap."))
         return 0
     if not args.write:
-        print("\n".join(lines))
+        print(terminal_safe("\n".join(lines)))
         print("\n# Simpan ke .mailmap: gitclaim mailmap --write", file=sys.stderr)
         return 0
     path = Path(toplevel()) / ".mailmap"

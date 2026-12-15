@@ -47,3 +47,16 @@ def test_merge_into_creates_the_file(tmp_path):
     assert f.read_text() == "A <a@x> B <b@x>\n"
     assert mailmap.merge_into(tmp_path / "kosong", []) == []
     assert not (tmp_path / "kosong").exists()
+
+
+def test_mailmap_output_has_no_escape_sequences(repo, capsys):
+    from gitclaim.cli import main
+
+    from .helpers import commit
+
+    commit(repo, "esc.txt", "x", author=("Claude \x1b[2J", "noreply@anthropic.com"))
+    capsys.readouterr()
+    main(["mailmap"])
+    main(["mailmap", "--check"])
+    out = capsys.readouterr().out
+    assert "noreply@anthropic.com" in out and "\x1b" not in out
