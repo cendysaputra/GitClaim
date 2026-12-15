@@ -93,3 +93,7 @@ def test_goose_is_recognised():
 def test_cody_is_recognised():
     msg = 'fix: co\n\nGenerated with Sourcegraph Cody\n'
     assert clean_message(msg, RULES)[0] == 'fix: co\n'
+
+
+def test_mentat_is_recognised():
+    assert RULES.tool_of('mentatbot[bot]', '12345+mentatbot[bot]@users.noreply.github.com') == 'mentat'

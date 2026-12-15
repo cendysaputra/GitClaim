@@ -41,6 +41,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `kilo-code` | Kilo Code |
 | `kiro` | Kiro |
 | `lovable` | Lovable |
+| `mentat` | Mentat |
 | `opencode` | opencode |
 | `openhands` | OpenHands |
 | `qodo` | Qodo Merge |
