@@ -154,6 +154,9 @@ message_lines = ['^\s*generated (with|by) kiro\b.*$']
 [tools.goose]
 message_lines = ['^\s*generated (with|by) goose\b.*$']
 
+[tools.cody]
+message_lines = ['^\s*generated (with|by) (sourcegraph )?cody\b.*$']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [
