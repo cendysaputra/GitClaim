@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- Hook pre-commit `gitclaim-mailmap-check` (pre-push) untuk repo yang memakai `.mailmap` alih-alih rewrite.
 - `doctor` memperingatkan kalau ada commit ber-signature (GPG/SSH) di repo, karena signature-nya hilang kalau commit itu di-rewrite.
 - Trailer lain (`Signed-off-by`, `Reviewed-by`, `Helped-by`, dll) dengan identitas AI ikut dihapus.
 - Prefix subject AI (`aider: `) dibuang.

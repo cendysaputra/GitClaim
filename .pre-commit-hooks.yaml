@@ -24,3 +24,12 @@
   stages: [pre-push]
   always_run: true
   pass_filenames: false
+
+- id: gitclaim-mailmap-check
+  name: gitclaim (cek identitas AI sudah dipetakan di .mailmap)
+  description: Gagalkan push kalau ada identitas AI di history yang belum dipetakan di .mailmap.
+  entry: gitclaim mailmap --check
+  language: python
+  stages: [pre-push]
+  always_run: true
+  pass_filenames: false
