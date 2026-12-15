@@ -26,3 +26,8 @@ def test_trailer_in_the_middle_of_the_body():
 
 def test_missing_final_newline_is_kept_missing():
     assert cleaned(f"fix: a\n\n{CLAUDE}") == "fix: a"
+
+
+def test_crlf_message_with_attribution_line():
+    msg = "fix: a\r\n\r\nbody\r\n\r\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\r\n"
+    assert cleaned(msg) == "fix: a\r\n\r\nbody\r\n"
