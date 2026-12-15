@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from gitclaim import __version__, backup, hook, rewrite
+from gitclaim import config as cfgmod
 from gitclaim.detect import Rules
 from gitclaim.gitutil import (
     GitError,
@@ -16,6 +18,7 @@ from gitclaim.gitutil import (
     local_refs,
     other_worktrees,
     read_commits,
+    toplevel,
 )
 
 
@@ -25,6 +28,19 @@ class Check:
     ok: bool
     detail: str
     fatal: bool = True  # False = cuma peringatan
+
+
+def config_check(root: str) -> Check:
+    """Config yang rusak membuat semua perintah gagal, jadi cek juga saat --no-config dipakai."""
+    files = [p for p in (cfgmod.user_config_path(), Path(root) / cfgmod.REPO_FILE) if p.is_file()]
+    if not files:
+        return Check("config", True, "tidak ada file config")
+    for path in files:
+        try:
+            cfgmod.read_file(path)
+        except cfgmod.ConfigError as e:
+            return Check("config", False, str(e))
+    return Check("config", True, ", ".join(str(p) for p in files))
 
 
 def signed_check() -> Check:
@@ -80,6 +96,7 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         checks.append(Check("remote", bool(remotes),
                             ", ".join(remotes) if remotes else "belum ada (rewrite tetap bisa, push butuh remote)",
                             fatal=False))
+        checks.append(config_check(toplevel()))
         checks.append(signed_check())
         checks.append(backup_check())
     except GitError as e:

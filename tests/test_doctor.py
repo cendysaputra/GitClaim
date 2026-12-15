@@ -125,3 +125,19 @@ def test_signed_commits_are_only_a_warning(repo, monkeypatch):
     check = by_name(doctor.run(Rules.load()))["signature"]
     assert not check.ok and not check.fatal
     assert check.detail.startswith("2 commit ber-signature")
+
+
+def test_config_files_are_listed(repo):
+    assert by_name(doctor.run(Rules.load()))["config"].detail == "tidak ada file config"
+    (repo / ".gitclaim.toml").write_text('since = "30d"\n')
+    check = by_name(doctor.run(Rules.load()))["config"]
+    assert check.ok and check.detail.endswith(".gitclaim.toml")
+
+
+def test_broken_config_is_flagged_even_with_no_config(repo, capsys):
+    from gitclaim.cli import main
+
+    (repo / ".gitclaim.toml").write_text("sinse = 1\n")
+    assert main(["--no-config", "doctor"]) == 1
+    out = capsys.readouterr().out
+    assert "config" in out and "Mungkin maksudnya 'since'" in out
