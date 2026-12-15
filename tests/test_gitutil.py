@@ -99,3 +99,12 @@ def test_invalid_utf8_message_round_trips():
            b"committer A <a@x> 1700000000 +0700\n\nbad \xff byte\n")
     msg = parse_raw_commit("abc", raw).meta.message
     assert msg.encode("utf-8", errors="surrogateescape") == b"bad \xff byte\n"
+
+
+def test_commit_without_a_message():
+    raw = (b"tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904\n"
+           b"author A <a@x> 1700000000 +0700\n"
+           b"committer B <b@x> 1700000001 +0700\n")
+    cm = parse_raw_commit("abc", raw)
+    assert cm.meta.message == ""
+    assert (cm.meta.committer_name, cm.committed_at) == ("B", 1700000001)
