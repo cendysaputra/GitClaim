@@ -819,3 +819,17 @@ def test_push_dry_run_reports_a_stale_lease(repo, remote, tmp_path_factory, caps
     out = capsys.readouterr().out
     assert "(ditolak" in out
     assert "akan ditolak remote" in out
+
+
+def test_push_dry_run_json(repo, remote, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["push", "--dry-run", "--json", "--tags"]) == 0
+    plan = {item["ref"]: item for item in json.loads(capsys.readouterr().out)}
+    assert plan["refs/heads/main:refs/heads/main"]["status"] == "ditimpa"
+    assert plan["refs/tags/v1:refs/tags/v1"]["status"] == "baru"
+
+
+def test_push_json_needs_dry_run(repo, remote, capsys):
+    assert main(["push", "--json", "--yes"]) == 2
+    assert "--dry-run" in capsys.readouterr().err

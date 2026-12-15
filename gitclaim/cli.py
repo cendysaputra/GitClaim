@@ -820,6 +820,12 @@ def cmd_push(args: argparse.Namespace) -> int:
     remotes = git_text("remote").split()
     if args.remote not in remotes:
         return die(f"Remote '{args.remote}' tidak ada. Remote yang ada: {', '.join(remotes) or '(belum ada)'}")
+    if args.json:
+        if not args.dry_run:
+            return die("--json hanya untuk push --dry-run.")
+        plan = push_plan(args.remote, branches, args.tags)
+        emit_json(plan)
+        return EXIT_FOUND if any(item["status"] == "ditolak" for item in plan) else EXIT_OK
     url = git_text("remote", "get-url", args.remote)
     print(f"Force-push {', '.join(branches)}{' + tags' if args.tags else ''} ke {args.remote} ({url}).")
     warn("Ini menimpa history di remote. Collaborator harus clone ulang.")
@@ -1007,6 +1013,7 @@ def build_parser() -> argparse.ArgumentParser:
     pu.add_argument("--all", action="store_true", help="push semua branch lokal")
     pu.add_argument("--dry-run", action="store_true", help="cek push tanpa benar-benar mengirim")
     pu.add_argument("--tags", action="store_true", help="ikut force-push semua tag")
+    pu.add_argument("--json", action="store_true", help="hasil --dry-run dalam format JSON")
     pu.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
     pu.set_defaults(func=cmd_push)
     return p
