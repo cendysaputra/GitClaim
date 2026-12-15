@@ -80,7 +80,7 @@ def c(code: str, s: str) -> str:
 
 def diff_line(line: str) -> str:
     """Satu baris unified diff, diwarnai: merah untuk dihapus, hijau untuk ditambah, redup untuk konteks."""
-    return c("31" if line.startswith("-") else "32" if line.startswith("+") else "2", line)
+    return c("31" if line.startswith("-") else "32" if line.startswith("+") else "2", terminal_safe(line))
 
 
 def emit_json(data: object) -> None:
@@ -299,7 +299,7 @@ def print_show(cm: Commit, ch: Change) -> None:
     for role in ("author", "committer"):
         before, after = ident(cm.meta, role), ident(ch.new, role)
         if before != after:
-            print(f"  {role + ':':<10} {before}  →  {after}")
+            print(f"  {role + ':':<10} {terminal_safe(before)}  →  {terminal_safe(after)}")
     diff = message_diff(cm.meta.message, ch.new.message)
     if diff:
         print("  pesan:")

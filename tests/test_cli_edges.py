@@ -305,3 +305,13 @@ def test_escape_sequences_in_trailers_do_not_reach_the_terminal(repo, capsys):
     assert main(["rewrite", "--dry-run"]) == 0
     out = capsys.readouterr().out
     assert "noreply@anthropic.com" in out and "\x1b" not in out
+
+
+def test_show_keeps_escape_sequences_out_of_the_diff(repo, capsys):
+    commit(repo, "esc3.txt", "judul \x1b[5m\n\nisi \x1b[31m\nCo-authored-by: Claude <noreply@anthropic.com>",
+           author=("Claude \x1b[1m", "noreply@anthropic.com"))
+    capsys.readouterr()
+    assert main(["show", "HEAD", "--name", "Budi", "--email", "budi@example.com"]) == 0
+    out = capsys.readouterr().out
+    assert "isi" in out and "Co-authored-by" in out
+    assert "\x1b" not in out
