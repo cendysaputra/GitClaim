@@ -37,6 +37,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `FORCE_COLOR` dan `TERM=dumb` dihormati untuk output berwarna.
 - `gitclaim show REV` menampilkan perubahan untuk satu commit, termasuk diff pesannya (`--json` juga ada).
 - `patterns --tools` mencetak nama tool saja, satu per baris.
+- `hook status --json`.
 - `scan --json` dan `--format csv` memuat tanggal commit/tag (UTC).
 - Pola baru: opencode, Crush, Warp Agent, Qwen Code, v0, Codegen, Mentat, JetBrains Junie, Augment Code, dan baris atribusi Windsurf, Cline, Roo Code, Kilo Code, Tabnine, Kiro, goose, Cody, Trae.
 - Contoh CI: `examples/github-actions.yml` dan `examples/gitlab-ci.yml` untuk mengecek pull/merge request.
