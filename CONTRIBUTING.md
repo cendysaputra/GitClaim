@@ -39,7 +39,8 @@ Atau sekaligus: `make check`. CI menjalankan hal yang sama di Linux, Windows, da
 2. Tambahkan test di `tests/test_tools.py` (satu fungsi per tool) dengan identitas atau
    baris pesan yang benar-benar dipakai tool itu, plus satu contoh yang **tidak** boleh cocok.
    Kasus pembersihan pesan yang lebih umum masuk ke `tests/test_detect_edges.py`.
-3. Tambahkan baris di tabel "Tool yang dikenali" di `README.md`; `tests/test_docs.py` gagal kalau lupa.
+3. Tambahkan baris di tabel "Tool yang dikenali" di `README.md` dan namanya di "Recognised tools"
+   di `docs/README.en.md`; `tests/test_docs.py` gagal kalau lupa.
 4. Catat di `CHANGELOG.md` bagian `Unreleased`.
 
 ## Menambah perintah atau opsi
