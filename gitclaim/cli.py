@@ -793,6 +793,21 @@ def cmd_backup(args: argparse.Namespace) -> int:
 PUSH_FLAGS = {" ": "fast-forward", "+": "ditimpa", "-": "dihapus", "*": "baru", "=": "sudah sama", "!": "ditolak"}
 
 
+def push_plan(remote: str, branches: list[str], tags: bool) -> list[dict[str, str]]:
+    """Apa yang akan terjadi pada tiap ref kalau di-push, dari `git push --dry-run --porcelain`."""
+    # check=False: ref yang ditolak membuat git keluar non-zero, tapi porcelain-nya tetap berguna
+    out = git("push", "--dry-run", "--porcelain", "--force-with-lease", remote, *branches, check=False)
+    if tags:
+        out += git("push", "--dry-run", "--porcelain", "--force", remote, "--tags", check=False)
+    plan = []
+    for line in out.decode(errors="replace").splitlines():
+        flag, _, rest = line.partition("\t")
+        if len(flag) == 1 and flag in PUSH_FLAGS and rest:
+            ref, _, reason = rest.partition("\t")
+            plan.append({"ref": ref, "status": PUSH_FLAGS[flag], "reason": reason})
+    return plan
+
+
 def cmd_push(args: argparse.Namespace) -> int:
     if args.all:
         branches = [r.removeprefix("refs/heads/") for r in local_refs() if r.startswith("refs/heads/")]
@@ -809,18 +824,12 @@ def cmd_push(args: argparse.Namespace) -> int:
     print(f"Force-push {', '.join(branches)}{' + tags' if args.tags else ''} ke {args.remote} ({url}).")
     warn("Ini menimpa history di remote. Collaborator harus clone ulang.")
     if args.dry_run:
-        # check=False: ref yang ditolak membuat git keluar non-zero, tapi porcelain-nya tetap berguna
-        out = git("push", "--dry-run", "--porcelain", "--force-with-lease", args.remote, *branches, check=False)
-        if args.tags:
-            out += git("push", "--dry-run", "--porcelain", "--force", args.remote, "--tags", check=False)
-        rejected = 0
-        for line in out.decode(errors="replace").splitlines():
-            flag, _, rest = line.partition("\t")
-            if len(flag) == 1 and flag in PUSH_FLAGS and rest:
-                ref, _, reason = rest.partition("\t")
-                rejected += flag == "!"
-                print(f"  {ref}  ({PUSH_FLAGS[flag]}{': ' + reason if flag == '!' and reason else ''})")
+        plan = push_plan(args.remote, branches, args.tags)
+        for item in plan:
+            reason = f": {item['reason']}" if item["status"] == "ditolak" and item["reason"] else ""
+            print(f"  {item['ref']}  ({item['status']}{reason})")
         print("(dry-run: remote tidak diubah)")
+        rejected = sum(item["status"] == "ditolak" for item in plan)
         if rejected:
             warn(f"{rejected} ref akan ditolak remote. Biasanya remote sudah berubah sejak fetch terakhir: "
                  f"git fetch {args.remote}, cek perubahannya, lalu coba lagi.")
