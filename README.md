@@ -134,6 +134,7 @@ gitclaim restore                  # balik ke backup terbaru
 gitclaim restore 20261214-103000  # balik ke backup tertentu
 gitclaim restore --dry-run --json # rencana restore untuk script
 gitclaim backup prune --keep 3    # sisakan 3 backup terbaru (--dry-run untuk lihat dulu)
+gitclaim backup prune --older-than 30d  # hanya hapus yang lebih tua dari 30 hari
 gitclaim backup drop 20261214-103000
 ```
 
