@@ -139,6 +139,7 @@ def verify(ts: str) -> list[str]:
     """Cek bahwa backup ini masih bisa dipakai. Return daftar masalah (kosong = sehat).
 
     Bundle harus lolos `git bundle verify`, dan setiap commit yang dicatat refs backup harus masih ada.
+    Ref tag annotated menunjuk ke objek tag; yang dicek commit di baliknya.
     """
     problems: list[str] = []
     bundle = bundle_path(ts)
@@ -153,6 +154,6 @@ def verify(ts: str) -> list[str]:
     out = git_text("for-each-ref", "--format=%(refname) %(objectname)", prefix)
     for line in out.splitlines():
         ref, sha = line.split()
-        if git_text("cat-file", "-t", sha, check=False) != "commit":
+        if not git_text("rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}", check=False):
             problems.append(f"commit {sha[:12]} untuk refs/{ref.removeprefix(prefix)} hilang")
     return problems

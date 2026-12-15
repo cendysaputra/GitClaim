@@ -134,3 +134,24 @@ def test_prune_older_than_keeps_recent_backups(repo, monkeypatch):
     assert backup.prune(0, dry_run=True, before=cutoff) == names[:2]
     assert backup.prune(2, dry_run=True, before=cutoff) == names[:1]
     assert backup.prune(0, dry_run=True, before=0) == []
+
+
+def test_verify_accepts_annotated_tags(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    sh("git", "tag", "-a", "v1", "-m", "rilis v1", cwd=empty_repo)
+    ts = backup.create()
+    assert backup.verify(ts) == []
+
+
+def test_verify_reports_an_annotated_tag_whose_commit_is_gone(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    commit(empty_repo, "b.txt", "rilis")
+    sha = sh("git", "rev-parse", "HEAD", cwd=empty_repo)
+    sh("git", "tag", "-a", "v1", "-m", "rilis v1", cwd=empty_repo)
+    ts = backup.create()
+    sh("git", "tag", "-d", "v1", cwd=empty_repo)
+    sh("git", "reset", "-q", "--hard", "HEAD~1", cwd=empty_repo)
+    obj = empty_repo / ".git" / "objects" / sha[:2] / sha[2:]
+    obj.chmod(0o644)
+    obj.unlink()
+    assert any("refs/tags/v1" in p for p in backup.verify(ts))
