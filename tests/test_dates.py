@@ -107,3 +107,8 @@ def test_epoch_and_bad_unix_values():
         parse_since("@-5")
     with pytest.raises(ValueError, match="tidak dikenali"):
         parse_since("@12abc")
+
+
+def test_until_day_words_are_trimmed(utc):
+    noon = 1704110400
+    assert parse_until("  TODAY ", now=noon) == parse_until("today", now=noon)
