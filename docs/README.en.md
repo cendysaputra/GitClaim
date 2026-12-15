@@ -27,7 +27,7 @@ Requires Python 3.11+ and git 2.36+.
 ## Usage
 
 ```bash
-gitclaim doctor               # is this repository ready for a rewrite?
+gitclaim doctor               # is this repository ready for a rewrite? (-q: problems only)
 gitclaim scan                 # report only, read-only
 gitclaim show HEAD~3 HEAD~5   # what a rewrite would change in these commits
 gitclaim rewrite --dry-run    # show before/after (--json for scripts)
