@@ -57,6 +57,7 @@ jobs:
         run: |
           python -m venv /tmp/smoke
           /tmp/smoke/bin/pip install dist/*.whl
+          /tmp/smoke/bin/pip check
           cd /tmp
           /tmp/smoke/bin/gitclaim --version
           /tmp/smoke/bin/gitclaim patterns --json > /dev/null
