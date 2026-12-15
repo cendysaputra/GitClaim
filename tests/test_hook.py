@@ -101,3 +101,11 @@ def test_reinstall_switches_mode(empty_repo):
     hook.install(mode="check")
     assert hook.installed_mode() == "check"
     assert not (hook.hooks_dir() / "commit-msg.bak").exists()
+
+
+@pytest.mark.parametrize("mode", sorted(hook.MODES))
+def test_script_shape(mode):
+    text = hook.script(mode)
+    assert text.startswith("#!/bin/sh\n" + hook.MARKER + "\n")
+    assert text.endswith("exit 0\n")
+    assert hook.MODES[mode][0] in text
