@@ -106,6 +106,9 @@ identities = ['ellipsis-dev\[bot\]']
 [tools.qodo]
 identities = ['qodo-merge(-pro)?\[bot\]']
 
+[tools.opencode]
+identities = ['noreply@opencode\.ai']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

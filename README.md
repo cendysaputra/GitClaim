@@ -32,6 +32,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `greptile` | Greptile |
 | `jules` | Google Jules |
 | `lovable` | Lovable |
+| `opencode` | opencode |
 | `openhands` | OpenHands |
 | `qodo` | Qodo Merge |
 | `sourcery` | Sourcery |

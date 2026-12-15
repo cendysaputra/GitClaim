@@ -1,0 +1,12 @@
+"""Satu test per tool AI bawaan: identitas dan baris atribusinya dikenali."""
+
+from gitclaim.detect import Rules, clean_message
+
+RULES = Rules.load()
+
+
+def test_opencode_is_recognised():
+    assert RULES.tool_of('opencode', 'noreply@opencode.ai') == 'opencode'
+    msg = 'feat: x\n\nCo-Authored-By: opencode <noreply@opencode.ai>\n'
+    assert clean_message(msg, RULES)[0] == 'feat: x\n'
+    assert RULES.tool_of('Open Code', 'dev@opencode.example') is None
