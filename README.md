@@ -36,6 +36,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `opencode` | opencode |
 | `openhands` | OpenHands |
 | `qodo` | Qodo Merge |
+| `qwen-code` | Qwen Code |
 | `sourcery` | Sourcery |
 | `sweep` | Sweep |
 | `warp` | Warp Agent |

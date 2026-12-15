@@ -23,3 +23,9 @@ def test_warp_is_recognised():
     msg = 'docs: z\n\nCo-Authored-By: Warp <agent@warp.dev>\n'
     assert clean_message(msg, RULES)[0] == 'docs: z\n'
     assert RULES.tool_of('Warp Fan', 'fan@example.com') is None
+
+
+def test_qwen_code_is_recognised():
+    assert RULES.tool_of('Qwen-Coder', 'qwen-coder@alibabacloud.com') == 'qwen-code'
+    msg = 'feat: q\n\nCo-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>\n'
+    assert clean_message(msg, RULES)[0] == 'feat: q\n'

@@ -116,6 +116,9 @@ message_lines = ['^\s*💘\s*generated with crush\s*$']
 [tools.warp]
 identities = ['agent@warp\.dev']
 
+[tools.qwen-code]
+identities = ['qwen-coder@alibabacloud\.com']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [
