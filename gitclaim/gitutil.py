@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import re
-import subprocess
+
+# git dijalankan tanpa shell dan argumennya selalu list, jadi temuan subprocess bandit di-nosec.
+import subprocess  # nosec B404
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,7 +19,8 @@ class GitError(RuntimeError):
 
 
 def git(*args: str, input: bytes | None = None, check: bool = True) -> bytes:
-    p = subprocess.run(["git", *args], input=input, capture_output=True)
+    # sengaja memakai git dari PATH (git milik user), argumen sebagai list tanpa shell
+    p = subprocess.run(["git", *args], input=input, capture_output=True)  # nosec B603 B607
     if check and p.returncode != 0:
         raise GitError(f"git {' '.join(args)} gagal:\n{p.stderr.decode(errors='replace').strip()}")
     return p.stdout
