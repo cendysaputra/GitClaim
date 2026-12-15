@@ -137,6 +137,10 @@ message_lines = ['^\s*generated (with|by) roo( code)?\b.*$']
 [tools.kilo-code]
 message_lines = ['^\s*generated (with|by) kilo( code)?\b.*$']
 
+[tools.junie]
+identities = ['junie@jetbrains\.com']
+message_lines = ['^\s*generated (with|by) (jetbrains )?junie\b.*$']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

@@ -34,6 +34,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `gemini` | Gemini Code Assist |
 | `greptile` | Greptile |
 | `jules` | Google Jules |
+| `junie` | JetBrains Junie |
 | `kilo-code` | Kilo Code |
 | `lovable` | Lovable |
 | `opencode` | opencode |
