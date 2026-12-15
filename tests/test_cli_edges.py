@@ -175,7 +175,7 @@ def test_show_explains_one_commit(repo, capsys):
     assert "feat: b" in out
     assert "-Co-authored-by: Claude <noreply@anthropic.com>" in out
     assert "Co-authored-by: Ani" in out  # trailer manusia ikut sebagai konteks, tidak dihapus
-    assert "Tool: claude" in out
+    assert "tool: claude" in out
     assert main(["show", "HEAD~2"]) == 0
     out = capsys.readouterr().out
     assert "author:    Copilot" in out and "→  Budi <budi@example.com>" in out
@@ -254,3 +254,20 @@ def test_patterns_match_reads_many_lines_from_stdin(capsys, monkeypatch):
 def test_patterns_match_stdin_without_hits(capsys, monkeypatch):
     monkeypatch.setattr("sys.stdin", io.StringIO("Alice <alice@example.com>\n"))
     assert main(["patterns", "--match", "-"]) == 1
+
+
+def test_show_takes_several_commits(repo, capsys):
+    import json
+
+    assert main(["show", "HEAD~3", "HEAD~4"]) == 0
+    out = capsys.readouterr().out
+    assert "feat: b" in out and "Tidak ada jejak AI" in out
+    assert out.count("gitclaim rewrite --dry-run") == 1
+    assert main(["show", "--json", "HEAD~3", "HEAD~4"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert [d["changed"] for d in data] == [True, False]
+
+
+def test_show_without_traces_has_no_rewrite_hint(repo, capsys):
+    assert main(["show", "HEAD~4"]) == 0
+    assert "rewrite --dry-run" not in capsys.readouterr().out

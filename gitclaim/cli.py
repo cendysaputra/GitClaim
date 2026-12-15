@@ -18,6 +18,7 @@ from gitclaim import __version__, backup, completion, doctor, hook, mailmap, rew
 from gitclaim import config as cfgmod
 from gitclaim.dates import parse_since, parse_until
 from gitclaim.detect import (
+    Change,
     PatternError,
     Rules,
     clean_message,
@@ -274,22 +275,19 @@ def scan_report(args: argparse.Namespace) -> int:
     return EXIT_FOUND if args.check and (hits or tag_hits) else EXIT_OK
 
 
-def cmd_show(args: argparse.Namespace) -> int:
-    rules = load_rules(args)
-    me = preview_identity(args)
-    cm = read_commit(args.rev)
-    ch = transform(cm.meta, rules, *me)
-    if args.json:
-        print(json.dumps({"sha": cm.sha, "subject": subject(cm.meta.message), "changed": ch.changed,
-                          "tools": ch.tools, "reasons": [str(r) for r in ch.reasons],
-                          "author": [ident(cm.meta, "author"), ident(ch.new, "author")],
-                          "committer": [ident(cm.meta, "committer"), ident(ch.new, "committer")],
-                          "message": ch.new.message}, ensure_ascii=False, indent=2))
-        return 0
+def show_json(cm: Commit, ch: Change) -> dict[str, object]:
+    return {"sha": cm.sha, "subject": subject(cm.meta.message), "changed": ch.changed,
+            "tools": ch.tools, "reasons": [str(r) for r in ch.reasons],
+            "author": [ident(cm.meta, "author"), ident(ch.new, "author")],
+            "committer": [ident(cm.meta, "committer"), ident(ch.new, "committer")],
+            "message": ch.new.message}
+
+
+def print_show(cm: Commit, ch: Change) -> None:
     print(c("36", cm.sha[:10]), subject(cm.meta.message, 70))
     if not ch.changed:
         print("Tidak ada jejak AI di commit ini.")
-        return 0
+        return
     for role in ("author", "committer"):
         before, after = ident(cm.meta, role), ident(ch.new, role)
         if before != after:
@@ -299,7 +297,24 @@ def cmd_show(args: argparse.Namespace) -> int:
         print("  pesan:")
         for line in diff:
             print("    " + diff_line(line))
-    print(f"\nTool: {', '.join(ch.tools)}. Lihat semua commit yang akan diubah: gitclaim rewrite --dry-run")
+    print(f"  tool: {', '.join(ch.tools)}")
+
+
+def cmd_show(args: argparse.Namespace) -> int:
+    rules = load_rules(args)
+    me = preview_identity(args)
+    revs = args.rev or ["HEAD"]
+    shown = [(cm, transform(cm.meta, rules, *me)) for cm in map(read_commit, revs)]
+    if args.json:
+        data = [show_json(cm, ch) for cm, ch in shown]
+        print(json.dumps(data[0] if len(data) == 1 else data, ensure_ascii=False, indent=2))
+        return 0
+    for i, (cm, ch) in enumerate(shown):
+        if i:
+            print()
+        print_show(cm, ch)
+    if any(ch.changed for _, ch in shown):
+        print("\nLihat semua commit yang akan diubah: gitclaim rewrite --dry-run")
     return 0
 
 
@@ -838,7 +853,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_scan)
 
     sw = sub.add_parser("show", parents=[common], help="tampilkan perubahan untuk satu commit (read-only)")
-    sw.add_argument("rev", nargs="?", default="HEAD", help="commit yang dicek (default: HEAD)")
+    sw.add_argument("rev", nargs="*", help="commit yang dicek, boleh lebih dari satu (default: HEAD)")
     sw.add_argument("--json", action="store_true", help="output dalam format JSON")
     sw.set_defaults(func=cmd_show)
 
