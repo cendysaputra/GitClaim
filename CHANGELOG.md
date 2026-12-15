@@ -54,6 +54,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `scan --format markdown` menampilkan `Nama <email>` apa adanya, bukan sebagai tag HTML.
 - Ringkasan `scan` (teks dan markdown) ikut menyebut jumlah tag annotated yang ada jejak AI.
 - `--until` yang lebih awal dari `--since` ditolak dengan pesan yang jelas.
 - Pesan yang isinya cuma trailer AI tidak lagi kembali ke trailer itu sendiri.
