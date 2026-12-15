@@ -29,7 +29,7 @@ Requires Python 3.11+ and git 2.36+.
 ```bash
 gitclaim doctor               # is this repository ready for a rewrite?
 gitclaim scan                 # report only, read-only
-gitclaim show HEAD~3          # what a rewrite would change in one commit
+gitclaim show HEAD~3 HEAD~5   # what a rewrite would change in these commits
 gitclaim rewrite --dry-run    # show before/after (--json for scripts)
 gitclaim rewrite              # automatic backup, then rewrite
 gitclaim push                 # force-push (--force-with-lease), asks first
