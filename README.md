@@ -37,6 +37,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `jules` | Google Jules |
 | `junie` | JetBrains Junie |
 | `kilo-code` | Kilo Code |
+| `kiro` | Kiro |
 | `lovable` | Lovable |
 | `opencode` | opencode |
 | `openhands` | OpenHands |
