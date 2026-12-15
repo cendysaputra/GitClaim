@@ -35,6 +35,7 @@ gitclaim rewrite              # automatic backup, then rewrite
 gitclaim push                 # force-push (--force-with-lease), asks first
 gitclaim restore              # go back to the latest backup
 gitclaim patterns --match "Devin <devin-ai-integration[bot]@users.noreply.github.com>"  # which rule matches?
+git log --format="%an <%ae>" | sort -u | gitclaim patterns --match -   # every author at once
 ```
 
 Common options:
