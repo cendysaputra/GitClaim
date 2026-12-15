@@ -92,3 +92,10 @@ def test_today_and_yesterday(utc):
     assert parse_since("kemarin", now=noon) == 1704067200 - 86400
     assert parse_until("today", now=noon) == 1704067200 + 86400 - 1
     assert parse_until("yesterday", now=noon) == 1704067200 - 1
+
+
+def test_relative_units_ignore_case_and_spaces():
+    now = 2_000_000_000
+    assert parse_since("2W", now=now) == parse_since("2w", now=now) == now - 14 * 86400
+    assert parse_since(" 30 d ", now=now) == now - 30 * 86400
+    assert parse_since("0d", now=now) == now
