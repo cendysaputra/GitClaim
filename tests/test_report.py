@@ -75,3 +75,10 @@ def test_write_csv_defuses_spreadsheet_formulas():
     assert row["name"] == "'-1+2"
     assert row["author"] == "'@budi"
     assert row["signed"] == "False"
+
+
+def test_terminal_safe_keeps_text_and_replaces_control_characters():
+    from gitclaim.report import terminal_safe
+
+    assert terminal_safe("fix: \x1b[2Jbersih\ttab") == "fix: �[2Jbersih\ttab"
+    assert terminal_safe("café ✓ 🤖") == "café ✓ 🤖"

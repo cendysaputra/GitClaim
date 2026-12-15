@@ -287,3 +287,12 @@ def test_backup_verify_json(repo, capsys):
     assert main(["backup", "verify", "--json"]) == 1
     assert json.loads(capsys.readouterr().out) == {good: [], bad: ["bundle tidak ada"]}
     assert main(["backup", "verify", good, "--json"]) == 0
+
+
+def test_escape_sequences_in_subjects_do_not_reach_the_terminal(repo, capsys):
+    commit(repo, "esc.txt", "\x1b]0;judul palsu\x07\x1b[31mmerah\n\nCo-authored-by: Claude <noreply@anthropic.com>")
+    capsys.readouterr()
+    assert main(["scan"]) == 0
+    out = capsys.readouterr().out
+    assert "merah" in out
+    assert "\x1b" not in out and "\x07" not in out

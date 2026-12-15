@@ -55,6 +55,7 @@ from gitclaim.report import (
     scan_items,
     subject,
     summarize,
+    terminal_safe,
     write_csv,
 )
 
@@ -224,7 +225,7 @@ def print_summary(hits: CommitHits, tag_hits: TagHits) -> None:
 
 def print_details(hits: CommitHits, tag_hits: TagHits) -> None:
     for cm, ch in hits:
-        print(f"{c('36', cm.sha[:10])}  {subject(cm.meta.message, 70)}")
+        print(f"{c('36', cm.sha[:10])}  {terminal_safe(subject(cm.meta.message, 70))}")
         for r in ch.reasons:
             print(f"    - {r}")
     if tag_hits:
@@ -291,7 +292,7 @@ def show_json(cm: Commit, ch: Change) -> dict[str, object]:
 
 
 def print_show(cm: Commit, ch: Change) -> None:
-    print(c("36", cm.sha[:10]), subject(cm.meta.message, 70))
+    print(c("36", cm.sha[:10]), terminal_safe(subject(cm.meta.message, 70)))
     if not ch.changed:
         print("Tidak ada jejak AI di commit ini.")
         return
@@ -329,7 +330,7 @@ def print_plan(hits: CommitHits, tag_hits: TagHits) -> None:
     """Before/after per commit dan tag untuk rewrite."""
     for cm, ch in hits:
         o, n = cm.meta, ch.new
-        print(c("36", cm.sha[:10]), subject(o.message, 70))
+        print(c("36", cm.sha[:10]), terminal_safe(subject(o.message, 70)))
         for role in ("author", "committer"):
             before, after = ident(o, role), ident(n, role)
             if before != after:

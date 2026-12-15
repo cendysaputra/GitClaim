@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import difflib
+import re
 from datetime import UTC, datetime
 from typing import IO
 
@@ -38,6 +39,14 @@ def subject(message: str, width: int | None = None) -> str:
     if width and len(line) > width:
         return line[: width - 1] + "…"
     return line
+
+
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
+def terminal_safe(text: str) -> str:
+    """Pesan commit bisa memuat escape ANSI yang mengubah tampilan terminal; ganti karakter kontrolnya."""
+    return _CONTROL.sub("\ufffd", text)
 
 
 def iso_date(timestamp: int) -> str:
