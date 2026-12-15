@@ -123,3 +123,14 @@ def test_created_at_reads_the_name():
     assert backup.created_at(ts) == 1_700_000_000
     assert backup.created_at(ts + "-2") == 1_700_000_000
     assert backup.created_at("bukan-nama") is None
+
+
+def test_prune_older_than_keeps_recent_backups(repo, monkeypatch):
+    import time
+
+    names = ["20200101-000000", "20200102-000000", time.strftime("%Y%m%d-%H%M%S")]
+    monkeypatch.setattr(backup, "list_backups", lambda: names)
+    cutoff = int(time.time()) - 86400
+    assert backup.prune(0, dry_run=True, before=cutoff) == names[:2]
+    assert backup.prune(2, dry_run=True, before=cutoff) == names[:1]
+    assert backup.prune(0, dry_run=True, before=0) == []

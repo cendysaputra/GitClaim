@@ -757,7 +757,7 @@ def backup_verify(args: argparse.Namespace) -> int:
 
 
 def backup_prune(args: argparse.Namespace) -> int:
-    removed = backup.prune(args.keep, dry_run=args.dry_run)
+    removed = backup.prune(args.keep, dry_run=args.dry_run, before=args.older_than)
     if args.dry_run:
         for ts in removed:
             print(f"akan dihapus: {ts}")
@@ -964,6 +964,8 @@ def build_parser() -> argparse.ArgumentParser:
     bp = bsub.add_parser("prune", help="hapus backup lama")
     bp.add_argument("--keep", type=non_negative, default=3, help="jumlah backup terbaru yang disisakan (default 3)")
     bp.add_argument("--dry-run", action="store_true", help="tampilkan backup yang akan dihapus saja")
+    bp.add_argument("--older-than", type=since_date, metavar="TANGGAL",
+                    help="hanya hapus backup yang lebih tua dari ini (mis. 30d atau 2026-01-01)")
     bd = bsub.add_parser("drop", help="hapus satu backup")
     bd.add_argument("backup", help="timestamp backup")
     bd.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")

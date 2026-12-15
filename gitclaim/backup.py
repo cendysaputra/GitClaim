@@ -119,10 +119,16 @@ def restore(ts: str) -> list[str]:
     return list(saved)
 
 
-def prune(keep: int, dry_run: bool = False) -> list[str]:
-    """Hapus backup lama, sisakan `keep` yang terbaru. Return daftar yang (akan) dihapus."""
+def prune(keep: int, dry_run: bool = False, before: int | None = None) -> list[str]:
+    """Hapus backup lama, sisakan `keep` yang terbaru. Return daftar yang (akan) dihapus.
+
+    Dengan `before` (unix), hanya backup yang dibuat sebelum waktu itu yang ikut dihapus;
+    `keep` backup terbaru tetap aman.
+    """
     names = list_backups()
     old = names[: max(len(names) - keep, 0)]
+    if before is not None:
+        old = [ts for ts in old if (made := created_at(ts)) is not None and made < before]
     if not dry_run:
         for ts in old:
             delete(ts)
