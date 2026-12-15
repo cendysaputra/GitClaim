@@ -126,7 +126,7 @@ Contoh workflow GitHub Actions yang mengecek setiap pull request: [examples/gith
 Setiap `rewrite` membuat backup dulu: semua ref disalin ke `refs/gitclaim/backup/<waktu>/` dan satu file bundle disimpan di `.git/gitclaim/`.
 
 ```bash
-gitclaim backup list              # daftar backup (--json untuk script)
+gitclaim backup list              # daftar backup dan umurnya (--json untuk script)
 gitclaim backup show 20261214-103000  # ref apa saja yang disimpan (--json)
 gitclaim backup verify            # cek bundle dan commit di setiap backup masih utuh (--json)
 gitclaim backup create            # backup manual, mis. sebelum pakai tool history lain
