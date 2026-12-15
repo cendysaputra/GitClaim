@@ -1,5 +1,8 @@
 """Satu test per tool AI bawaan: identitas dan baris atribusinya dikenali."""
 
+import tomllib
+from importlib import resources
+
 from gitclaim.detect import Rules, clean_message
 
 RULES = Rules.load()
@@ -117,9 +120,6 @@ def test_generic_generated_by_trailer_keeps_human_tools():
 
 def test_every_builtin_tool_has_a_pattern():
     tools = {t for t, _ in RULES.ai_ids} | {t for t, _ in RULES.message_lines} | {t for t, _ in RULES.subject_prefixes}
-    import tomllib
-    from importlib import resources
-
     data = tomllib.loads(resources.files("gitclaim").joinpath("patterns.toml").read_text("utf-8"))
     empty = sorted(set(data["tools"]) - tools)
     assert not empty, empty
