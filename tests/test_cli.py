@@ -690,3 +690,20 @@ def test_restore_mentions_refs_created_after_the_backup(repo, capsys):
     out = capsys.readouterr().out
     assert "1 ref dibuat setelah backup ini dan tidak diubah: refs/heads/later" in out
     assert sh("git", "rev-parse", "--verify", "later", cwd=repo)
+
+
+def test_clean_msg_diff_does_not_touch_the_file(tmp_path, capsys):
+    f = tmp_path / "MSG"
+    original = "fix: a\n\nCo-authored-by: Claude <noreply@anthropic.com>\n"
+    f.write_text(original)
+    assert main(["--color", "never", "clean-msg", "--diff", str(f)]) == 1
+    out = capsys.readouterr().out
+    assert "-Co-authored-by: Claude <noreply@anthropic.com>" in out
+    assert f.read_text() == original
+
+
+def test_clean_msg_diff_on_a_clean_message(tmp_path, capsys):
+    f = tmp_path / "MSG"
+    f.write_text("fix: a\n")
+    assert main(["clean-msg", "--diff", str(f)]) == 0
+    assert capsys.readouterr().out == ""

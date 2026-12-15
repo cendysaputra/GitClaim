@@ -480,6 +480,10 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
     m = SCISSORS_RE.search(text)
     head, tail = (text[: m.start()], text[m.start():]) if m else (text, "")
     new, reasons = clean_message(head, rules)
+    if args.diff:
+        for line in message_diff(head, new):
+            print(c("31", line) if line.startswith("-") else c("32", line) if line.startswith("+") else line)
+        return EXIT_FOUND if reasons else EXIT_OK
     new += tail
     if str(args.file) == "-":
         sys.stdout.write(new)
@@ -827,7 +831,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     cm_ = sub.add_parser("clean-msg", parents=[common], help="bersihkan satu pesan commit (file atau - untuk stdin)")
     cm_.add_argument("file", type=Path, help="file pesan commit, mis. .git/COMMIT_EDITMSG, atau - untuk stdin")
-    cm_.add_argument("--check", action="store_true", help="jangan ubah file, exit 1 kalau ada jejak AI")
+    cmx = cm_.add_mutually_exclusive_group()
+    cmx.add_argument("--check", action="store_true", help="jangan ubah file, exit 1 kalau ada jejak AI")
+    cmx.add_argument("--diff", action="store_true", help="tampilkan baris yang akan dihapus tanpa mengubah file")
     cm_.set_defaults(func=cmd_clean_msg)
 
     hk = sub.add_parser("hook", help="pasang/lepas hook commit-msg untuk commit baru")
