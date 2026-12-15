@@ -96,3 +96,10 @@ def test_user_config_path_on_windows(monkeypatch, tmp_path):
     monkeypatch.setattr(config.sys, "platform", "win32")
     monkeypatch.setenv("APPDATA", str(tmp_path))
     assert REAL_USER_CONFIG_PATH() == tmp_path / "gitclaim" / "config.toml"
+
+
+def test_absolute_pattern_paths_are_kept(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "user_config_path", lambda: tmp_path / "missing.toml")
+    absolute = str((tmp_path / "abs.toml").resolve())
+    (tmp_path / ".gitclaim.toml").write_text(f"patterns = [{absolute!r}]\n")
+    assert config.load(tmp_path).values["patterns"] == [absolute]
