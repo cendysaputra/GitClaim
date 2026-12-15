@@ -99,3 +99,11 @@ def test_relative_units_ignore_case_and_spaces():
     assert parse_since("2W", now=now) == parse_since("2w", now=now) == now - 14 * 86400
     assert parse_since(" 30 d ", now=now) == now - 30 * 86400
     assert parse_since("0d", now=now) == now
+
+
+def test_epoch_and_bad_unix_values():
+    assert parse_since("@0") == 0
+    with pytest.raises(ValueError, match="tidak dikenali"):
+        parse_since("@-5")
+    with pytest.raises(ValueError, match="tidak dikenali"):
+        parse_since("@12abc")
