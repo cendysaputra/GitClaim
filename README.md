@@ -153,7 +153,7 @@ gitclaim push --dry-run --json    # hasil cek untuk script
 gitclaim push --remote upstream --branch main --branch dev
 ```
 
-`--dry-run` menampilkan tiap ref dengan keterangannya (baru, fast-forward, ditimpa, sudah sama, ditolak). Kalau ada yang akan ditolak, biasanya karena remote sudah berubah sejak fetch terakhir, exit code-nya 1.
+Sebelum konfirmasi, `push` menampilkan tiap ref dengan keterangannya (baru, fast-forward, ditimpa, sudah sama, ditolak). Kalau ada yang akan ditolak, biasanya karena remote sudah berubah sejak fetch terakhir, push dibatalkan sebelum mengirim apa pun. Dengan `--dry-run` berhenti di situ, dan exit code-nya 1 kalau ada yang akan ditolak.
 
 ## Commit baru
 

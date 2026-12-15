@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `push` menampilkan rencana tiap ref sebelum minta konfirmasi, dan batal sebelum mengirim kalau ada ref yang akan ditolak.
 - `doctor` mengecek file config user dan repo; `gitclaim --no-config doctor` bisa dipakai untuk menemukan config yang rusak.
 - `push --dry-run --json`: status tiap ref (baru, fast-forward, ditimpa, sudah sama, ditolak) untuk script.
 - `push --dry-run` menyebut ref yang akan ditolak remote beserta alasannya, dengan exit code 1.
