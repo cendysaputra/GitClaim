@@ -39,3 +39,11 @@ def test_committer_identities_are_collected_once():
     ani = ("Ani", "ani@example.com")
     commits = [cm(ani, claude), cm(claude, claude), cm(ani, ani)]
     assert mailmap.ai_identities(commits, Rules.load()) == [claude]
+
+
+def test_merge_into_creates_the_file(tmp_path):
+    f = tmp_path / ".mailmap"
+    assert mailmap.merge_into(f, ["A <a@x> B <b@x>"]) == ["A <a@x> B <b@x>"]
+    assert f.read_text() == "A <a@x> B <b@x>\n"
+    assert mailmap.merge_into(tmp_path / "kosong", []) == []
+    assert not (tmp_path / "kosong").exists()
