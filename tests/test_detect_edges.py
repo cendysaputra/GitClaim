@@ -35,3 +35,8 @@ def test_crlf_message_with_attribution_line():
 
 def test_message_that_was_only_attribution():
     assert cleaned(f"{CLAUDE}\n") == "(no message)\n"
+
+
+def test_quoted_trailer_is_not_a_trailer():
+    msg = f"fix: a\n\n> {CLAUDE}\n"
+    assert cleaned(msg) == msg
