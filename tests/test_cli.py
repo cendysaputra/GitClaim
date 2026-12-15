@@ -802,3 +802,20 @@ def test_push_dry_run_labels_each_ref(repo, remote, capsys):
     capsys.readouterr()
     assert main(["push", "--dry-run"]) == 0
     assert "refs/heads/main:refs/heads/main  (ditimpa)" in capsys.readouterr().out
+
+
+def test_push_dry_run_reports_a_stale_lease(repo, remote, tmp_path_factory, capsys):
+    other = tmp_path_factory.mktemp("other") / "clone"
+    sh("git", "clone", "-q", "-b", "main", str(remote), str(other), cwd=repo)
+    sh("git", "config", "user.name", "Sari", cwd=other)
+    sh("git", "config", "user.email", "sari@example.com", cwd=other)
+    sh("git", "commit", "-q", "--allow-empty", "-m", "dari clone lain", cwd=other)
+    sh("git", "push", "-q", "origin", "main", cwd=other)
+    sh("git", "fetch", "-q", "origin", cwd=repo)
+    sh("git", "update-ref", "refs/remotes/origin/main", "main", cwd=repo)
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["push", "--dry-run"]) == 1
+    out = capsys.readouterr().out
+    assert "(ditolak" in out
+    assert "akan ditolak remote" in out

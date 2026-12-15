@@ -809,14 +809,22 @@ def cmd_push(args: argparse.Namespace) -> int:
     print(f"Force-push {', '.join(branches)}{' + tags' if args.tags else ''} ke {args.remote} ({url}).")
     warn("Ini menimpa history di remote. Collaborator harus clone ulang.")
     if args.dry_run:
-        out = git("push", "--dry-run", "--porcelain", "--force-with-lease", args.remote, *branches)
+        # check=False: ref yang ditolak membuat git keluar non-zero, tapi porcelain-nya tetap berguna
+        out = git("push", "--dry-run", "--porcelain", "--force-with-lease", args.remote, *branches, check=False)
         if args.tags:
-            out += git("push", "--dry-run", "--porcelain", "--force", args.remote, "--tags")
+            out += git("push", "--dry-run", "--porcelain", "--force", args.remote, "--tags", check=False)
+        rejected = 0
         for line in out.decode(errors="replace").splitlines():
             flag, _, rest = line.partition("\t")
             if len(flag) == 1 and flag in PUSH_FLAGS and rest:
-                print(f"  {rest.split(chr(9))[0]}  ({PUSH_FLAGS[flag]})")
+                ref, _, reason = rest.partition("\t")
+                rejected += flag == "!"
+                print(f"  {ref}  ({PUSH_FLAGS[flag]}{': ' + reason if flag == '!' and reason else ''})")
         print("(dry-run: remote tidak diubah)")
+        if rejected:
+            warn(f"{rejected} ref akan ditolak remote. Biasanya remote sudah berubah sejak fetch terakhir: "
+                 f"git fetch {args.remote}, cek perubahannya, lalu coba lagi.")
+            return EXIT_FOUND
         return 0
     if not confirm("", args.yes):
         print("Batal.")
