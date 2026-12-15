@@ -68,6 +68,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `backup verify` (dan cek backup di `doctor`) tidak lagi menganggap backup rusak hanya karena repo punya tag annotated.
 - Karakter kontrol (escape ANSI dan sejenisnya) di subject, isi pesan, identitas, dan nama tag tidak lagi dikirim ke terminal oleh `scan`, `show`, `rewrite --dry-run`, `mailmap`, dan `clean-msg`; JSON, CSV, dan file hasil rewrite tetap berisi teks aslinya.
 - `scan --format csv` memberi tanda `'` di depan sel yang diawali `=`, `+`, `-`, atau `@`, supaya subject commit tidak dijalankan sebagai rumus saat dibuka di Excel atau Google Sheets.
 - `push` yang ditolak karena remote sudah berubah (`--force-with-lease`) sekarang dijelaskan dengan pesan yang bisa dipahami, bukan error mentah dari git.
