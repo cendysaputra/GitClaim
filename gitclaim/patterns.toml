@@ -160,6 +160,9 @@ message_lines = ['^\s*generated (with|by) (sourcegraph )?cody\b.*$']
 [tools.mentat]
 identities = ['mentatbot\[bot\]']
 
+[tools.trae]
+message_lines = ['^\s*generated (with|by) trae\b.*$']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

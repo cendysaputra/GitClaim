@@ -50,6 +50,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `sourcery` | Sourcery |
 | `sweep` | Sweep |
 | `tabnine` | Tabnine |
+| `trae` | Trae |
 | `v0` | v0 (Vercel) |
 | `warp` | Warp Agent |
 | `windsurf` | Windsurf |
