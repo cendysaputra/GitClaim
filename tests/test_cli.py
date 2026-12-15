@@ -735,3 +735,14 @@ def test_scan_markdown_escapes_identities(repo, capsys):
     assert "Claude &lt;noreply@anthropic.com&gt;" in out
     assert "<noreply@anthropic.com>" not in out
     assert "<br>" in out or out.count("| `") == 3  # pemisah antar alasan tetap HTML
+
+
+def test_restore_dry_run_json(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["restore", "--dry-run", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["backup"] and data["untouched"] == []
+    main_ref = next(r for r in data["refs"] if r["ref"] == "refs/heads/main")
+    assert main_ref["now"] != main_ref["backup"]
+    assert main(["restore", "--json"]) == 2

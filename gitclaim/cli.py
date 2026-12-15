@@ -446,6 +446,13 @@ def cmd_restore(args: argparse.Namespace) -> int:
     ts = args.backup or backups[-1]
     if ts not in backups:
         return die(f"Backup '{ts}' tidak ada. Pilihan: {', '.join(backups)}")
+    if args.json and not args.dry_run:
+        return die("--json hanya untuk restore --dry-run.")
+    if args.dry_run and args.json:
+        print(json.dumps({"backup": ts, "refs": [{"ref": ref, "now": now, "backup": saved}
+                                                 for ref, now, saved in backup.plan_restore(ts)],
+                          "untouched": backup.extra_refs(ts)}, indent=2))
+        return 0
     if args.dry_run:
         plan = backup.plan_restore(ts)
         print_restore_plan(plan)
@@ -872,6 +879,7 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("backup", nargs="?", help="timestamp backup (default: terbaru)")
     rs.add_argument("--list", action="store_true", help="daftar backup yang ada lalu keluar")
     rs.add_argument("--dry-run", action="store_true", help="tampilkan ref yang akan berubah tanpa mengubahnya")
+    rs.add_argument("--json", action="store_true", help="rencana --dry-run dalam format JSON")
     rs.set_defaults(func=cmd_restore)
 
     mm = sub.add_parser("mailmap", parents=[common], help="buat .mailmap (tanpa rewrite history)")
