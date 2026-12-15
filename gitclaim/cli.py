@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import time
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
@@ -16,7 +17,7 @@ from typing import IO
 
 from gitclaim import __version__, backup, completion, doctor, hook, mailmap, rewrite
 from gitclaim import config as cfgmod
-from gitclaim.dates import parse_since, parse_until
+from gitclaim.dates import ago, parse_since, parse_until
 from gitclaim.detect import (
     Change,
     PatternError,
@@ -48,6 +49,7 @@ from gitclaim.report import (
     CommitHits,
     TagHits,
     ident,
+    iso_date,
     markdown_report,
     message_diff,
     scan_items,
@@ -432,7 +434,9 @@ def print_backups(names: list[str]) -> None:
     for ts in names:
         bundle = backup.bundle_path(ts)
         kb = f"{bundle.stat().st_size / 1024:.0f} KB" if bundle.exists() else "tanpa bundle"
-        print(f"{ts}  {len(backup.saved_refs(ts))} ref, {kb}")
+        made = backup.created_at(ts)
+        age = f", {ago(time.time() - made)}" if made is not None else ""
+        print(f"{ts}  {len(backup.saved_refs(ts))} ref, {kb}{age}")
     if not names:
         print("Belum ada backup.")
 
@@ -705,7 +709,9 @@ def backup_list(args: argparse.Namespace) -> int:
     items = []
     for ts in names:
         bundle = backup.bundle_path(ts)
-        items.append({"name": ts, "refs": backup.saved_refs(ts),
+        made = backup.created_at(ts)
+        items.append({"name": ts, "created_at": iso_date(made) if made is not None else None,
+                      "refs": backup.saved_refs(ts),
                       "bundle": str(bundle) if bundle.exists() else None,
                       "bundle_bytes": bundle.stat().st_size if bundle.exists() else None})
     emit_json(items)
