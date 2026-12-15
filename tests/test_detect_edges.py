@@ -57,3 +57,7 @@ def test_unknown_trailer_key_is_not_removed():
 def test_prefix_without_subject_is_kept():
     assert cleaned("aider: \n") == "aider: \n"
     assert cleaned(f"aider: fix x\n\n{CLAUDE}\n") == "fix x\n"
+
+
+def test_user_blank_lines_away_from_the_removal_are_kept():
+    assert cleaned(f"fix: a\n\n\n\nbody\n\n\n\n{CLAUDE}\n") == "fix: a\n\n\n\nbody\n"
