@@ -83,3 +83,13 @@ def test_hook_status_json(empty_repo, capsys):
     data = json.loads(capsys.readouterr().out)
     assert (data["status"], data["mode"], data["python_missing"]) == ("installed", "check", False)
     assert data["path"].endswith("commit-msg")
+
+
+def test_hook_show_prints_the_script(empty_repo, capsys):
+    from gitclaim.cli import main
+
+    assert main(["hook", "show", "--mode", "check"]) == 0
+    out = capsys.readouterr().out
+    assert out == hook.script("check")
+    assert "clean-msg --check" in out
+    assert hook.status() == "absent"

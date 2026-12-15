@@ -76,7 +76,7 @@ def test_fish_completion_covers_commands_options_and_values(capsys):
     assert any("-s o -l output -rF" in ln for ln in scan)
     assert any("-l only -xa '" in ln and "claude" in ln for ln in scan)
     assert "complete -c gitclaim -n '__fish_seen_subcommand_from clean-msg' -F" in lines
-    assert "complete -c gitclaim -n '__fish_seen_subcommand_from hook' -a 'install status uninstall'" in lines
+    assert "complete -c gitclaim -n '__fish_seen_subcommand_from hook' -a 'install show status uninstall'" in lines
     assert any("-l color -xa 'always auto never'" in ln for ln in lines)
 
 

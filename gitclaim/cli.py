@@ -559,6 +559,9 @@ def cmd_hook(args: argparse.Namespace) -> int:
         print("Commit baru otomatis dibersihkan dari atribusi AI." if args.mode == "clean"
               else "Commit yang pesannya memuat atribusi AI akan ditolak.")
         return 0
+    if args.action == "show":
+        print(hook.script(args.mode), end="")
+        return 0
     if args.action == "uninstall":
         if hook.uninstall():
             print(c("32", "✓ Hook GitClaim dilepas."))
@@ -923,7 +926,8 @@ def build_parser() -> argparse.ArgumentParser:
     cm_.set_defaults(func=cmd_clean_msg)
 
     hk = sub.add_parser("hook", help="pasang/lepas hook commit-msg untuk commit baru")
-    hk.add_argument("action", choices=["install", "uninstall", "status"])
+    hk.add_argument("action", choices=["install", "uninstall", "status", "show"],
+                    help="show: cetak isi hook yang akan dipasang tanpa memasangnya")
     hk.add_argument("--mode", choices=sorted(hook.MODES), default="clean",
                     help="clean: bersihkan pesan otomatis (default); check: tolak commit-nya")
     hk.add_argument("--force", action="store_true", help="ganti hook commit-msg lain (disimpan sebagai .bak)")
