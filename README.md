@@ -250,7 +250,7 @@ pip install -e '.[dev]'
 make check   # ruff, mypy, pytest
 ```
 
-Detailnya di [CONTRIBUTING.md](CONTRIBUTING.md).
+Detailnya di [CONTRIBUTING.md](CONTRIBUTING.md). Celah keamanan dilaporkan secara privat, lihat [SECURITY.md](SECURITY.md).
 
 ## Lisensi
 

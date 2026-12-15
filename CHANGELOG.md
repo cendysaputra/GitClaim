@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `SECURITY.md`: cara melaporkan celah secara privat.
 - Lisensi MIT (`LICENSE`), juga tercatat di metadata paket.
 - `push` menampilkan rencana tiap ref sebelum minta konfirmasi, dan batal sebelum mengirim kalau ada ref yang akan ditolak.
 - `doctor` mengecek file config user dan repo; `gitclaim --no-config doctor` bisa dipakai untuk menemukan config yang rusak.
