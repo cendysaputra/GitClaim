@@ -491,9 +491,9 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
     ids = mailmap.ai_identities(commits_in_scope(args), rules)
     lines = mailmap.entries(ids, *me)
     if args.json:
-        todo = set(mailmap.missing(Path(toplevel()) / ".mailmap", lines))
+        unmapped = set(mailmap.missing(Path(toplevel()) / ".mailmap", lines))
         emit_json([{"from": f"{name} <{email}>", "to": f"{me[0]} <{me[1]}>", "line": line,
-                    "mapped": line not in todo}
+                    "mapped": line not in unmapped}
                    for (name, email), line in zip(ids, lines, strict=True)])
         return 0
     if not lines:
