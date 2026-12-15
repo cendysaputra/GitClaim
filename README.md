@@ -172,6 +172,8 @@ Kalau pakai [pre-commit](https://pre-commit.com):
     - id: gitclaim-scan        # pre-push: tolak push kalau history masih ada jejak AI
 ```
 
+`gitclaim-clean-msg` membersihkan pesan commit, sedangkan `gitclaim-check-msg` hanya menolak commit yang pesannya masih memuat atribusi AI tanpa mengubahnya.
+
 Kalau history memang tidak di-rewrite, pakai `gitclaim-mailmap-check` sebagai ganti `gitclaim-scan`: push ditolak hanya kalau ada identitas AI yang belum dipetakan di `.mailmap`.
 
 `gitclaim-scan` dan `gitclaim-mailmap-check` jalan di stage `pre-push`, jadi pasang dengan `pre-commit install --hook-type pre-push`.
