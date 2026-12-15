@@ -33,6 +33,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `ellipsis` | Ellipsis |
 | `factory` | Factory Droid |
 | `gemini` | Gemini Code Assist |
+| `goose` | goose (Block) |
 | `greptile` | Greptile |
 | `jules` | Google Jules |
 | `junie` | JetBrains Junie |
