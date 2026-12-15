@@ -870,7 +870,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="gitclaim", description="Hapus jejak AI contributor dari history git.")
     p.add_argument("--version", action="version", version=f"gitclaim {__version__}")
     p.add_argument("--no-config", action="store_true", help="abaikan .gitclaim.toml dan config user")
-    p.add_argument("--color", choices=["auto", "always", "never"], default="auto",
+    p.add_argument("--color", choices=["auto", "always", "never"], default=None,
                    help="warna output (default auto: hanya di terminal, NO_COLOR dihormati)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -1023,10 +1023,13 @@ def main(argv: list[str] | None = None) -> int:
     ensure_utf8_output()
     args = build_parser().parse_args(argv)
     global C
-    C = {"always": True, "never": False}.get(args.color, use_color())
+    C = {"always": True, "never": False}.get(args.color or "auto", use_color())
     try:
         if not args.no_config:
-            apply_config(args, cfgmod.load(repo_root_or_none()))
+            cfg = cfgmod.load(repo_root_or_none())
+            apply_config(args, cfg)
+            if args.color is None and "color" in cfg.values:
+                C = {"always": True, "never": False}.get(cfg.values["color"], use_color())
         since, until = getattr(args, "since", None), getattr(args, "until", None)
         if since is not None and until is not None and until < since:
             raise CliError("--until lebih awal dari --since, tidak ada commit yang bisa masuk rentang itu.")

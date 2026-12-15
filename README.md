@@ -211,7 +211,7 @@ gitclaim config get since    # satu nilai saja (exit 1 kalau belum di-set)
 gitclaim config path          # lokasi file yang dibaca
 ```
 
-Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`, `no_tags`, `identities_only`, `messages_only`, `since`, `until`.
+Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`, `no_tags`, `identities_only`, `messages_only`, `since`, `until`, `color` (`auto`, `always`, atau `never`; `--color` di command line tetap menang).
 
 ## Exit code
 

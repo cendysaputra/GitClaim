@@ -766,3 +766,14 @@ def test_mailmap_json(repo, capsys):
     capsys.readouterr()
     assert main(["mailmap", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)[0]["mapped"] is True
+
+
+def test_color_from_config_and_command_line_wins(repo, capsys):
+    (repo / ".gitclaim.toml").write_text('color = "always"\n')
+    assert main(["scan"]) == 0
+    assert "\x1b[" in capsys.readouterr().out
+    assert main(["--color", "never", "scan"]) == 0
+    assert "\x1b[" not in capsys.readouterr().out
+    (repo / ".gitclaim.toml").write_text('color = "pelangi"\n')
+    assert main(["scan"]) == 2
+    assert "'color' harus salah satu" in capsys.readouterr().err

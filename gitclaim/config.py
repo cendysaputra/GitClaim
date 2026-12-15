@@ -27,7 +27,9 @@ KEYS: dict[str, type] = {
     "messages_only": bool,
     "since": str,
     "until": str,
+    "color": str,
 }
+COLOR_CHOICES = ("auto", "always", "never")
 
 
 class ConfigError(ValueError):
@@ -65,6 +67,8 @@ def read_file(path: Path) -> dict[str, Any]:
             raise ConfigError(f"Config {path}: semua isi '{key}' harus string")
     if data.get("identities_only") and data.get("messages_only"):
         raise ConfigError(f"Config {path}: identities_only dan messages_only tidak bisa dipakai bersamaan")
+    if "color" in data and data["color"] not in COLOR_CHOICES:
+        raise ConfigError(f"Config {path}: 'color' harus salah satu dari {', '.join(COLOR_CHOICES)}")
     for key, parse in (("since", parse_since), ("until", parse_until)):
         if key in data:
             try:
@@ -105,6 +109,7 @@ TEMPLATE = """\
 # messages_only = false
 # since = "2026-01-01"
 # until = "2026-06-30"
+# color = "auto"                       # auto, always, atau never
 """
 
 
