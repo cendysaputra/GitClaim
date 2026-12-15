@@ -41,7 +41,7 @@ def test_zsh_completion_loads_bashcompinit(capsys):
 
 @NEEDS_BASH
 @pytest.mark.parametrize(("words", "expected"), [
-    (["gitclaim", "scan", "--only", "cl"], "claude"),
+    (["gitclaim", "scan", "--only", "cla"], "claude"),
     (["gitclaim", "scan", "--format", "mark"], "markdown"),
     (["gitclaim", "hook", "install", "--mode", "ch"], "check"),
 ])
