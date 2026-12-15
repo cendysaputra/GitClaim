@@ -98,3 +98,7 @@ instead. The pre-push hooks need `pre-commit install --hook-type pre-push`.
 - Commit text is written by other people, so terminal output replaces control characters and CSV output
   prefixes cells that start with `=`, `+`, `-` or `@` with `'`. JSON and the rewritten history keep the original text.
 - Check your project's or employer's policy on disclosing AI use before removing attribution.
+
+## License
+
+[MIT](../LICENSE) © 2026 Cendy Saputra

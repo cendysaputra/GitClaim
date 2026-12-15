@@ -251,3 +251,7 @@ make check   # ruff, mypy, pytest
 ```
 
 Detailnya di [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lisensi
+
+[MIT](LICENSE) © 2026 Cendy Saputra
