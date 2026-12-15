@@ -18,6 +18,7 @@ pytest
 ```
 
 Atau sekaligus: `make check`. CI menjalankan hal yang sama di Linux, Windows, dan macOS.
+CI juga menjalankan `bandit -q -r gitclaim` dan `pip-audit .`; keduanya ada di `make security`.
 
 ## Peta kode
 

@@ -1,4 +1,4 @@
-.PHONY: check lint typecheck test cov build clean
+.PHONY: check lint typecheck test cov security build clean
 
 check: lint typecheck test
 
@@ -10,6 +10,10 @@ typecheck:
 
 test:
 	pytest
+
+security:
+	bandit -q -r gitclaim
+	pip-audit .
 
 cov:
 	pytest --cov --cov-report=term-missing
