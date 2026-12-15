@@ -95,3 +95,11 @@ def test_fish_completion_is_valid_fish():
     from gitclaim.completion import fish
 
     subprocess.run(["fish", "--no-execute"], input=fish(build_parser()), text=True, check=True)
+
+
+def test_zsh_completion_includes_every_command(capsys):
+    main(["completion", "zsh"])
+    zsh = capsys.readouterr().out
+    main(["completion", "bash"])
+    bash = capsys.readouterr().out
+    assert zsh.endswith(bash)
