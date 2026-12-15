@@ -482,6 +482,12 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
     me = identity(args, rules)
     ids = mailmap.ai_identities(commits_in_scope(args), rules)
     lines = mailmap.entries(ids, *me)
+    if args.json:
+        todo = set(mailmap.missing(Path(toplevel()) / ".mailmap", lines))
+        print(json.dumps([{"from": f"{name} <{email}>", "to": f"{me[0]} <{me[1]}>", "line": line,
+                           "mapped": line not in todo}
+                          for (name, email), line in zip(ids, lines, strict=True)], ensure_ascii=False, indent=2))
+        return 0
     if not lines:
         print("Tidak ada identitas AI di author/committer.")
         return 0
@@ -893,6 +899,7 @@ def build_parser() -> argparse.ArgumentParser:
     mmx = mm.add_mutually_exclusive_group()
     mmx.add_argument("--write", action="store_true", help="tulis/tambahkan ke .mailmap di root repo")
     mmx.add_argument("--check", action="store_true", help="exit 1 kalau ada identitas AI yang belum dipetakan")
+    mmx.add_argument("--json", action="store_true", help="identitas AI dan pemetaannya dalam format JSON")
     mm.set_defaults(func=cmd_mailmap)
 
     cm_ = sub.add_parser("clean-msg", parents=[common], help="bersihkan satu pesan commit (file atau - untuk stdin)")

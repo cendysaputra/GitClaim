@@ -755,3 +755,14 @@ def test_backup_show_json(repo, capsys):
     assert main(["backup", "show", ts, "--json"]) == 0
     refs = json.loads(capsys.readouterr().out)
     assert refs["refs/heads/main"] == sh("git", "rev-parse", "main", cwd=repo)
+
+
+def test_mailmap_json(repo, capsys):
+    assert main(["mailmap", "--json"]) == 0
+    [item] = json.loads(capsys.readouterr().out)
+    assert item["from"].startswith("Copilot <") and item["to"] == "Budi <budi@example.com>"
+    assert item["mapped"] is False
+    assert main(["mailmap", "--write"]) == 0
+    capsys.readouterr()
+    assert main(["mailmap", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)[0]["mapped"] is True
