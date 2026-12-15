@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import difflib
 import json
 import os
 import re
@@ -610,6 +611,19 @@ def cmd_config(args: argparse.Namespace) -> int:
         print(c("32", f"✓ Template config ditulis ke {path}"))
         return 0
     cfg = cfgmod.load(root)
+    if args.action == "get":
+        if not args.key:
+            return die("Sebutkan key-nya, mis. gitclaim config get since")
+        if args.key not in cfgmod.KEYS:
+            close = difflib.get_close_matches(args.key, cfgmod.KEYS, n=1)
+            hint = f" Mungkin maksudnya '{close[0]}'?" if close else ""
+            return die(f"Key tidak dikenal: {args.key}.{hint}")
+        if args.key not in cfg.values:
+            return EXIT_FOUND
+        value = cfg.values[args.key]
+        print(json.dumps(value) if args.json else ",".join(map(str, value)) if isinstance(value, list) else
+              str(value).lower() if isinstance(value, bool) else value)
+        return 0
     if args.json:
         print(json.dumps({k: {"value": v, "source": str(cfg.sources[k])} for k, v in cfg.values.items()}, indent=2))
         return 0
@@ -856,7 +870,8 @@ def build_parser() -> argparse.ArgumentParser:
     pt.set_defaults(func=cmd_patterns)
 
     cf = sub.add_parser("config", help="lihat atau buat file config")
-    cf.add_argument("action", nargs="?", choices=["show", "path", "init"], default="show")
+    cf.add_argument("action", nargs="?", choices=["show", "get", "path", "init"], default="show")
+    cf.add_argument("key", nargs="?", help="key untuk `config get`")
     cf.add_argument("--user", action="store_true", help="init di config user, bukan repo")
     cf.add_argument("--json", action="store_true", help="show dalam format JSON")
     cf.set_defaults(func=cmd_config)

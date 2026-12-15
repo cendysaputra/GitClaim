@@ -707,3 +707,23 @@ def test_clean_msg_diff_on_a_clean_message(tmp_path, capsys):
     f.write_text("fix: a\n")
     assert main(["clean-msg", "--diff", str(f)]) == 0
     assert capsys.readouterr().out == ""
+
+
+def test_config_get_prints_one_value(repo, capsys):
+    (repo / ".gitclaim.toml").write_text('since = "30d"\nonly = ["claude", "copilot"]\nno_tags = true\n')
+    assert main(["config", "get", "since"]) == 0
+    assert capsys.readouterr().out == "30d\n"
+    assert main(["config", "get", "only"]) == 0
+    assert capsys.readouterr().out == "claude,copilot\n"
+    assert main(["config", "get", "no_tags"]) == 0
+    assert capsys.readouterr().out == "true\n"
+    assert main(["config", "get", "only", "--json"]) == 0
+    assert capsys.readouterr().out == '["claude", "copilot"]\n'
+
+
+def test_config_get_missing_and_unknown_keys(repo, capsys):
+    assert main(["config", "get", "email"]) == 1
+    assert capsys.readouterr().out == ""
+    assert main(["config", "get", "sinse"]) == 2
+    assert "Mungkin maksudnya 'since'" in capsys.readouterr().err
+    assert main(["config", "get"]) == 2
