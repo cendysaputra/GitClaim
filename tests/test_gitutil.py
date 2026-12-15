@@ -91,3 +91,11 @@ def test_read_commit_accepts_any_rev(repo):
     assert read_commit("HEAD~4").meta.message.startswith("init")
     with pytest.raises(GitError, match="bukan commit"):
         read_commit("tidak-ada")
+
+
+def test_invalid_utf8_message_round_trips():
+    raw = (b"tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904\n"
+           b"author A <a@x> 1700000000 +0700\n"
+           b"committer A <a@x> 1700000000 +0700\n\nbad \xff byte\n")
+    msg = parse_raw_commit("abc", raw).meta.message
+    assert msg.encode("utf-8", errors="surrogateescape") == b"bad \xff byte\n"
