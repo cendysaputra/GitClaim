@@ -857,3 +857,11 @@ def test_push_shows_each_ref_before_pushing(repo, remote, capsys):
     out = capsys.readouterr().out
     assert "refs/heads/main:refs/heads/main  (ditimpa)" in out
     assert out.index("(ditimpa)") < out.index("Push selesai")
+
+
+def test_push_with_tags_lists_new_tags_in_the_plan(repo, remote, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["push", "--tags", "--yes"]) == 0
+    assert "refs/tags/v1:refs/tags/v1  (baru)" in capsys.readouterr().out
+    assert sh("git", "rev-parse", "v1^{}", cwd=remote) == sh("git", "rev-parse", "v1^{}", cwd=repo)
