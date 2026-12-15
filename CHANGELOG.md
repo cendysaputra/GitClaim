@@ -66,6 +66,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `scan --format csv` memberi tanda `'` di depan sel yang diawali `=`, `+`, `-`, atau `@`, supaya subject commit tidak dijalankan sebagai rumus saat dibuka di Excel atau Google Sheets.
 - `push` yang ditolak karena remote sudah berubah (`--force-with-lease`) sekarang dijelaskan dengan pesan yang bisa dipahami, bukan error mentah dari git.
 - `push --dry-run` juga menampilkan branch yang hanya fast-forward, dan setiap ref diberi keterangan (baru, ditimpa, sudah sama, ditolak).
 - `scan --format markdown` menampilkan `Nama <email>` apa adanya, bukan sebagai tag HTML.

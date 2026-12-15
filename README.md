@@ -114,6 +114,8 @@ gitclaim scan --check             # exit 1 kalau ada jejak AI, untuk CI
 gitclaim scan --since today       # hanya commit hari ini (juga: yesterday, 7d)
 ```
 
+Di CSV, sel yang diawali `=`, `+`, `-`, atau `@` diberi `'` di depannya supaya spreadsheet tidak menjalankannya sebagai rumus.
+
 Untuk satu commit saja, `show` menampilkan apa yang akan diubah, termasuk diff pesannya:
 
 ```bash
