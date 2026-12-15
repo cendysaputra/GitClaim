@@ -31,3 +31,7 @@ def test_missing_final_newline_is_kept_missing():
 def test_crlf_message_with_attribution_line():
     msg = "fix: a\r\n\r\nbody\r\n\r\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\r\n"
     assert cleaned(msg) == "fix: a\r\n\r\nbody\r\n"
+
+
+def test_message_that_was_only_attribution():
+    assert cleaned(f"{CLAUDE}\n") == "(no message)\n"
