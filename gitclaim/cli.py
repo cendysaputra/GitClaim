@@ -80,6 +80,11 @@ def diff_line(line: str) -> str:
     return c("31" if line.startswith("-") else "32" if line.startswith("+") else "2", line)
 
 
+def emit_json(data: object) -> None:
+    """Cetak JSON yang rapi; teks non-ASCII dibiarkan apa adanya."""
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+
+
 def warn(s: str) -> None:
     print(c("33", "! " + s))
 
@@ -258,9 +263,9 @@ def scan_report(args: argparse.Namespace) -> int:
     elif fmt == "json" and args.summary:
         summary = {"commits": len(commits), "commits_with_traces": len(hits), "tags_with_traces": len(tag_hits),
                    "tools": summarize(hits, tag_hits)}
-        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        emit_json(summary)
     elif fmt == "json":
-        print(json.dumps(scan_items(hits, tag_hits), ensure_ascii=False, indent=2))
+        emit_json(scan_items(hits, tag_hits))
     elif fmt == "markdown":
         print(markdown_report(commits, hits, tag_hits))
     elif fmt == "csv":
@@ -307,7 +312,7 @@ def cmd_show(args: argparse.Namespace) -> int:
     shown = [(cm, transform(cm.meta, rules, *me)) for cm in map(read_commit, revs)]
     if args.json:
         data = [show_json(cm, ch) for cm, ch in shown]
-        print(json.dumps(data[0] if len(data) == 1 else data, ensure_ascii=False, indent=2))
+        emit_json(data[0] if len(data) == 1 else data)
         return 0
     for i, (cm, ch) in enumerate(shown):
         if i:
@@ -371,7 +376,7 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
     if args.json:
-        print(json.dumps(plan_items(hits, tag_hits), ensure_ascii=False, indent=2))
+        emit_json(plan_items(hits, tag_hits))
         return 0
     if not hits and not tag_hits:
         print("Tidak ada jejak AI. Tidak ada yang diubah.")
@@ -449,9 +454,9 @@ def cmd_restore(args: argparse.Namespace) -> int:
     if args.json and not args.dry_run:
         return die("--json hanya untuk restore --dry-run.")
     if args.dry_run and args.json:
-        print(json.dumps({"backup": ts, "refs": [{"ref": ref, "now": now, "backup": saved}
+        emit_json({"backup": ts, "refs": [{"ref": ref, "now": now, "backup": saved}
                                                  for ref, now, saved in backup.plan_restore(ts)],
-                          "untouched": backup.extra_refs(ts)}, indent=2))
+                          "untouched": backup.extra_refs(ts)})
         return 0
     if args.dry_run:
         plan = backup.plan_restore(ts)
@@ -484,9 +489,9 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
     lines = mailmap.entries(ids, *me)
     if args.json:
         todo = set(mailmap.missing(Path(toplevel()) / ".mailmap", lines))
-        print(json.dumps([{"from": f"{name} <{email}>", "to": f"{me[0]} <{me[1]}>", "line": line,
+        emit_json([{"from": f"{name} <{email}>", "to": f"{me[0]} <{me[1]}>", "line": line,
                            "mapped": line not in todo}
-                          for (name, email), line in zip(ids, lines, strict=True)], ensure_ascii=False, indent=2))
+                          for (name, email), line in zip(ids, lines, strict=True)])
         return 0
     if not lines:
         print("Tidak ada identitas AI di author/committer.")
@@ -560,8 +565,8 @@ def cmd_hook(args: argparse.Namespace) -> int:
     labels = {"installed": "terpasang", "foreign": "ada hook commit-msg lain (bukan GitClaim)", "absent": "tidak ada"}
     mode = hook.installed_mode()
     if args.json:
-        print(json.dumps({"status": hook.status(), "mode": mode, "path": str(hook.hooks_dir() / "commit-msg"),
-                          "python_missing": hook.python_missing()}, indent=2))
+        emit_json({"status": hook.status(), "mode": mode, "path": str(hook.hooks_dir() / "commit-msg"),
+                          "python_missing": hook.python_missing()})
         return 0
     label = labels[hook.status()] + (f", mode {mode}" if mode else "")
     print(f"Hook commit-msg: {label} ({hook.hooks_dir() / 'commit-msg'})")
@@ -574,7 +579,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     checks = doctor.run(load_rules(args), args.name, args.email)
     failed = [ch for ch in checks if not ch.ok and ch.fatal]
     if args.json:
-        print(json.dumps([vars(ch) for ch in checks], ensure_ascii=False, indent=2))
+        emit_json([vars(ch) for ch in checks])
         return EXIT_FOUND if failed else EXIT_OK
     width = max(len(ch.name) for ch in checks)
     for ch in checks:
@@ -631,8 +636,8 @@ def cmd_patterns(args: argparse.Namespace) -> int:
     if args.json:
         out = {t: {k: [p.pattern for tool, p in v if tool == t] for k, v in groups.items()} for t in rules.tool_names}
         out = {t: {k: v for k, v in d.items() if v} for t, d in out.items()}
-        print(json.dumps({"tools": out, "trailer_keys": sorted(rules.trailer_keys),
-                          "bots": [p.pattern for p in rules.bot_ids]}, ensure_ascii=False, indent=2))
+        emit_json({"tools": out, "trailer_keys": sorted(rules.trailer_keys),
+                          "bots": [p.pattern for p in rules.bot_ids]})
         return 0
     for tool in rules.tool_names:
         print(c("1", tool))
@@ -675,7 +680,7 @@ def cmd_config(args: argparse.Namespace) -> int:
               str(value).lower() if isinstance(value, bool) else value)
         return 0
     if args.json:
-        print(json.dumps({k: {"value": v, "source": str(cfg.sources[k])} for k, v in cfg.values.items()}, indent=2))
+        emit_json({k: {"value": v, "source": str(cfg.sources[k])} for k, v in cfg.values.items()})
         return 0
     if not cfg.values:
         print("Tidak ada config. Buat dengan: gitclaim config init")
@@ -701,7 +706,7 @@ def backup_list(args: argparse.Namespace) -> int:
         items.append({"name": ts, "refs": backup.saved_refs(ts),
                       "bundle": str(bundle) if bundle.exists() else None,
                       "bundle_bytes": bundle.stat().st_size if bundle.exists() else None})
-    print(json.dumps(items, indent=2))
+    emit_json(items)
     return 0
 
 
@@ -717,7 +722,7 @@ def backup_show(args: argparse.Namespace) -> int:
     if args.backup not in backup.list_backups():
         return die(f"Backup '{args.backup}' tidak ada.")
     if args.json:
-        print(json.dumps(backup.saved_refs(args.backup), indent=2))
+        emit_json(backup.saved_refs(args.backup))
         return 0
     for ref, sha in backup.saved_refs(args.backup).items():
         print(f"{sha[:12]}  {ref}")
@@ -730,7 +735,7 @@ def backup_verify(args: argparse.Namespace) -> int:
         return die(f"Backup '{args.backup}' tidak ada.")
     if args.json:
         report = {ts: backup.verify(ts) for ts in ([args.backup] if args.backup else names)}
-        print(json.dumps(report, ensure_ascii=False, indent=2))
+        emit_json(report)
         return EXIT_FOUND if any(report.values()) else EXIT_OK
     broken = 0
     for ts in [args.backup] if args.backup else names:
