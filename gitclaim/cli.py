@@ -227,13 +227,13 @@ def print_details(hits: CommitHits, tag_hits: TagHits) -> None:
     for cm, ch in hits:
         print(f"{c('36', cm.sha[:10])}  {terminal_safe(subject(cm.meta.message, 70))}")
         for r in ch.reasons:
-            print(f"    - {r}")
+            print(f"    - {terminal_safe(str(r))}")
     if tag_hits:
         print(f"\n{len(tag_hits)} tag annotated ada jejak AI:")
         for t, ch in tag_hits:
-            print(f"{c('36', t.name)}")
+            print(c("36", terminal_safe(t.name)))
             for r in ch.reasons:
-                print(f"    - {r}")
+                print(f"    - {terminal_safe(str(r))}")
     if hits or tag_hits:
         print("\nLanjut: gitclaim rewrite --dry-run")
 
@@ -337,11 +337,11 @@ def print_plan(hits: CommitHits, tag_hits: TagHits) -> None:
                 print(f"    {role + ':':<10} {before}  →  {after}")
         for r in ch.reasons:
             if not r.is_identity:
-                print(f"    hapus {r}")
+                print(f"    hapus {terminal_safe(str(r))}")
     for t, ch in tag_hits:
-        print(c("36", f"tag {t.name}"))
+        print(c("36", f"tag {terminal_safe(t.name)}"))
         for r in ch.reasons:
-            print(f"    {r}" if r.is_identity else f"    hapus {r}")
+            print(f"    {terminal_safe(str(r))}" if r.is_identity else f"    hapus {terminal_safe(str(r))}")
 
 
 def plan_items(hits: CommitHits, tag_hits: TagHits) -> list[dict[str, object]]:
@@ -542,7 +542,7 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
         args.file.write_text(new, "utf-8")
     verb = "ditemukan" if args.check else "hapus"
     for r in reasons:
-        print(f"gitclaim: {verb} {r}", file=sys.stderr)
+        print(f"gitclaim: {verb} {terminal_safe(str(r))}", file=sys.stderr)
     if args.check and reasons:
         print("gitclaim: pesan commit masih memuat atribusi AI. Hapus baris di atas lalu commit lagi.",
               file=sys.stderr)

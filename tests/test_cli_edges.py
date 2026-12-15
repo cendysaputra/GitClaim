@@ -296,3 +296,12 @@ def test_escape_sequences_in_subjects_do_not_reach_the_terminal(repo, capsys):
     out = capsys.readouterr().out
     assert "merah" in out
     assert "\x1b" not in out and "\x07" not in out
+
+
+def test_escape_sequences_in_trailers_do_not_reach_the_terminal(repo, capsys):
+    commit(repo, "esc2.txt", "biasa\n\nCo-authored-by: Claude \x1b[8m<noreply@anthropic.com>")
+    capsys.readouterr()
+    assert main(["scan"]) == 0
+    assert main(["rewrite", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "noreply@anthropic.com" in out and "\x1b" not in out
