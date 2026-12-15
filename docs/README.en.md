@@ -54,6 +54,7 @@ Common options:
 
 Global options (before the command name): `--color auto|always|never` (`NO_COLOR` is honoured too) and
 `--no-config` to ignore `.gitclaim.toml` and the user config. `GITCLAIM_CONFIG` points at another user config file.
+A `color = "never"` line in either config file sets the default colour mode.
 
 Other commands: `scan --summary|--format json|markdown|csv|--output FILE|--check|--quiet`, `backup list [--json]|create|show [--json]|verify [--json]|prune [--dry-run]|drop`,
 `restore --dry-run [--json]`, `push --all --tags --dry-run`, `mailmap [--write|--check|--json]`,
