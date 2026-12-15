@@ -83,7 +83,7 @@ Sebelum rewrite pertama, cek dulu lingkungannya:
 gitclaim doctor
 ```
 
-`doctor` memeriksa versi git, git-filter-repo, identitas pengganti (tidak boleh cocok dengan pola AI), operasi git yang belum selesai, working tree, dan shallow clone. Exit code 1 kalau ada yang harus dibereskan. Hook commit-msg, remote, commit ber-signature (signature-nya hilang kalau di-rewrite), dan kondisi backup terbaru juga dicek, tapi hanya sebagai peringatan. `doctor --quiet` hanya menampilkan masalah dan peringatan, `--json` untuk script.
+`doctor` memeriksa versi git, git-filter-repo, identitas pengganti (tidak boleh cocok dengan pola AI), operasi git yang belum selesai, working tree, shallow clone, dan file config (juga saat `--no-config` dipakai, jadi config yang rusak bisa ketahuan). Exit code 1 kalau ada yang harus dibereskan. Hook commit-msg, remote, commit ber-signature (signature-nya hilang kalau di-rewrite), dan kondisi backup terbaru juga dicek, tapi hanya sebagai peringatan. `doctor --quiet` hanya menampilkan masalah dan peringatan, `--json` untuk script.
 
 Opsi umum:
 
