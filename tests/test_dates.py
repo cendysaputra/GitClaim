@@ -1,6 +1,6 @@
 import pytest
 
-from gitclaim.dates import parse_since, parse_until
+from gitclaim.dates import ago, parse_since, parse_until
 
 
 def test_iso_with_offset():
@@ -112,3 +112,12 @@ def test_epoch_and_bad_unix_values():
 def test_until_day_words_are_trimmed(utc):
     noon = 1704110400
     assert parse_until("  TODAY ", now=noon) == parse_until("today", now=noon)
+
+
+@pytest.mark.parametrize(("seconds", "text"), [
+    (0, "baru saja"), (59, "baru saja"), (60, "1 menit lalu"), (3599, "59 menit lalu"),
+    (3600, "1 jam lalu"), (86399, "23 jam lalu"), (86400, "1 hari lalu"), (40 * 86400, "40 hari lalu"),
+    (-5, "baru saja"),
+])
+def test_ago(seconds, text):
+    assert ago(seconds) == text

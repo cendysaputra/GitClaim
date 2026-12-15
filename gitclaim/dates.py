@@ -59,3 +59,12 @@ def parse_until(value: str, now: float | None = None) -> int:
         end = (start.replace(tzinfo=None) + timedelta(days=1)).astimezone()
         return int(end.timestamp()) - 1
     return parse_since(value, now)
+
+
+def ago(seconds: float) -> str:
+    """Umur dalam kata-kata yang mudah dibaca: 'baru saja', '5 menit lalu', '3 jam lalu', '2 hari lalu'."""
+    seconds = max(0, int(seconds))
+    for unit, size in (("hari", 86400), ("jam", 3600), ("menit", 60)):
+        if seconds >= size:
+            return f"{seconds // size} {unit} lalu"
+    return "baru saja"
