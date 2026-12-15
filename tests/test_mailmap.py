@@ -26,3 +26,16 @@ def test_missing_lines(tmp_path):
     assert mailmap.missing(path, ["a", "b"]) == ["a", "b"]
     path.write_text("a\n")
     assert mailmap.missing(path, ["a", "b"]) == ["b"]
+
+
+def test_committer_identities_are_collected_once():
+    from gitclaim.detect import Meta
+    from gitclaim.gitutil import Commit
+
+    def cm(author, committer):
+        return Commit(sha="0" * 40, meta=Meta(*author, *committer, "x\n"), committed_at=0, signed=False)
+
+    claude = ("Claude", "noreply@anthropic.com")
+    ani = ("Ani", "ani@example.com")
+    commits = [cm(ani, claude), cm(claude, claude), cm(ani, ani)]
+    assert mailmap.ai_identities(commits, Rules.load()) == [claude]
