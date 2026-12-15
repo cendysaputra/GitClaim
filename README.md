@@ -205,6 +205,7 @@ Config repo menimpa config user, dan opsi command line menimpa keduanya.
 gitclaim config init          # buat .gitclaim.toml dari template
 gitclaim config init --user   # buat config user
 gitclaim config show          # nilai yang sedang berlaku (--json untuk script)
+gitclaim config get since    # satu nilai saja (exit 1 kalau belum di-set)
 gitclaim config path          # lokasi file yang dibaca
 ```
 
