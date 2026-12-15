@@ -43,6 +43,9 @@ dan di `gitclaim patterns`.
   Substring seperti `'copilot-pull-request-reviewer'` juga cocok dengan login lain yang lebih panjang.
 - Cek satu identitas atau baris dengan `gitclaim patterns --patterns file.toml --match "Nama <email>"`.
   Exit code 0 kalau cocok, 1 kalau tidak.
+- Cek semua author di repo sekaligus:
+  `git log --format="%an <%ae>" | sort -u | gitclaim patterns --patterns file.toml --match -`.
+  Baris yang cocok diberi tanda ✓ beserta alasannya.
 - Cek hasilnya dulu dengan `gitclaim patterns` dan `gitclaim scan` sebelum rewrite.
 
 Contoh lengkap: [`examples/patterns.toml`](../examples/patterns.toml).
