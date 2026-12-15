@@ -1,0 +1,33 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"  # tiap Senin, supaya query CodeQL yang baru ikut mengecek kode lama
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    # Code scanning di repo private butuh GitHub Code Security. Selama repo masih private, job ini
+    # dilewati; scan kode tetap jalan lewat bandit di workflow CI.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: python
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:python
