@@ -100,8 +100,8 @@ def test_user_config_path_on_windows(monkeypatch, tmp_path):
 
 def test_absolute_pattern_paths_are_kept(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "user_config_path", lambda: tmp_path / "missing.toml")
-    absolute = str((tmp_path / "abs.toml").resolve())
-    (tmp_path / ".gitclaim.toml").write_text(f"patterns = [{absolute!r}]\n")
+    absolute = (tmp_path / "abs.toml").resolve().as_posix()  # garis miring biasa: aman di string TOML
+    (tmp_path / ".gitclaim.toml").write_text(f'patterns = ["{absolute}"]\n')
     assert config.load(tmp_path).values["patterns"] == [absolute]
 
 
