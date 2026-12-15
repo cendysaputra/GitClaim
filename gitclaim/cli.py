@@ -582,12 +582,15 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         return EXIT_FOUND if failed else EXIT_OK
     width = max(len(ch.name) for ch in checks)
     for ch in checks:
+        if args.quiet and ch.ok:
+            continue
         mark = c("32", "✓") if ch.ok else (c("31", "✗") if ch.fatal else c("33", "!"))
         print(f"{mark} {ch.name.ljust(width)}  {ch.detail}")
     if failed:
         print(c("31", f"\n{len(failed)} masalah perlu dibereskan sebelum rewrite."))
         return EXIT_FOUND
-    print(c("32", "\nSiap untuk rewrite."))
+    if not args.quiet:
+        print(c("32", "\nSiap untuk rewrite."))
     return EXIT_OK
 
 
@@ -923,6 +926,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     dr = sub.add_parser("doctor", parents=[common], help="cek apakah lingkungan siap untuk rewrite")
     dr.add_argument("--json", action="store_true", help="output dalam format JSON")
+    dr.add_argument("-q", "--quiet", action="store_true", help="hanya tampilkan masalah dan peringatan")
     dr.set_defaults(func=cmd_doctor)
 
     pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")

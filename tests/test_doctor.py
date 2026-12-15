@@ -97,3 +97,16 @@ def test_latest_backup_is_verified(repo):
     backup.bundle_path(ts).unlink()
     check = by_name(doctor.run(Rules.load()))["backup"]
     assert not check.ok and not check.fatal and "bundle tidak ada" in check.detail
+
+
+def test_quiet_shows_only_problems(repo, capsys):
+    from gitclaim.cli import main
+
+    main(["doctor", "--quiet"])
+    out = capsys.readouterr().out
+    assert "✓" not in out and "Siap untuk rewrite" not in out
+    assert "hook" in out  # hook belum dipasang: peringatan tetap tampil
+    (repo / "a.txt").write_text("dirty")
+    assert main(["doctor", "-q"]) == 1
+    out = capsys.readouterr().out
+    assert "working tree" in out and "masalah perlu dibereskan" in out
