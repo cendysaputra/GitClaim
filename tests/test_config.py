@@ -111,3 +111,17 @@ def test_init_does_not_overwrite(tmp_path):
     path.write_text('name = "Mine"\n')
     assert not config.init(path)
     assert path.read_text() == 'name = "Mine"\n'
+
+
+@pytest.mark.parametrize("value", ["auto", "always", "never"])
+def test_color_accepts_known_modes(tmp_path, value):
+    f = tmp_path / "c.toml"
+    f.write_text(f'color = "{value}"\n')
+    assert config.read_file(f) == {"color": value}
+
+
+def test_color_rejects_other_values(tmp_path):
+    f = tmp_path / "c.toml"
+    f.write_text('color = "yes"\n')
+    with pytest.raises(config.ConfigError, match="auto, always, never"):
+        config.read_file(f)
