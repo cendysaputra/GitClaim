@@ -71,6 +71,19 @@ for fish, write it to `~/.config/fish/completions/gitclaim.fish`).
 CI examples that check every pull/merge request: [GitHub Actions](../examples/github-actions.yml),
 [GitLab CI](../examples/gitlab-ci.yml).
 
+## pre-commit
+
+```yaml
+- repo: https://github.com/cendysaputra/GitClaim
+  rev: main
+  hooks:
+    - id: gitclaim-clean-msg       # or gitclaim-check-msg to only reject
+    - id: gitclaim-scan            # pre-push: reject a push while history still has AI traces
+```
+
+`gitclaim-check-msg` rejects such a commit without editing its message. `gitclaim-mailmap-check` replaces `gitclaim-scan` when you keep history as is and map AI identities in `.mailmap`
+instead. The pre-push hooks need `pre-commit install --hook-type pre-push`.
+
 ## Exit codes
 
 `0` success, `1` findings (`--check`, `doctor`, a broken backup in `backup verify`) or a cancelled prompt, `2` error, `130` Ctrl+C.

@@ -62,6 +62,7 @@ def test_readme_mentions_every_pre_commit_hook():
     root = Path(__file__).resolve().parents[1]
     text = (root / ".pre-commit-hooks.yaml").read_text("utf-8")
     ids = [line.split(":", 1)[1].strip() for line in text.splitlines() if line.startswith("- id:")]
-    readme = (root / "README.md").read_text("utf-8")
-    missing = [i for i in ids if f"`{i}`" not in readme and f"id: {i}" not in readme]
-    assert not missing, missing
+    for doc in ("README.md", "docs/README.en.md"):
+        readme = (root / doc).read_text("utf-8")
+        missing = [i for i in ids if f"`{i}`" not in readme and f"id: {i}" not in readme]
+        assert not missing, (doc, missing)
