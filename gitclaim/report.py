@@ -69,7 +69,14 @@ def write_csv(items: list[dict[str, object]], stream: IO[str]) -> None:
     writer.writeheader()
     for item in items:
         row = {k: " | ".join(map(str, v)) if isinstance(v, list) else v for k, v in item.items()}
-        writer.writerow({k: row.get(k, "") for k in CSV_FIELDS})
+        writer.writerow({k: spreadsheet_safe(row.get(k, "")) for k in CSV_FIELDS})
+
+
+def spreadsheet_safe(value: object) -> object:
+    """Subject dan nama ditulis orang lain; sel yang diawali = + - @ dibaca Excel/Sheets sebagai rumus."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
 
 
 def markdown_report(commits: list[Commit], hits: CommitHits, tag_hits: TagHits) -> str:

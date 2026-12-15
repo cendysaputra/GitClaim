@@ -64,3 +64,14 @@ def test_summarize_counts_per_tool_and_bot():
     assert list(per_tool) == ["claude", "bot", "umum"]
     assert per_tool["claude"] == {"item": 2, "trailer": 2}
     assert per_tool["bot"] == {"item": 1, "author": 1}
+
+
+def test_write_csv_defuses_spreadsheet_formulas():
+    out = io.StringIO()
+    write_csv([{"kind": "commit", "subject": '=HYPERLINK("http://x","klik")', "name": "-1+2",
+                "author": "@budi", "signed": False}], out)
+    [row] = list(csv.DictReader(io.StringIO(out.getvalue())))
+    assert row["subject"].startswith("'=")
+    assert row["name"] == "'-1+2"
+    assert row["author"] == "'@budi"
+    assert row["signed"] == "False"
