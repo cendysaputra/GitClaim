@@ -114,3 +114,12 @@ def test_verify_reports_a_saved_commit_that_was_deleted(empty_repo):
     obj.chmod(0o644)
     obj.unlink()
     assert f"commit {sha[:12]} untuk refs/heads/main hilang" in backup.verify(ts)
+
+
+def test_created_at_reads_the_name():
+    import time
+
+    ts = time.strftime("%Y%m%d-%H%M%S", time.localtime(1_700_000_000))
+    assert backup.created_at(ts) == 1_700_000_000
+    assert backup.created_at(ts + "-2") == 1_700_000_000
+    assert backup.created_at("bukan-nama") is None

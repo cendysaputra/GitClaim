@@ -49,6 +49,14 @@ def _order(ts: str) -> tuple[str, int]:
     return "-".join(parts[:2]), int(n) if n.isdigit() else 1
 
 
+def created_at(ts: str) -> int | None:
+    """Waktu pembuatan backup (unix, dari namanya yang memakai waktu lokal), atau None kalau namanya asing."""
+    try:
+        return int(time.mktime(time.strptime("-".join(ts.split("-")[:2]), "%Y%m%d-%H%M%S")))
+    except ValueError:
+        return None
+
+
 def _ref_backups() -> set[str]:
     out = git_text("for-each-ref", "--format=%(refname)", NS)
     return {r.removeprefix(NS + "/").split("/", 1)[0] for r in out.splitlines() if r}
