@@ -68,6 +68,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- Output yang di-pipe ke perintah yang berhenti duluan (mis. `gitclaim scan | head`) tidak lagi berakhir dengan traceback `BrokenPipeError`.
 - `backup verify` (dan cek backup di `doctor`) tidak lagi menganggap backup rusak hanya karena repo punya tag annotated.
 - Karakter kontrol (escape ANSI dan sejenisnya) di subject, isi pesan, identitas, dan nama tag tidak lagi dikirim ke terminal oleh `scan`, `show`, `rewrite --dry-run`, `mailmap`, dan `clean-msg`; JSON, CSV, dan file hasil rewrite tetap berisi teks aslinya.
 - `scan --format csv` memberi tanda `'` di depan sel yang diawali `=`, `+`, `-`, atau `@`, supaya subject commit tidak dijalankan sebagai rumus saat dibuka di Excel atau Google Sheets.
