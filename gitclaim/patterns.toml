@@ -109,6 +109,10 @@ identities = ['qodo-merge(-pro)?\[bot\]']
 [tools.opencode]
 identities = ['noreply@opencode\.ai']
 
+[tools.crush]
+identities = ['crush@charm\.land']
+message_lines = ['^\s*💘\s*generated with crush\s*$']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

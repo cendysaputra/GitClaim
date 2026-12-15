@@ -10,3 +10,9 @@ def test_opencode_is_recognised():
     msg = 'feat: x\n\nCo-Authored-By: opencode <noreply@opencode.ai>\n'
     assert clean_message(msg, RULES)[0] == 'feat: x\n'
     assert RULES.tool_of('Open Code', 'dev@opencode.example') is None
+
+
+def test_crush_is_recognised():
+    assert RULES.tool_of('Crush', 'crush@charm.land') == 'crush'
+    msg = 'fix: y\n\n💘 Generated with Crush\n\nCo-Authored-By: Crush <crush@charm.land>\n'
+    assert clean_message(msg, RULES)[0] == 'fix: y\n'

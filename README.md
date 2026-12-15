@@ -24,6 +24,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `coderabbit` | CodeRabbit |
 | `codex` | OpenAI Codex |
 | `copilot` | GitHub Copilot coding agent dan code review |
+| `crush` | Crush (Charm) |
 | `cursor` | Cursor Agent |
 | `devin` | Devin |
 | `ellipsis` | Ellipsis |
