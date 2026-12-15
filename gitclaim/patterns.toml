@@ -167,7 +167,7 @@ message_lines = ['^\s*generated (with|by) trae\b.*$']
 [tools.umum]
 message_lines = [
   '^\s*🤖\s*generated with \[.*\]\(.*\)\s*$',
-  '^\s*(generated|assisted)-by:.*\b(ai|claude|copilot|gpt|codex|gemini|cursor|devin|aider|jules)\b.*$',
+  '^\s*(generated|assisted)-by:.*\b(ai|claude|copilot|gpt|codex|gemini|cursor|devin|aider|jules|windsurf|cline|junie|qwen|opencode|kiro)\b.*$',
 ]
 
 # Bot non-AI. Hanya diproses kalau pakai --include-bots.
