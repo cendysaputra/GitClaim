@@ -239,3 +239,18 @@ def test_scan_check_with_output_keeps_the_exit_code(repo, tmp_path, capsys):
     assert capsys.readouterr().out == ""
     assert main(["scan", "--check", "--quiet", "-o", str(target)]) == 1
     assert capsys.readouterr().err == ""  # --quiet juga membisukan catatan "Laporan ditulis"
+
+
+def test_patterns_match_reads_many_lines_from_stdin(capsys, monkeypatch):
+    lines = "Claude <noreply@anthropic.com>\n\nAlice <alice@example.com>\nGenerated with Crush\n"
+    monkeypatch.setattr("sys.stdin", io.StringIO(lines))
+    assert main(["--color", "never", "patterns", "--match", "-"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert len(out) == 3
+    assert out[0].startswith("✓ Claude <noreply@anthropic.com>  (identitas ai (claude)")
+    assert out[1] == "· Alice <alice@example.com>"
+
+
+def test_patterns_match_stdin_without_hits(capsys, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO("Alice <alice@example.com>\n"))
+    assert main(["patterns", "--match", "-"]) == 1

@@ -569,6 +569,15 @@ def cmd_patterns(args: argparse.Namespace) -> int:
     if args.tools:
         print("\n".join(rules.tool_names))
         return 0
+    if args.match == "-":
+        hits = 0
+        for raw in sys.stdin.read().splitlines():
+            if not raw.strip():
+                continue
+            found = explain_match(raw, rules)
+            hits += bool(found)
+            print(f"{c('32', '✓') if found else c('2', '·')} {raw}" + (f"  ({'; '.join(found)})" if found else ""))
+        return EXIT_OK if hits else EXIT_FOUND
     if args.match is not None:
         found = explain_match(args.match, rules)
         for line in found:
@@ -866,7 +875,8 @@ def build_parser() -> argparse.ArgumentParser:
     pt.add_argument("--json", action="store_true", help="output dalam format JSON")
     pt.add_argument("--tools", action="store_true", help="nama tool saja, satu per baris (untuk script)")
     pt.add_argument("--match", metavar="TEKS",
-                    help="cek apakah identitas ('Nama <email>'), trailer, atau baris pesan cocok dengan pola")
+                    help="cek apakah identitas ('Nama <email>'), trailer, atau baris pesan cocok dengan pola;"
+                    " - untuk banyak baris dari stdin")
     pt.set_defaults(func=cmd_patterns)
 
     cf = sub.add_parser("config", help="lihat atau buat file config")
