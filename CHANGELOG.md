@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `doctor` memperingatkan kalau ada commit ber-signature (GPG/SSH) di repo, karena signature-nya hilang kalau commit itu di-rewrite.
 - Trailer lain (`Signed-off-by`, `Reviewed-by`, `Helped-by`, dll) dengan identitas AI ikut dihapus.
 - Prefix subject AI (`aider: `) dibuang.
 - Pola baru: Lovable, Factory Droid, link task Codex, Amp (trailer dan link thread), CodeRabbit.

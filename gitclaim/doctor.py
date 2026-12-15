@@ -15,6 +15,7 @@ from gitclaim.gitutil import (
     is_shallow,
     local_refs,
     other_worktrees,
+    read_commits,
 )
 
 
@@ -24,6 +25,15 @@ class Check:
     ok: bool
     detail: str
     fatal: bool = True  # False = cuma peringatan
+
+
+def signed_check() -> Check:
+    """Commit ber-signature kehilangan signature-nya kalau ikut di-rewrite; hanya peringatan."""
+    refs = local_refs()
+    signed = sum(cm.signed for cm in read_commits(refs)) if refs else 0
+    detail = (f"{signed} commit ber-signature (GPG/SSH); signature hilang kalau commit itu di-rewrite"
+              if signed else "tidak ada commit ber-signature")
+    return Check("signature", not signed, detail, fatal=False)
 
 
 def run(rules: Rules, name: str | None = None, email: str | None = None) -> list[Check]:
@@ -70,6 +80,7 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         checks.append(Check("remote", bool(remotes),
                             ", ".join(remotes) if remotes else "belum ada (rewrite tetap bisa, push butuh remote)",
                             fatal=False))
+        checks.append(signed_check())
         checks.append(backup_check())
     except GitError as e:
         checks.append(Check("repo", False, str(e)))

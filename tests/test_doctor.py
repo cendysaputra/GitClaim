@@ -110,3 +110,18 @@ def test_quiet_shows_only_problems(repo, capsys):
     assert main(["doctor", "-q"]) == 1
     out = capsys.readouterr().out
     assert "working tree" in out and "masalah perlu dibereskan" in out
+
+
+def test_unsigned_history_passes_signature_check(repo):
+    check = by_name(doctor.run(Rules.load()))["signature"]
+    assert check.ok and not check.fatal
+    assert check.detail == "tidak ada commit ber-signature"
+
+
+def test_signed_commits_are_only_a_warning(repo, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(doctor, "read_commits", lambda refs: [SimpleNamespace(signed=True)] * 2)
+    check = by_name(doctor.run(Rules.load()))["signature"]
+    assert not check.ok and not check.fatal
+    assert check.detail.startswith("2 commit ber-signature")
