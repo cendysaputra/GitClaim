@@ -50,3 +50,9 @@ def test_contributing_maps_every_module():
     modules = [p.name for p in (root / "gitclaim").glob("*.py") if not p.name.startswith("__")]
     missing = [m for m in modules if f"`{m}`" not in contributing and f"`gitclaim/{m}`" not in contributing]
     assert not missing, missing
+
+
+def test_english_readme_lists_every_builtin_tool():
+    english = (Path(__file__).resolve().parents[1] / "docs" / "README.en.md").read_text("utf-8")
+    missing = [t for t in Rules.load().tool_names if f"`{t}`" not in english]
+    assert not missing, f"Tambahkan ke 'Recognised tools' di docs/README.en.md: {missing}"

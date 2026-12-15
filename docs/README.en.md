@@ -16,6 +16,11 @@ Your code is **not** changed and no commit is dropped. Only metadata is rewritte
 - Review bots (CodeRabbit, Sourcery, Greptile, Ellipsis, Qodo Merge, Copilot code review) are covered too:
   accepting one of their suggestions on GitHub adds a `Co-authored-by:` trailer for the bot.
 
+## Recognised tools
+
+Names for `--only` / `--exclude`: `aider`, `amazon-q`, `amp`, `augment`, `claude`, `cline`, `codegen`, `coderabbit`, `codex`, `cody`, `copilot`, `crush`, `cursor`, `devin`, `ellipsis`, `factory`, `gemini`, `goose`, `greptile`, `jules`, `junie`, `kilo-code`, `kiro`, `lovable`, `mentat`, `opencode`, `openhands`, `qodo`, `qwen-code`, `roo-code`, `sourcery`, `sweep`, `tabnine`, `trae`, `v0`, `warp`, `windsurf`, plus `umum` for generic attribution lines (`🤖 Generated with ...`, `Generated-by: ...`).
+`gitclaim patterns --tools` prints the same list.
+
 ## Install
 
 ```bash
