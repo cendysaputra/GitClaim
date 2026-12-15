@@ -61,3 +61,7 @@ def test_prefix_without_subject_is_kept():
 
 def test_user_blank_lines_away_from_the_removal_are_kept():
     assert cleaned(f"fix: a\n\n\n\nbody\n\n\n\n{CLAUDE}\n") == "fix: a\n\n\n\nbody\n"
+
+
+def test_non_ascii_subject_is_untouched():
+    assert cleaned(f"perbaikan: ünïcode ✓\n\n{CLAUDE}\n") == "perbaikan: ünïcode ✓\n"
