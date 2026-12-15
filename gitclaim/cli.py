@@ -789,6 +789,10 @@ def cmd_backup(args: argparse.Namespace) -> int:
     return BACKUP_ACTIONS[args.action](args)
 
 
+# flag baris `git push --porcelain`
+PUSH_FLAGS = {" ": "fast-forward", "+": "ditimpa", "-": "dihapus", "*": "baru", "=": "sudah sama", "!": "ditolak"}
+
+
 def cmd_push(args: argparse.Namespace) -> int:
     if args.all:
         branches = [r.removeprefix("refs/heads/") for r in local_refs() if r.startswith("refs/heads/")]
@@ -809,8 +813,9 @@ def cmd_push(args: argparse.Namespace) -> int:
         if args.tags:
             out += git("push", "--dry-run", "--porcelain", "--force", args.remote, "--tags")
         for line in out.decode(errors="replace").splitlines():
-            if line[:1] in "+*-!=" and "\t" in line:
-                print("  " + line.split("\t")[1])
+            flag, _, rest = line.partition("\t")
+            if len(flag) == 1 and flag in PUSH_FLAGS and rest:
+                print(f"  {rest.split(chr(9))[0]}  ({PUSH_FLAGS[flag]})")
         print("(dry-run: remote tidak diubah)")
         return 0
     if not confirm("", args.yes):

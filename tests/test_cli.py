@@ -789,3 +789,16 @@ def test_backup_prune_older_than_cli(repo, capsys):
     assert "0 backup akan dihapus, 1 tersisa." in capsys.readouterr().out
     assert main(["backup", "prune", "--keep", "0", "--older-than", "@" + str(2**40)]) == 0
     assert backup.list_backups() == []
+
+
+def test_push_dry_run_labels_each_ref(repo, remote, capsys):
+    (repo / "b.txt").write_text("b")
+    sh("git", "add", "b.txt", cwd=repo)
+    sh("git", "commit", "-qm", "tambah b", cwd=repo)
+    capsys.readouterr()
+    assert main(["push", "--dry-run"]) == 0
+    assert "refs/heads/main:refs/heads/main  (fast-forward)" in capsys.readouterr().out
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["push", "--dry-run"]) == 0
+    assert "refs/heads/main:refs/heads/main  (ditimpa)" in capsys.readouterr().out
