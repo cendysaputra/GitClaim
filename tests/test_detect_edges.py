@@ -22,3 +22,7 @@ def test_trailer_key_case_does_not_matter():
 
 def test_trailer_in_the_middle_of_the_body():
     assert cleaned(f"fix: a\n\n{CLAUDE}\n\nMore body.\n") == "fix: a\n\nMore body.\n"
+
+
+def test_missing_final_newline_is_kept_missing():
+    assert cleaned(f"fix: a\n\n{CLAUDE}") == "fix: a"
