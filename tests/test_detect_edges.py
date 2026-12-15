@@ -13,3 +13,8 @@ def cleaned(msg: str) -> str:
 def test_extra_spaces_around_the_trailer():
     assert cleaned("fix: a\n\nCo-authored-by:   Claude   <noreply@anthropic.com>  \n") == "fix: a\n"
     assert cleaned("fix: a\n\n\tCo-authored-by: Claude <noreply@anthropic.com>\n") == "fix: a\n"
+
+
+def test_trailer_key_case_does_not_matter():
+    for key in ("co-authored-by", "CO-AUTHORED-BY", "Co-Authored-By"):
+        assert cleaned(f"fix: a\n\n{key}: Claude <noreply@anthropic.com>\n") == "fix: a\n", key
