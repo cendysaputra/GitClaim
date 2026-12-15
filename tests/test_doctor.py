@@ -141,3 +141,15 @@ def test_broken_config_is_flagged_even_with_no_config(repo, capsys):
     assert main(["--no-config", "doctor"]) == 1
     out = capsys.readouterr().out
     assert "config" in out and "Mungkin maksudnya 'since'" in out
+
+
+def test_json_lists_every_check_with_its_severity(repo, capsys):
+    import json
+
+    from gitclaim.cli import main
+
+    assert main(["doctor", "--json"]) == 0
+    checks = {c["name"]: c for c in json.loads(capsys.readouterr().out)}
+    assert {"config", "signature", "backup", "remote"} <= set(checks)
+    assert checks["config"]["fatal"] and not checks["signature"]["fatal"]
+    assert all(set(c) == {"name", "ok", "detail", "fatal"} for c in checks.values())
