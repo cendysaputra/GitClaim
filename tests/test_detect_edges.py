@@ -52,3 +52,8 @@ def test_human_trailers_survive_next_to_ai_ones():
 def test_unknown_trailer_key_is_not_removed():
     msg = "fix: a\n\nX-Bot: Claude <noreply@anthropic.com>\n"
     assert cleaned(msg) == msg
+
+
+def test_prefix_without_subject_is_kept():
+    assert cleaned("aider: \n") == "aider: \n"
+    assert cleaned(f"aider: fix x\n\n{CLAUDE}\n") == "fix x\n"
