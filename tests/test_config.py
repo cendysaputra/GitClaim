@@ -89,3 +89,10 @@ def test_gitclaim_config_env_wins(monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
     monkeypatch.setenv("GITCLAIM_CONFIG", str(tmp_path / "ci.toml"))
     assert REAL_USER_CONFIG_PATH() == tmp_path / "ci.toml"
+
+
+def test_user_config_path_on_windows(monkeypatch, tmp_path):
+    monkeypatch.delenv("GITCLAIM_CONFIG", raising=False)
+    monkeypatch.setattr(config.sys, "platform", "win32")
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    assert REAL_USER_CONFIG_PATH() == tmp_path / "gitclaim" / "config.toml"
