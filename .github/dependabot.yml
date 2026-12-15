@@ -1,0 +1,21 @@
+# Dependabot membuka pull request mingguan kalau ada versi baru.
+# Update dikelompokkan per ekosistem supaya cukup satu PR per minggu.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns: ["*"]
