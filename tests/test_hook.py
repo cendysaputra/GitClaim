@@ -67,3 +67,19 @@ def test_missing_python_does_not_block_commits(empty_repo):
                        env={**os.environ, **env})
     assert p.returncode == 0
     assert "gitclaim: tidak ditemukan" in p.stderr
+
+
+def test_hook_status_json(empty_repo, capsys):
+    import json
+
+    from gitclaim.cli import main
+
+    assert main(["hook", "status", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["status"] == "absent"
+    assert data["mode"] is None
+    hook.install(mode="check")
+    assert main(["hook", "status", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert (data["status"], data["mode"], data["python_missing"]) == ("installed", "check", False)
+    assert data["path"].endswith("commit-msg")

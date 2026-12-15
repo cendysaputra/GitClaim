@@ -513,6 +513,10 @@ def cmd_hook(args: argparse.Namespace) -> int:
         return 0
     labels = {"installed": "terpasang", "foreign": "ada hook commit-msg lain (bukan GitClaim)", "absent": "tidak ada"}
     mode = hook.installed_mode()
+    if args.json:
+        print(json.dumps({"status": hook.status(), "mode": mode, "path": str(hook.hooks_dir() / "commit-msg"),
+                          "python_missing": hook.python_missing()}, indent=2))
+        return 0
     label = labels[hook.status()] + (f", mode {mode}" if mode else "")
     print(f"Hook commit-msg: {label} ({hook.hooks_dir() / 'commit-msg'})")
     if hook.python_missing():
@@ -831,6 +835,7 @@ def build_parser() -> argparse.ArgumentParser:
     hk.add_argument("--mode", choices=sorted(hook.MODES), default="clean",
                     help="clean: bersihkan pesan otomatis (default); check: tolak commit-nya")
     hk.add_argument("--force", action="store_true", help="ganti hook commit-msg lain (disimpan sebagai .bak)")
+    hk.add_argument("--json", action="store_true", help="status dalam format JSON")
     hk.set_defaults(func=cmd_hook)
 
     dr = sub.add_parser("doctor", parents=[common], help="cek apakah lingkungan siap untuk rewrite")
