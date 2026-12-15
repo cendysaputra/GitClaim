@@ -111,6 +111,7 @@ gitclaim scan --summary --format json   # ringkasan per tool dalam JSON
 gitclaim scan --format markdown -o laporan.md   # simpan laporan ke file (tanpa kode warna)
 gitclaim scan --check --quiet     # cuma exit code
 gitclaim scan --check             # exit 1 kalau ada jejak AI, untuk CI
+gitclaim scan --since today       # hanya commit hari ini (juga: yesterday, 7d)
 ```
 
 Untuk satu commit saja, `show` menampilkan apa yang akan diubah, termasuk diff pesannya:
