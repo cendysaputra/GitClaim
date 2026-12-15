@@ -122,6 +122,9 @@ identities = ['qwen-coder@alibabacloud\.com']
 [tools.v0]
 identities = ['\bv0\[bot\]']
 
+[tools.codegen]
+identities = ['codegen-sh\[bot\]']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

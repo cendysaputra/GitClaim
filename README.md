@@ -21,6 +21,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `amazon-q` | Amazon Q Developer |
 | `amp` | Amp |
 | `claude` | Claude Code |
+| `codegen` | Codegen |
 | `coderabbit` | CodeRabbit |
 | `codex` | OpenAI Codex |
 | `copilot` | GitHub Copilot coding agent dan code review |

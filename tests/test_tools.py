@@ -34,3 +34,9 @@ def test_qwen_code_is_recognised():
 def test_v0_is_recognised():
     assert RULES.tool_of('v0[bot]', '12345+v0[bot]@users.noreply.github.com') == 'v0'
     assert RULES.tool_of('v0rtex', 'v0rtex@example.com') is None
+
+
+def test_codegen_is_recognised():
+    assert RULES.tool_of('codegen-sh[bot]', '12345+codegen-sh[bot]@users.noreply.github.com') == 'codegen'
+    msg = 'fix: c\n\nCo-authored-by: codegen-sh[bot] <12345+codegen-sh[bot]@users.noreply.github.com>\n'
+    assert clean_message(msg, RULES)[0] == 'fix: c\n'
