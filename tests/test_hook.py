@@ -93,3 +93,11 @@ def test_hook_show_prints_the_script(empty_repo, capsys):
     assert out == hook.script("check")
     assert "clean-msg --check" in out
     assert hook.status() == "absent"
+
+
+def test_reinstall_switches_mode(empty_repo):
+    hook.install(mode="clean")
+    assert hook.installed_mode() == "clean"
+    hook.install(mode="check")
+    assert hook.installed_mode() == "check"
+    assert not (hook.hooks_dir() / "commit-msg.bak").exists()
