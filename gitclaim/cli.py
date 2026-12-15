@@ -432,6 +432,12 @@ def print_backups(names: list[str]) -> None:
         print("Belum ada backup.")
 
 
+def print_restore_plan(plan: list[tuple[str, str | None, str]]) -> None:
+    """Satu baris per ref: sha sekarang (atau 'tidak ada') -> sha di backup."""
+    for ref, now, saved in plan:
+        print(f"  {ref}: {(now or 'tidak ada')[:10]} -> {saved[:10]}")
+
+
 def cmd_restore(args: argparse.Namespace) -> int:
     backups = backup.list_backups()
     if args.list or not backups:
@@ -442,8 +448,7 @@ def cmd_restore(args: argparse.Namespace) -> int:
         return die(f"Backup '{ts}' tidak ada. Pilihan: {', '.join(backups)}")
     if args.dry_run:
         plan = backup.plan_restore(ts)
-        for ref, now, saved in plan:
-            print(f"  {ref}: {(now or 'tidak ada')[:10]} -> {saved[:10]}")
+        print_restore_plan(plan)
         print(f"{len(plan)} ref akan dikembalikan dari backup {ts}." if plan else "Semua ref sudah sama dengan backup.")
         extra = backup.extra_refs(ts)
         if extra:
@@ -453,8 +458,7 @@ def cmd_restore(args: argparse.Namespace) -> int:
         return die("Working tree tidak bersih. Commit atau stash dulu.")
     plan = backup.plan_restore(ts)
     backup.restore(ts)
-    for ref, now, saved in plan:
-        print(f"  {ref}: {(now or 'tidak ada')[:10]} -> {saved[:10]}")
+    print_restore_plan(plan)
     if not plan:
         print("  Semua ref sudah sama dengan backup.")
     if current_branch():
