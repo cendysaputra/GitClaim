@@ -55,3 +55,8 @@ def test_cline_is_recognised():
 def test_roo_code_is_recognised():
     msg = 'fix: r\n\nGenerated with Roo Code\n'
     assert clean_message(msg, RULES)[0] == 'fix: r\n'
+
+
+def test_kilo_code_is_recognised():
+    msg = 'fix: k\n\nGenerated with Kilo Code\n'
+    assert clean_message(msg, RULES)[0] == 'fix: k\n'
