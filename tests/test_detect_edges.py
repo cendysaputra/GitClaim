@@ -40,3 +40,10 @@ def test_message_that_was_only_attribution():
 def test_quoted_trailer_is_not_a_trailer():
     msg = f"fix: a\n\n> {CLAUDE}\n"
     assert cleaned(msg) == msg
+
+
+def test_human_trailers_survive_next_to_ai_ones():
+    msg = f"fix: a\n\nCo-authored-by: Ani <ani@example.com>\n{CLAUDE}\n"
+    assert cleaned(msg) == "fix: a\n\nCo-authored-by: Ani <ani@example.com>\n"
+    msg = "fix: a\n\nSigned-off-by: Claude <noreply@anthropic.com>\nSigned-off-by: Ani <ani@example.com>\n"
+    assert cleaned(msg) == "fix: a\n\nSigned-off-by: Ani <ani@example.com>\n"
