@@ -74,6 +74,11 @@ def c(code: str, s: str) -> str:
     return f"\033[{code}m{s}\033[0m" if C else s
 
 
+def diff_line(line: str) -> str:
+    """Satu baris unified diff, diwarnai: merah untuk dihapus, hijau untuk ditambah, redup untuk konteks."""
+    return c("31" if line.startswith("-") else "32" if line.startswith("+") else "2", line)
+
+
 def warn(s: str) -> None:
     print(c("33", "! " + s))
 
@@ -293,8 +298,7 @@ def cmd_show(args: argparse.Namespace) -> int:
     if diff:
         print("  pesan:")
         for line in diff:
-            color = "31" if line.startswith("-") else "32" if line.startswith("+") else "2"
-            print("    " + c(color, line))
+            print("    " + diff_line(line))
     print(f"\nTool: {', '.join(ch.tools)}. Lihat semua commit yang akan diubah: gitclaim rewrite --dry-run")
     return 0
 
@@ -488,7 +492,7 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
     new, reasons = clean_message(head, rules)
     if args.diff:
         for line in message_diff(head, new):
-            print(c("31", line) if line.startswith("-") else c("32", line) if line.startswith("+") else line)
+            print(diff_line(line))
         return EXIT_FOUND if reasons else EXIT_OK
     new += tail
     if str(args.file) == "-":

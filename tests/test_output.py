@@ -80,3 +80,14 @@ def test_color_flag_overrides_detection(repo, capsys, monkeypatch):
     assert "\033[" in capsys.readouterr().out
     assert cli.main(["--color", "never", "scan"]) == 0
     assert "\033[" not in capsys.readouterr().out
+
+
+def test_diff_line_colors_each_kind(monkeypatch):
+    from gitclaim import cli
+
+    monkeypatch.setattr(cli, "C", True)
+    assert cli.diff_line("-gone") == "\x1b[31m-gone\x1b[0m"
+    assert cli.diff_line("+new") == "\x1b[32m+new\x1b[0m"
+    assert cli.diff_line(" ctx") == "\x1b[2m ctx\x1b[0m"
+    monkeypatch.setattr(cli, "C", False)
+    assert cli.diff_line("-gone") == "-gone"
