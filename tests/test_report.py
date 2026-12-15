@@ -34,3 +34,12 @@ def test_write_csv_quotes_awkward_subjects():
     [row] = list(csv.DictReader(io.StringIO(out.getvalue())))
     assert row["subject"] == 'fix: "a", b'
     assert '"fix: ""a"", b"' in out.getvalue()
+
+
+def test_subject_cuts_long_lines_and_drops_cr():
+    from gitclaim.report import subject
+
+    assert subject("abcdef\nbody", 4) == "abc…"
+    assert subject("abc\r\nbody") == "abc"
+    assert subject("abcd", 4) == "abcd"
+    assert subject("") == ""
