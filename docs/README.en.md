@@ -55,8 +55,8 @@ Common options:
 Global options (before the command name): `--color auto|always|never` (`NO_COLOR` is honoured too) and
 `--no-config` to ignore `.gitclaim.toml` and the user config. `GITCLAIM_CONFIG` points at another user config file.
 
-Other commands: `scan --summary|--format json|markdown|csv|--output FILE|--check|--quiet`, `backup list [--json]|create|show|verify|prune [--dry-run]|drop`,
-`restore --dry-run`, `push --all --tags --dry-run`, `mailmap [--write|--check]`,
+Other commands: `scan --summary|--format json|markdown|csv|--output FILE|--check|--quiet`, `backup list [--json]|create|show [--json]|verify [--json]|prune [--dry-run]|drop`,
+`restore --dry-run [--json]`, `push --all --tags --dry-run`, `mailmap [--write|--check|--json]`,
 `hook install [--mode clean|check]|uninstall|status [--json]`, `clean-msg [--check|--diff] FILE`, `config show [--json]|get KEY|path|init`,
 `patterns [--json|--tools] [--match TEXT]`,
 `gitclaim completion bash|zsh|fish` (add `eval "$(gitclaim completion bash)"` to `~/.bashrc`;

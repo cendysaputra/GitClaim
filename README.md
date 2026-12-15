@@ -127,11 +127,12 @@ Setiap `rewrite` membuat backup dulu: semua ref disalin ke `refs/gitclaim/backup
 
 ```bash
 gitclaim backup list              # daftar backup (--json untuk script)
-gitclaim backup show 20261214-103000  # ref apa saja yang disimpan
-gitclaim backup verify            # cek bundle dan commit di setiap backup masih utuh
+gitclaim backup show 20261214-103000  # ref apa saja yang disimpan (--json)
+gitclaim backup verify            # cek bundle dan commit di setiap backup masih utuh (--json)
 gitclaim backup create            # backup manual, mis. sebelum pakai tool history lain
 gitclaim restore                  # balik ke backup terbaru
 gitclaim restore 20261214-103000  # balik ke backup tertentu
+gitclaim restore --dry-run --json # rencana restore untuk script
 gitclaim backup prune --keep 3    # sisakan 3 backup terbaru (--dry-run untuk lihat dulu)
 gitclaim backup drop 20261214-103000
 ```
@@ -180,6 +181,7 @@ Kalau history tidak boleh diubah, `.mailmap` bisa memetakan identitas AI ke kamu
 gitclaim mailmap          # tampilkan entri
 gitclaim mailmap --write  # tambahkan ke .mailmap di root repo
 gitclaim mailmap --check  # exit 1 kalau ada identitas AI yang belum dipetakan (untuk CI)
+gitclaim mailmap --json   # identitas AI, pemetaannya, dan apakah sudah ada di .mailmap
 ```
 
 ## Tab completion
