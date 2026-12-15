@@ -147,6 +147,7 @@ Restore hanya mengubah branch dan tag yang ada di backup. Branch atau tag yang d
 gitclaim push                     # branch aktif ke origin, --force-with-lease
 gitclaim push --all --tags        # semua branch lokal dan tag
 gitclaim push --dry-run           # cek dulu tanpa mengirim
+gitclaim push --dry-run --json    # hasil cek untuk script
 gitclaim push --remote upstream --branch main --branch dev
 ```
 
