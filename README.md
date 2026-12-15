@@ -42,6 +42,7 @@ Isi kode **tidak diubah** dan commit **tidak dihapus**. Yang diubah cuma metadat
 | `sweep` | Sweep |
 | `v0` | v0 (Vercel) |
 | `warp` | Warp Agent |
+| `windsurf` | Windsurf |
 | `umum` | Baris atribusi umum (`🤖 Generated with ...`, `Generated-by: ...`) |
 
 Bot review (CodeRabbit, Sourcery, Greptile, Ellipsis, Qodo Merge, Copilot) jarang membuat commit sendiri, tapi suggestion mereka yang di-accept lewat GitHub menambahkan trailer `Co-authored-by` atas nama bot. Trailer itu ikut dihapus.

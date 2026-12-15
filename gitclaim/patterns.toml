@@ -125,6 +125,9 @@ identities = ['\bv0\[bot\]']
 [tools.codegen]
 identities = ['codegen-sh\[bot\]']
 
+[tools.windsurf]
+message_lines = ['^\s*generated (with|by) windsurf\b.*$']
+
 # Baris atribusi yang tidak spesifik ke satu tool.
 [tools.umum]
 message_lines = [

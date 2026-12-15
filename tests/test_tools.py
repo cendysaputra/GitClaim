@@ -40,3 +40,8 @@ def test_codegen_is_recognised():
     assert RULES.tool_of('codegen-sh[bot]', '12345+codegen-sh[bot]@users.noreply.github.com') == 'codegen'
     msg = 'fix: c\n\nCo-authored-by: codegen-sh[bot] <12345+codegen-sh[bot]@users.noreply.github.com>\n'
     assert clean_message(msg, RULES)[0] == 'fix: c\n'
+
+
+def test_windsurf_is_recognised():
+    msg = 'feat: w\n\nGenerated with Windsurf\n'
+    assert clean_message(msg, RULES)[0] == 'feat: w\n'
