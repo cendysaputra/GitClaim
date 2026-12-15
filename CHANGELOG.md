@@ -39,6 +39,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `patterns --tools` mencetak nama tool saja, satu per baris.
 - `hook status --json`.
 - `clean-msg --diff` untuk melihat baris yang akan dihapus tanpa mengubah file.
+- `hook show` mencetak isi hook yang akan dipasang tanpa memasangnya.
 - `config get KEY` untuk membaca satu nilai config dari script.
 - `patterns --match -` mengecek banyak baris dari stdin sekaligus.
 - `show` menerima beberapa commit sekaligus (`--json` jadi list).

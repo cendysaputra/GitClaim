@@ -157,6 +157,7 @@ Supaya commit berikutnya tidak membawa atribusi AI lagi, pasang hook `commit-msg
 gitclaim hook install     # --force kalau sudah ada hook lain (disimpan jadi .bak)
 gitclaim hook install --mode check   # tolak commit-nya, bukan dibersihkan otomatis
 gitclaim hook status      # --json untuk script
+gitclaim hook show        # lihat isi hook tanpa memasangnya
 gitclaim hook uninstall   # hook lama dari .bak dikembalikan
 ```
 
