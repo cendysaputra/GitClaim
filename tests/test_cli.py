@@ -746,3 +746,12 @@ def test_restore_dry_run_json(repo, capsys):
     main_ref = next(r for r in data["refs"] if r["ref"] == "refs/heads/main")
     assert main_ref["now"] != main_ref["backup"]
     assert main(["restore", "--json"]) == 2
+
+
+def test_backup_show_json(repo, capsys):
+    assert main(["backup", "create"]) == 0
+    [ts] = backup.list_backups()
+    capsys.readouterr()
+    assert main(["backup", "show", ts, "--json"]) == 0
+    refs = json.loads(capsys.readouterr().out)
+    assert refs["refs/heads/main"] == sh("git", "rev-parse", "main", cwd=repo)

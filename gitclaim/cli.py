@@ -710,6 +710,9 @@ def backup_create(args: argparse.Namespace) -> int:
 def backup_show(args: argparse.Namespace) -> int:
     if args.backup not in backup.list_backups():
         return die(f"Backup '{args.backup}' tidak ada.")
+    if args.json:
+        print(json.dumps(backup.saved_refs(args.backup), indent=2))
+        return 0
     for ref, sha in backup.saved_refs(args.backup).items():
         print(f"{sha[:12]}  {ref}")
     return 0
@@ -929,6 +932,7 @@ def build_parser() -> argparse.ArgumentParser:
     bsub.add_parser("create", help="buat backup sekarang tanpa rewrite")
     bs = bsub.add_parser("show", help="daftar ref di satu backup")
     bs.add_argument("backup", help="timestamp backup")
+    bs.add_argument("--json", action="store_true", help="output dalam format JSON")
     bv = bsub.add_parser("verify", help="cek bundle dan commit di backup masih utuh")
     bv.add_argument("backup", nargs="?", help="timestamp backup (default: semua)")
     bp = bsub.add_parser("prune", help="hapus backup lama")
