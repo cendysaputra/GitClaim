@@ -103,3 +103,11 @@ def test_absolute_pattern_paths_are_kept(tmp_path, monkeypatch):
     absolute = str((tmp_path / "abs.toml").resolve())
     (tmp_path / ".gitclaim.toml").write_text(f"patterns = [{absolute!r}]\n")
     assert config.load(tmp_path).values["patterns"] == [absolute]
+
+
+def test_init_does_not_overwrite(tmp_path):
+    path = tmp_path / "sub" / "config.toml"
+    assert config.init(path)
+    path.write_text('name = "Mine"\n')
+    assert not config.init(path)
+    assert path.read_text() == 'name = "Mine"\n'
