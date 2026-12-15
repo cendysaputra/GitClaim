@@ -42,6 +42,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `config get KEY` untuk membaca satu nilai config dari script.
 - `patterns --match -` mengecek banyak baris dari stdin sekaligus.
 - `show` menerima beberapa commit sekaligus (`--json` jadi list).
+- `--since`/`--until` menerima `today`, `yesterday`, `hari-ini`, dan `kemarin`.
 - `scan --json` dan `--format csv` memuat tanggal commit/tag (UTC).
 - Pola baru: opencode, Crush, Warp Agent, Qwen Code, v0, Codegen, Mentat, JetBrains Junie, Augment Code, dan baris atribusi Windsurf, Cline, Roo Code, Kilo Code, Tabnine, Kiro, goose, Cody, Trae.
 - Contoh CI: `examples/github-actions.yml` dan `examples/gitlab-ci.yml` untuk mengecek pull/merge request.

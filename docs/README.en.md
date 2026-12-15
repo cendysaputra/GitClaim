@@ -43,7 +43,7 @@ Common options:
 | Option | Meaning |
 | --- | --- |
 | `--range main~20..main` | limit the commits (default: all local branches and tags); repeat it for several branches |
-| `--since 2026-01-01` | only commits/tags from that date (or an age: `30d`, `2w`, `12h`, `1y`); older history keeps its hashes |
+| `--since 2026-01-01` | only commits/tags from that date (or an age: `30d`, `2w`, `12h`, `1y`, or `today`/`yesterday`); older history keeps its hashes |
 | `--until 2026-06-30` | only commits/tags up to that date; a plain date means the end of that day |
 | `--only claude,copilot`, `--exclude devin` | limit the AI tools (see `gitclaim patterns`) |
 | `--identities-only` / `--messages-only` | only fix authors, or only clean messages |
