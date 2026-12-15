@@ -844,7 +844,14 @@ def cmd_push(args: argparse.Namespace) -> int:
     if not confirm("", args.yes):
         print("Batal.")
         return 1
-    git("push", "--force-with-lease", args.remote, *branches)
+    try:
+        git("push", "--force-with-lease", args.remote, *branches)
+    except GitError as e:
+        if "stale info" not in str(e):
+            raise
+        return die(f"Remote {args.remote} sudah berubah sejak fetch terakhir, jadi push dibatalkan supaya "
+                   f"commit orang lain tidak tertimpa. Jalankan git fetch {args.remote}, cek perubahannya, "
+                   "lalu putuskan sebelum push lagi.")
     if args.tags:
         git("push", "--force", args.remote, "--tags")
     print(c("32", "✓ Push selesai."))

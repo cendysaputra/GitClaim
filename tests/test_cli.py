@@ -804,7 +804,8 @@ def test_push_dry_run_labels_each_ref(repo, remote, capsys):
     assert "refs/heads/main:refs/heads/main  (ditimpa)" in capsys.readouterr().out
 
 
-def test_push_dry_run_reports_a_stale_lease(repo, remote, tmp_path_factory, capsys):
+def make_lease_stale(repo, remote, tmp_path_factory):
+    """Remote maju dari clone lain, tapi origin/main di repo masih menunjuk commit lama."""
     other = tmp_path_factory.mktemp("other") / "clone"
     sh("git", "clone", "-q", "-b", "main", str(remote), str(other), cwd=repo)
     sh("git", "config", "user.name", "Sari", cwd=other)
@@ -813,6 +814,11 @@ def test_push_dry_run_reports_a_stale_lease(repo, remote, tmp_path_factory, caps
     sh("git", "push", "-q", "origin", "main", cwd=other)
     sh("git", "fetch", "-q", "origin", cwd=repo)
     sh("git", "update-ref", "refs/remotes/origin/main", "main", cwd=repo)
+    return sh("git", "rev-parse", "main", cwd=remote)
+
+
+def test_push_dry_run_reports_a_stale_lease(repo, remote, tmp_path_factory, capsys):
+    make_lease_stale(repo, remote, tmp_path_factory)
     assert main(["rewrite", "--yes"]) == 0
     capsys.readouterr()
     assert main(["push", "--dry-run"]) == 1
@@ -833,3 +839,12 @@ def test_push_dry_run_json(repo, remote, capsys):
 def test_push_json_needs_dry_run(repo, remote, capsys):
     assert main(["push", "--json", "--yes"]) == 2
     assert "--dry-run" in capsys.readouterr().err
+
+
+def test_push_refuses_to_overwrite_newer_remote_commits(repo, remote, tmp_path_factory, capsys):
+    theirs = make_lease_stale(repo, remote, tmp_path_factory)
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["push", "--yes"]) == 2
+    assert "sudah berubah sejak fetch terakhir" in capsys.readouterr().err
+    assert sh("git", "rev-parse", "main", cwd=remote) == theirs
