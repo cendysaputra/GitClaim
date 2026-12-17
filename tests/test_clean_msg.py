@@ -1,5 +1,8 @@
 """clean-msg dengan file yang tidak biasa: tidak ada, bukan UTF-8, atau lewat stdin."""
 
+import subprocess
+import sys
+
 from gitclaim.cli import main
 
 
@@ -43,9 +46,6 @@ def test_check_reports_a_latin1_message_without_touching_it(tmp_path, capsys):
 
 
 def test_stdin_message_that_is_not_utf8_passes_through(repo):
-    import subprocess
-    import sys
-
     p = subprocess.run([sys.executable, "-m", "gitclaim", "--no-config", "clean-msg", "-"],
                        input=b"Caf\xe9\n\n" + TRAILER, capture_output=True, check=False)
     assert p.returncode == 0, p.stderr
