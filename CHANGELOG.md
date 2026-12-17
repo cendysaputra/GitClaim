@@ -70,6 +70,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `rewrite` mengecek git-filter-repo dan versi git sebelum minta konfirmasi, bukan sesudah kamu menjawab "ya".
+- `restore` menolak jalan saat merge, rebase, atau cherry-pick belum selesai; bisect yang belum selesai diarahkan ke `git bisect reset` (bukan `--abort` yang tidak ada).
+- Path pola di config yang memakai `~/` mengarah ke folder home, dan path absolut dipakai persis seperti ditulis.
+- Objek yang hilang saat membaca commit dilaporkan sebagai error git yang jelas, bukan `IndexError`.
 - Hook dipasang di folder yang benar kalau `core.hooksPath` memakai `~/` (sebelumnya jadi folder bernama `~` di dalam repo).
 - `.mailmap` yang bukan UTF-8 bisa dibaca; `mailmap --write` hanya menambah baris di akhir tanpa mengubah isi lama, CRLF, atau komentar.
 - `mailmap --check` mengenali entri yang sudah ada walaupun spasi, huruf besar/kecil email, atau komentarnya beda, dan entri tanpa nama commit.
