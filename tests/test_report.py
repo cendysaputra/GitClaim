@@ -4,8 +4,18 @@ import io
 import pytest
 
 from gitclaim.detect import Change, Meta, Reason
-from gitclaim.gitutil import Commit
-from gitclaim.report import CSV_FIELDS, human_size, iso_date, message_diff, subject, summarize, terminal_safe, write_csv
+from gitclaim.gitutil import Commit, TagObj
+from gitclaim.report import (
+    CSV_FIELDS,
+    human_size,
+    iso_date,
+    markdown_report,
+    message_diff,
+    subject,
+    summarize,
+    terminal_safe,
+    write_csv,
+)
 
 
 def test_iso_date_is_utc_with_z():
@@ -92,3 +102,16 @@ def test_terminal_safe_keeps_text_and_replaces_control_characters():
 def test_terminal_safe_covers_c1_controls_and_delete():
     assert terminal_safe("a\x9b31mb\x7fc\rd") == "a�31mb�c�d"
     assert terminal_safe("baris 1\nbaris 2") == "baris 1\nbaris 2"
+
+
+@pytest.mark.parametrize(("name", "shown"), [
+    ("v1&<x>", "`v1&<x>`"),
+    ("a|b", "`a\\|b`"),
+    ("we`ird", "`` we`ird ``"),
+])
+def test_markdown_tag_names_are_shown_verbatim_in_code(name, shown):
+    tag = TagObj(name, "a" * 40, "Claude", "noreply@anthropic.com", "release\n", False, 0)
+    change = Change(Meta("Claude", "noreply@anthropic.com", "", "", "release\n"),
+                    [Reason("tagger", "claude", "Claude <noreply@anthropic.com>")])
+    out = markdown_report([], [], [(tag, change)])
+    assert f"| tag {shown} |" in out
