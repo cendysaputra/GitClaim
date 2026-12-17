@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from gitclaim.detect import Meta, PatternError, Rules, clean_message, transform, transform_tag
@@ -188,8 +190,6 @@ def test_restrict_rejects_unknown_tool():
 
 
 def test_identities_only_and_messages_only():
-    from dataclasses import replace
-
     rules = Rules.load()
     meta = Meta("Claude", "noreply@anthropic.com", "Claude", "noreply@anthropic.com",
                 "feat: x\n\nCo-authored-by: Claude <noreply@anthropic.com>\n")
