@@ -80,6 +80,8 @@ def read_file(path: Path) -> dict[str, Any]:
 
 def _pattern_path(config_file: Path, value: str) -> str:
     """Path pola: ~ ke folder home, path relatif dihitung dari folder file config-nya."""
+    if Path(value).is_absolute():
+        return value  # ditulis apa adanya, termasuk garis miring biasa di Windows
     p = Path(value).expanduser()
     return str(p if p.is_absolute() else (config_file.parent / p).resolve())
 
