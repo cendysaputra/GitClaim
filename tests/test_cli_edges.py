@@ -406,3 +406,16 @@ def test_push_does_not_print_a_token_from_the_remote_url(repo, remote, capsys):
     main(["push", "--dry-run"])
     out = capsys.readouterr().out
     assert "ghp_rahasia" not in out
+
+
+@pytest.mark.parametrize("rev", ["mian", "main..mian", "mian...main", "^mian"])
+def test_unknown_range_is_explained(repo, capsys, rev):
+    assert main(["scan", "--range", rev]) == 2
+    err = capsys.readouterr().err
+    assert "'mian' bukan commit, branch, atau tag" in err
+    assert "fatal:" not in err
+
+
+@pytest.mark.parametrize("rev", ["main", "HEAD~2..main", "HEAD~2..", "v1...main"])
+def test_valid_ranges_still_work(repo, rev):
+    assert main(["scan", "--range", rev]) == 0
