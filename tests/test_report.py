@@ -1,12 +1,23 @@
 import csv
 import io
 
-from gitclaim.report import CSV_FIELDS, iso_date, message_diff, write_csv
+import pytest
+
+from gitclaim.report import CSV_FIELDS, human_size, iso_date, message_diff, write_csv
 
 
 def test_iso_date_is_utc_with_z():
     assert iso_date(0) == "1970-01-01T00:00:00Z"
     assert iso_date(1704067200) == "2024-01-01T00:00:00Z"
+
+
+@pytest.mark.parametrize(("n", "text"), [
+    (0, "0 B"), (512, "512 B"), (1023, "1023 B"), (1024, "1.0 KB"), (1536, "1.5 KB"),
+    (34 * 1024, "34 KB"), (1023 * 1024, "1023 KB"), (1024**2, "1.0 MB"), (int(2.1 * 1024**2), "2.1 MB"),
+    (3 * 1024**3, "3.0 GB"), (20 * 1024**3, "20 GB"),
+])
+def test_human_size(n, text):
+    assert human_size(n) == text
 
 
 def test_message_diff_shows_only_the_changed_lines_with_context():

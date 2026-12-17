@@ -54,6 +54,16 @@ def iso_date(timestamp: int) -> str:
     return datetime.fromtimestamp(timestamp, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def human_size(n: int) -> str:
+    """Ukuran file yang mudah dibaca: 512 B, 1.5 KB, 34 KB, 2.1 MB."""
+    size = float(n)
+    for unit in ("B", "KB", "MB"):
+        if size < 1024:
+            return f"{n} B" if unit == "B" else f"{size:.1f} {unit}" if size < 10 else f"{size:.0f} {unit}"
+        size /= 1024
+    return f"{size:.1f} GB" if size < 10 else f"{size:.0f} GB"
+
+
 def scan_items(hits: CommitHits, tag_hits: TagHits) -> list[dict[str, object]]:
     """Hasil scan sebagai list dict (dipakai --json)."""
     return [
