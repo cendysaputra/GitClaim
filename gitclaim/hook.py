@@ -12,7 +12,8 @@ MARKER = "# gitclaim commit-msg hook"
 
 
 def hooks_dir() -> Path:
-    custom = git_text("config", "--get", "core.hooksPath", check=False)
+    # --type=path: git sendiri mengembangkan ~/ dan ~user/ di core.hooksPath
+    custom = git_text("config", "--type=path", "--get", "core.hooksPath", check=False)
     if custom:
         path = Path(custom)
         return path if path.is_absolute() else Path(git_text("rev-parse", "--show-toplevel")) / path
