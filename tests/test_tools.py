@@ -15,6 +15,19 @@ def test_opencode_is_recognised():
     assert RULES.tool_of('Open Code', 'dev@opencode.example') is None
 
 
+def test_claude_code_footer_is_credited_to_claude():
+    for footer in ("🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+                   "🤖 Generated with [Claude Code](https://claude.ai/code)",
+                   "Generated with [Claude Code](https://claude.com/claude-code)",
+                   "🤖 Generated with Claude Code", "Generated with Claude Code."):
+        cleaned, reasons = clean_message(f"fix: x\n\n{footer}\n", RULES)
+        assert cleaned == "fix: x\n", footer
+        assert [r.tool for r in reasons] == ["claude"], footer
+    assert clean_message("docs: x\n\nGenerated with Claude Code and reviewed by hand.\n", RULES)[1] == []
+    other = clean_message("fix: x\n\n🤖 Generated with [Some Agent](https://example.com)\n", RULES)[1]
+    assert [r.tool for r in other] == ["umum"]
+
+
 def test_crush_is_recognised():
     assert RULES.tool_of('Crush', 'crush@charm.land') == 'crush'
     msg = 'fix: y\n\n💘 Generated with Crush\n\nCo-Authored-By: Crush <crush@charm.land>\n'
