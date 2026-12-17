@@ -78,6 +78,12 @@ def read_file(path: Path) -> dict[str, Any]:
     return data
 
 
+def _pattern_path(config_file: Path, value: str) -> str:
+    """Path pola: ~ ke folder home, path relatif dihitung dari folder file config-nya."""
+    p = Path(value).expanduser()
+    return str(p if p.is_absolute() else (config_file.parent / p).resolve())
+
+
 def load(repo_root: str | Path | None) -> Config:
     """Gabungkan config user lalu config repo (repo menang kalau key-nya sama)."""
     cfg = Config()
@@ -89,8 +95,7 @@ def load(repo_root: str | Path | None) -> Config:
             continue
         for key, value in read_file(path).items():
             if key == "patterns":
-                # path pola relatif terhadap file config-nya
-                value = [str((path.parent / p).resolve()) if not Path(p).is_absolute() else p for p in value]
+                value = [_pattern_path(path, p) for p in value]
             cfg.values[key] = value
             cfg.sources[key] = path
     return cfg
