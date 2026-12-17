@@ -35,6 +35,20 @@ def test_foreign_hook_is_kept_unless_forced(empty_repo):
     assert path.read_text() == "#!/bin/sh\necho mine\n"
 
 
+def test_second_forced_install_never_overwrites_an_older_backup(empty_repo, capsys):
+    path = hook.hooks_dir() / "commit-msg"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("#!/bin/sh\necho first\n")
+    hook.install(force=True)
+    path.write_text("#!/bin/sh\necho second\n")
+    assert main(["hook", "install", "--force"]) == 0
+    assert "commit-msg.bak.1" in capsys.readouterr().out
+    assert (path.parent / "commit-msg.bak").read_text() == "#!/bin/sh\necho first\n"
+    assert (path.parent / "commit-msg.bak.1").read_text() == "#!/bin/sh\necho second\n"
+    hook.uninstall()
+    assert path.read_text() == "#!/bin/sh\necho first\n"
+
+
 def test_core_hooks_path_is_respected(empty_repo):
     sh("git", "config", "core.hooksPath", ".githooks", cwd=empty_repo)
     assert hook.install() == empty_repo / ".githooks" / "commit-msg"
