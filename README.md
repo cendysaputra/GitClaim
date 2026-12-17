@@ -218,6 +218,8 @@ eval "$(gitclaim completion zsh)"    # atau di ~/.zshrc
 gitclaim completion fish > ~/.config/fish/completions/gitclaim.fish
 ```
 
+Selain perintah dan opsi, nama backup ikut dilengkapi di `restore` dan `backup show|verify|drop`.
+
 ## Config
 
 Opsi yang sering dipakai bisa disimpan di file TOML, supaya tidak perlu diketik ulang:

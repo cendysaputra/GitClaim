@@ -76,7 +76,8 @@ Other commands: `scan --summary|--format json|markdown|csv|--output FILE|--check
 `hook install [--mode clean|check]|uninstall|status [--json]|show`, `clean-msg [--check|--diff] FILE`, `config show [--json]|get KEY|path|init`,
 `patterns [--json|--tools] [--match TEXT]`,
 `gitclaim completion bash|zsh|fish` (add `eval "$(gitclaim completion bash)"` to `~/.bashrc`;
-for fish, write it to `~/.config/fish/completions/gitclaim.fish`).
+for fish, write it to `~/.config/fish/completions/gitclaim.fish`; backup names are completed
+after `restore` and `backup show|verify|drop`).
 
 CI examples that check every pull/merge request: [GitHub Actions](../examples/github-actions.yml),
 [GitLab CI](../examples/gitlab-ci.yml).
