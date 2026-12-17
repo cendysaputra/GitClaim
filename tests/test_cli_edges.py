@@ -1,12 +1,15 @@
 """Jalur jarang: repo bersih, identitas kosong, batal, restore yang salah."""
-
 import io
+import json
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
+from gitclaim import backup, hook
 from gitclaim.cli import main
+from gitclaim.push import redact_url
 
 from .helpers import commit, sh
 
@@ -51,8 +54,6 @@ def test_restore_unknown_backup_and_dirty_tree(repo, capsys):
 
 
 def test_hook_install_refuses_a_foreign_hook(repo, capsys):
-    from gitclaim import hook
-
     path = hook.hooks_dir() / "commit-msg"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("#!/bin/sh\nexit 0\n")
@@ -67,7 +68,6 @@ def test_backup_list_and_drop_cancelled(repo, monkeypatch, capsys):
     assert main(["backup", "list"]) == 0
     assert "Belum ada backup." in capsys.readouterr().out
     assert main(["rewrite", "--yes"]) == 0
-    from gitclaim import backup
 
     [ts] = backup.list_backups()
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
@@ -116,10 +116,6 @@ def test_no_config_ignores_config_files(repo, capsys):
 
 
 def test_hook_status_warns_about_a_deleted_python(repo, capsys):
-    from pathlib import Path
-
-    from gitclaim import hook
-
     path = hook.install()
     path.write_text(path.read_text().replace(Path(sys.executable).as_posix(), "/nonexistent/python"))
     assert main(["hook", "status"]) == 0
@@ -137,8 +133,6 @@ def test_restore_list_matches_backup_list(repo, capsys):
 
 
 def test_backup_verify_reports_each_backup(repo, capsys):
-    from gitclaim import backup
-
     assert main(["backup", "verify"]) == 0
     assert "Belum ada backup." in capsys.readouterr().out
     good = backup.create()
@@ -154,8 +148,6 @@ def test_backup_verify_reports_each_backup(repo, capsys):
 
 
 def test_scan_output_writes_the_report_to_a_file(repo, tmp_path, capsys):
-    import json
-
     target = tmp_path / "laporan.json"
     assert main(["--color", "always", "scan", "--format", "json", "-o", str(target)]) == 0
     captured = capsys.readouterr()
@@ -187,8 +179,6 @@ def test_show_explains_one_commit(repo, capsys):
 
 
 def test_show_json_and_unknown_rev(repo, capsys):
-    import json
-
     assert main(["show", "--json", "HEAD"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data["changed"] and data["tools"] == ["umum"]
@@ -207,8 +197,6 @@ def test_patterns_tools_lists_names_only(capsys):
 
 
 def test_second_rewrite_is_a_no_op(repo, capsys):
-    from gitclaim import backup
-
     assert main(["rewrite", "--yes"]) == 0
     head = sh("git", "rev-parse", "HEAD", cwd=repo)
     backups = backup.list_backups()
@@ -220,8 +208,6 @@ def test_second_rewrite_is_a_no_op(repo, capsys):
 
 
 def test_rewrite_dry_run_json_plan(repo, capsys):
-    import json
-
     head = sh("git", "rev-parse", "HEAD", cwd=repo)
     assert main(["rewrite", "--dry-run", "--json"]) == 0
     plan = json.loads(capsys.readouterr().out)
@@ -260,8 +246,6 @@ def test_patterns_match_stdin_without_hits(capsys, monkeypatch):
 
 
 def test_show_takes_several_commits(repo, capsys):
-    import json
-
     assert main(["show", "HEAD~3", "HEAD~4"]) == 0
     out = capsys.readouterr().out
     assert "feat: b" in out and "Tidak ada jejak AI" in out
@@ -277,10 +261,6 @@ def test_show_without_traces_has_no_rewrite_hint(repo, capsys):
 
 
 def test_backup_verify_json(repo, capsys):
-    import json
-
-    from gitclaim import backup
-
     assert main(["backup", "verify", "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == {}
     good = backup.create()
@@ -321,8 +301,6 @@ def test_show_keeps_escape_sequences_out_of_the_diff(repo, capsys):
 
 
 def test_json_output_keeps_the_original_text(repo, capsys):
-    import json
-
     commit(repo, "esc4.txt", "judul \x1b[31m\n\nCo-authored-by: Claude <noreply@anthropic.com>")
     capsys.readouterr()
     assert main(["scan", "--json"]) == 0
@@ -332,8 +310,6 @@ def test_json_output_keeps_the_original_text(repo, capsys):
 
 @pytest.mark.skipif(sys.platform == "win32", reason="pipe yang ditutup berperilaku lain di Windows")
 def test_closed_pipe_does_not_print_a_traceback(repo):
-    import subprocess
-
     proc = subprocess.Popen([sys.executable, "-m", "gitclaim", "--no-config", "patterns", "--json"],
                             cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     proc.stdout.close()  # pembaca berhenti sebelum output pertama, seperti `| head -0`
@@ -393,8 +369,6 @@ def test_unfinished_bisect_points_to_bisect_reset(repo, capsys):
     ("ssh://git@example.com/r.git", "ssh://git@example.com/r.git"),
 ])
 def test_redact_url(url, shown):
-    from gitclaim.push import redact_url
-
     assert redact_url(url) == shown
 
 
