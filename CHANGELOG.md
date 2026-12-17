@@ -80,6 +80,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `push --branch X` menolak branch yang tidak ada secara lokal dan menyebut branch yang ada.
 - Menjalankan gitclaim di luar repo git sekarang memberi pesan jelas, bukan error mentah dari git.
 - `--only` dan `--exclude` yang tidak menyisakan satu tool pun sekarang ditolak dengan pesan jelas.
+- Footer `🤖 Generated with [Claude Code](...)` sekarang dicatat sebagai `claude`, bukan `umum`, jadi `--only claude` dan `--exclude claude` berlaku untuknya. Bentuk tanpa tautan (`Generated with Claude Code`) juga dikenali.
+- `hook install` menulis path Python dengan kutip tunggal, jadi `$` atau backtick di path tidak dijalankan shell.
+- `hook install --force` tidak lagi menimpa cadangan `.bak` yang lama; hook berikutnya disimpan sebagai `.bak.1`, `.bak.2`, dan seterusnya.
+- `config show` setelah `config init` tidak lagi bilang "tidak ada config"; sekarang menunjuk file yang belum punya key aktif.
 - `backup list` menulis ukuran bundle kecil dalam byte (dulu `0 KB`), dan yang besar dalam MB.
 - `--range` dengan nama branch, tag, atau commit yang salah ketik dijawab dengan pesan yang jelas, bukan error mentah dari git.
 - HEAD yang detached ikut dipindah ke commit hasil rewrite; sebelumnya tertinggal di commit lama yang masih ada jejak AI-nya.
