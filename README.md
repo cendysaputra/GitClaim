@@ -81,6 +81,8 @@ pipx install git+https://github.com/cendysaputra/GitClaim
 
 ## Pakai
 
+Daftar lengkap perintah dan opsinya ada di [docs/commands.md](docs/commands.md).
+
 ```bash
 gitclaim scan                 # lapor saja, read-only
 gitclaim rewrite --dry-run    # tampilkan before/after (--json untuk script)
