@@ -852,6 +852,11 @@ def cmd_push(args: argparse.Namespace) -> int:
         branches = args.branch or [current_branch()]
     if not all(branches):
         return die("HEAD tidak di branch. Pakai --branch atau --all.")
+    local = [r.removeprefix("refs/heads/") for r in local_refs() if r.startswith("refs/heads/")]
+    unknown = [b for b in branches if b not in local]
+    if unknown:
+        return die(f"Branch lokal tidak ada: {', '.join(unknown)}. "
+                   f"Branch yang ada: {', '.join(local) or '(belum ada)'}")
     remotes = git_text("remote").split()
     if args.remote not in remotes:
         return die(f"Remote '{args.remote}' tidak ada. Remote yang ada: {', '.join(remotes) or '(belum ada)'}")
