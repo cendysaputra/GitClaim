@@ -66,3 +66,22 @@ def test_readme_mentions_every_pre_commit_hook():
         readme = (root / doc).read_text("utf-8")
         missing = [i for i in ids if f"`{i}`" not in readme and f"id: {i}" not in readme]
         assert not missing, (doc, missing)
+
+
+def test_command_reference_lists_every_command_and_option():
+    import argparse
+
+    from gitclaim.completion import _subparsers
+
+    reference = (Path(__file__).resolve().parents[1] / "docs" / "commands.md").read_text("utf-8")
+    missing = []
+    for name, sub in _subparsers(build_parser()).items():
+        if f"## `{name}`" not in reference:
+            missing.append(name)
+        parsers = [sub, *_subparsers(sub).values()]
+        for parser in parsers:
+            for action in parser._actions:
+                if isinstance(action, argparse._HelpAction | argparse._SubParsersAction):
+                    continue
+                missing += [f"{name} {opt}" for opt in action.option_strings if f"`{opt}`" not in reference]
+    assert not missing, f"Tambahkan ke docs/commands.md: {missing}"

@@ -1,0 +1,198 @@
+# Referensi perintah
+
+Daftar lengkap perintah dan opsi `gitclaim`. Ringkasan dan contoh pemakaian ada di
+[README](../README.md); `gitclaim <perintah> --help` menampilkan teks yang sama di terminal.
+
+## Opsi global
+
+Ditulis sebelum nama perintah, mis. `gitclaim --no-config scan`.
+
+| Opsi | Keterangan |
+| --- | --- |
+| `--version` | tampilkan versi gitclaim lalu keluar |
+| `--no-config` | abaikan .gitclaim.toml dan config user |
+| `--color` `{auto,always,never}` | warna output (default auto: hanya di terminal, NO_COLOR dihormati) |
+
+## Opsi deteksi
+
+Dipakai bersama oleh perintah yang membaca pola atau history: `scan`, `show`, `rewrite`, `mailmap`,
+`clean-msg`, `doctor`, dan `patterns`.
+
+| Opsi | Keterangan |
+| --- | --- |
+| `--patterns` `PATTERNS` | file .toml pola tambahan (bisa berkali-kali) |
+| `--include-bots` | ikut proses bot non-AI (dependabot, github-actions, dll) |
+| `--only` `TOOL` | hanya proses tool ini (koma atau berkali-kali), mis. --only claude,copilot |
+| `--exclude` `TOOL` | lewati tool ini |
+| `--range` `REV` | batasi ke rev-range (mis. main~20..main) atau ke branch tertentu; nama branch boleh berkali-kali, mis. --range main --range dev (default: semua branch & tag lokal) |
+| `--since` `TANGGAL` | hanya commit/tag sejak tanggal ini: ISO 8601 (2026-01-31), @unix, umur relatif (12h, 30d, 2w, 1y), atau today/yesterday |
+| `--until` `TANGGAL` | hanya commit/tag sampai tanggal ini (inklusif); tanggal tanpa jam berarti sampai akhir hari itu |
+| `--no-tags` | jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru) |
+| `--identities-only` | hanya ganti author/committer/tagger AI, pesan commit tidak disentuh |
+| `--messages-only` | hanya bersihkan pesan (trailer, baris, prefix), identitas tidak diganti |
+| `--name` `NAME` | nama pengganti (default: git config user.name) |
+| `--email` `EMAIL` | email pengganti (default: git config user.email) |
+
+## `scan`
+
+Lapor commit yang ada jejak AI (read-only).
+
+Menerima [opsi deteksi](#opsi-deteksi).
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `--format` `{text,json,markdown,csv}` | format output |
+| `--json` | sama dengan --format json |
+| `--summary` | ringkasan per tool AI saja |
+| `--check` | exit code 1 kalau ada jejak AI (untuk CI) |
+| `-o`, `--output` `FILE` | tulis laporan ke file, bukan ke layar |
+| `-q`, `--quiet` | tanpa output; pakai bersama --check |
+
+## `show`
+
+Tampilkan perubahan untuk satu commit (read-only).
+
+Menerima [opsi deteksi](#opsi-deteksi).
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `REV` | commit yang dicek, boleh lebih dari satu (default: HEAD) |
+| `--json` | output dalam format JSON |
+
+## `rewrite`
+
+Rewrite history lokal (dengan backup).
+
+Menerima [opsi deteksi](#opsi-deteksi).
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `--dry-run` | tampilkan perubahan saja |
+| `--json` | rencana --dry-run dalam format JSON |
+| `--summary` | ringkasan per tool, bukan daftar per commit |
+| `-y`, `--yes` | lewati konfirmasi |
+
+## `restore`
+
+Kembalikan refs dari backup.
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `BACKUP` | timestamp backup (default: terbaru) |
+| `--list` | daftar backup yang ada lalu keluar |
+| `--dry-run` | tampilkan ref yang akan berubah tanpa mengubahnya |
+| `--json` | rencana --dry-run dalam format JSON |
+
+## `mailmap`
+
+Buat .mailmap (tanpa rewrite history).
+
+Menerima [opsi deteksi](#opsi-deteksi).
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `--write` | tulis/tambahkan ke .mailmap di root repo |
+| `--check` | exit 1 kalau ada identitas AI yang belum dipetakan |
+| `--json` | identitas AI dan pemetaannya dalam format JSON |
+
+## `clean-msg`
+
+Bersihkan satu pesan commit (file atau - untuk stdin).
+
+Menerima [opsi deteksi](#opsi-deteksi).
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `FILE` | file pesan commit, mis. .git/COMMIT_EDITMSG, atau - untuk stdin |
+| `--check` | jangan ubah file, exit 1 kalau ada jejak AI |
+| `--diff` | tampilkan baris yang akan dihapus tanpa mengubah file |
+
+## `hook`
+
+Pasang/lepas hook commit-msg untuk commit baru.
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `install`, `uninstall`, `status`, `show` | show: cetak isi hook yang akan dipasang tanpa memasangnya |
+| `--mode` `{check,clean}` | clean: bersihkan pesan otomatis (default); check: tolak commit-nya |
+| `--force` | ganti hook commit-msg lain (disimpan sebagai .bak) |
+| `--json` | status dalam format JSON |
+
+## `doctor`
+
+Cek apakah lingkungan siap untuk rewrite.
+
+Menerima [opsi deteksi](#opsi-deteksi).
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `--json` | output dalam format JSON |
+| `-q`, `--quiet` | hanya tampilkan masalah dan peringatan |
+
+## `patterns`
+
+Tampilkan pola deteksi yang aktif.
+
+Menerima [opsi deteksi](#opsi-deteksi).
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `--json` | output dalam format JSON |
+| `--tools` | nama tool saja, satu per baris (untuk script) |
+| `--match` `TEKS` | cek apakah identitas ('Nama <email>'), trailer, atau baris pesan cocok dengan pola; - untuk banyak baris dari stdin |
+
+## `config`
+
+Lihat atau buat file config.
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `show`, `get`, `path`, `init` |  |
+| `KEY` | key untuk `config get` |
+| `--user` | init di config user, bukan repo |
+| `--json` | show dalam format JSON |
+
+## `backup`
+
+Kelola backup (list, create, show, verify, prune, drop).
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `list` | aksi |
+| `list` `--json` | output dalam format JSON |
+| `create` | aksi |
+| `show` | aksi |
+| `show` `BACKUP` | timestamp backup |
+| `show` `--json` | output dalam format JSON |
+| `verify` | aksi |
+| `verify` `BACKUP` | timestamp backup (default: semua) |
+| `verify` `--json` | masalah per backup dalam format JSON |
+| `prune` | aksi |
+| `prune` `--keep` `KEEP` | jumlah backup terbaru yang disisakan (default 3) |
+| `prune` `--dry-run` | tampilkan backup yang akan dihapus saja |
+| `prune` `--older-than` `TANGGAL` | hanya hapus backup yang lebih tua dari ini (mis. 30d atau 2026-01-01) |
+| `drop` | aksi |
+| `drop` `BACKUP` | timestamp backup |
+| `drop` `-y`, `--yes` | lewati konfirmasi |
+
+## `completion`
+
+Cetak script tab-completion shell.
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `bash`, `zsh`, `fish` | shell tujuan |
+
+## `push`
+
+Force-push hasil rewrite.
+
+| Argumen / opsi | Keterangan |
+| --- | --- |
+| `--remote` `REMOTE` | remote tujuan (default: origin) |
+| `--branch` `BRANCH` | branch yang di-push (default: branch aktif) |
+| `--all` | push semua branch lokal |
+| `--dry-run` | cek push tanpa benar-benar mengirim |
+| `--tags` | ikut force-push semua tag |
+| `--json` | hasil --dry-run dalam format JSON |
+| `-y`, `--yes` | lewati konfirmasi |
