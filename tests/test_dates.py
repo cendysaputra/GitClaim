@@ -1,3 +1,6 @@
+import os
+import time
+
 import pytest
 
 from gitclaim.dates import ago, parse_since, parse_until
@@ -13,9 +16,6 @@ def test_unix_timestamp():
 
 
 def test_naive_date_uses_local_time(monkeypatch):
-    import os
-    import time
-
     if not hasattr(time, "tzset"):
         pytest.skip("tzset tidak ada di Windows")
     monkeypatch.setenv("TZ", "UTC")
@@ -41,14 +41,10 @@ def test_relative_dates(value, ago):
 
 
 def test_relative_date_defaults_to_now():
-    import time
-
     assert abs(parse_since("1d") - (time.time() - 86400)) < 5
 
 
 def test_until_plain_date_covers_whole_day(monkeypatch):
-    import time
-
     if not hasattr(time, "tzset"):
         pytest.skip("tzset tidak ada di Windows")
     monkeypatch.setenv("TZ", "UTC")
@@ -73,8 +69,6 @@ def test_until_rejects_garbage():
 
 @pytest.fixture
 def utc(monkeypatch):
-    import time
-
     if not hasattr(time, "tzset"):
         pytest.skip("tzset tidak ada di Windows")
     monkeypatch.setenv("TZ", "UTC")
