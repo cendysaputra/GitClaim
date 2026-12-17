@@ -15,7 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import IO
 
-from gitclaim import __version__, backup, completion, doctor, hook, mailmap, rewrite
+from gitclaim import __version__, backup, completion, doctor, hook, mailmap, message, rewrite
 from gitclaim import config as cfgmod
 from gitclaim.dates import ago, parse_since, parse_until
 from gitclaim.detect import (
@@ -568,57 +568,20 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
     return 0
 
 
-AUTO_COMMENT_CHARS = "#;@!$%^&|:"  # kandidat git untuk core.commentChar=auto
-
-
-def scissors_re() -> re.Pattern[str]:
-    """Garis gunting `git commit -v`, dengan karakter komentar dari core.commentString/commentChar."""
-    char = config("core.commentString") or config("core.commentChar") or "#"
-    prefix = f"[{re.escape(AUTO_COMMENT_CHARS)}]" if char == "auto" else re.escape(char)
-    return re.compile(rf"^{prefix} -+ >8 -+\r?$", re.MULTILINE)
-
-
 def read_message_file(path: Path) -> str:
-    """Isi file pesan commit; file yang tidak bisa dibaca jadi error yang jelas, bukan traceback.
-
-    Repo dengan i18n.commitEncoding lain (mis. latin-1) menulis pesan yang bukan UTF-8. Byte seperti
-    itu dibawa apa adanya (surrogateescape) supaya file yang ditulis ulang tetap sama persis.
-    """
+    """Isi file pesan commit; file yang tidak bisa dibaca jadi error yang jelas, bukan traceback."""
     try:
-        return path.read_bytes().decode("utf-8", errors="surrogateescape")
+        return message.read_file(path)
     except OSError as e:
         raise CliError(f"Tidak bisa membaca {path}: {e.strerror}") from None
 
 
-def write_message_file(path: Path, text: str) -> None:
-    path.write_bytes(text.encode("utf-8", errors="surrogateescape"))
-
-
-def read_message_stdin() -> str:
-    """Pesan dari stdin, dibaca sebagai byte supaya pesan non-UTF-8 tidak membuat UnicodeDecodeError."""
-    buffer = getattr(sys.stdin, "buffer", None)
-    if buffer is None:  # stdin diganti objek teks (mis. di test)
-        return sys.stdin.read()
-    data: bytes = buffer.read()
-    return data.decode("utf-8", errors="surrogateescape")
-
-
-def write_message_stdout(text: str) -> None:
-    buffer = getattr(sys.stdout, "buffer", None)
-    if buffer is None:
-        sys.stdout.write(text)
-        return
-    sys.stdout.flush()
-    buffer.write(text.encode("utf-8", errors="surrogateescape"))
-    buffer.flush()
-
-
 def cmd_clean_msg(args: argparse.Namespace) -> int:
     rules = load_rules(args)
-    text = read_message_stdin() if str(args.file) == "-" else read_message_file(args.file)
+    text = message.read_stdin() if str(args.file) == "-" else read_message_file(args.file)
     # `git commit -v` menaruh diff di bawah garis gunting; bagian itu dibuang git, jangan disentuh.
-    m = scissors_re().search(text)
-    head, tail = (text[: m.start()], text[m.start():]) if m else (text, "")
+    comment = config("core.commentString") or config("core.commentChar") or "#"
+    head, tail = message.split_scissors(text, comment)
     new, reasons = clean_message(head, rules)
     if args.diff:
         for line in message_diff(head, new):
@@ -626,9 +589,9 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
         return EXIT_FOUND if reasons else EXIT_OK
     new += tail
     if str(args.file) == "-":
-        write_message_stdout(new)
+        message.write_stdout(new)
     elif reasons and not args.check:
-        write_message_file(args.file, new)
+        message.write_file(args.file, new)
     verb = "ditemukan" if args.check else "hapus"
     for r in reasons:
         print(f"gitclaim: {verb} {terminal_safe(str(r))}", file=sys.stderr)

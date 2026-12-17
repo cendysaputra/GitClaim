@@ -32,6 +32,7 @@ CI juga menjalankan `bandit -q -r gitclaim` dan `pip-audit .`; keduanya ada di `
 | `gitclaim/backup.py` | backup, verify, dan restore refs |
 | `gitclaim/doctor.py` | pemeriksaan sebelum rewrite |
 | `gitclaim/push.py` | rencana `push`, flag porcelain, dan URL remote yang aman dicetak |
+| `gitclaim/message.py` | baca/tulis pesan commit (byte non-UTF-8 aman) dan garis gunting `git commit -v` |
 | `gitclaim/config.py`, `dates.py`, `hook.py`, `mailmap.py`, `completion.py` | fitur pendukung |
 
 ## Menambah pola tool AI
