@@ -172,7 +172,7 @@ def test_reasons_name_the_tool():
              "x\n\nCo-authored-by: Claude <noreply@anthropic.com>\n\n🤖 Generated with [Claude Code](https://x.y)\n")
     ch = transform(m, Rules.load(), *ME)
     assert [(r.kind, r.tool) for r in ch.reasons] == [
-        ("author", "copilot"), ("trailer", "claude"), ("baris", "umum"),
+        ("author", "copilot"), ("trailer", "claude"), ("baris", "claude"),
     ]
     assert str(ch.reasons[0]).startswith("author (copilot): Copilot <")
 

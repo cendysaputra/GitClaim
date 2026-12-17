@@ -211,7 +211,7 @@ def test_scan_summary_groups_by_tool(repo, capsys):
     out = capsys.readouterr().out
     lines = [ln.split() for ln in out.splitlines() if ln.startswith("  ")]
     tools = {ln[0]: int(ln[1]) for ln in lines}
-    assert tools == {"claude": 1, "copilot": 1, "umum": 1}
+    assert tools == {"claude": 2, "copilot": 1}
     assert "author 1, committer 1" in out
 
 
@@ -660,7 +660,7 @@ def test_scan_summary_as_json(repo, capsys):
     assert main(["scan", "--summary", "--format", "json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data["commits"] == 5 and data["commits_with_traces"] == 3 and data["tags_with_traces"] == 0
-    assert data["tools"]["claude"]["item"] == 1
+    assert data["tools"]["claude"]["item"] == 2
 
 
 def test_scan_csv(repo, capsys):

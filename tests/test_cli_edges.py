@@ -184,7 +184,7 @@ def test_show_explains_one_commit(repo, capsys):
 def test_show_json_and_unknown_rev(repo, capsys):
     assert main(["show", "--json", "HEAD"]) == 0
     data = json.loads(capsys.readouterr().out)
-    assert data["changed"] and data["tools"] == ["umum"]
+    assert data["changed"] and data["tools"] == ["claude"]
     assert data["message"] == "docs: e\n"
     assert main(["show", "bukan-rev"]) == 2
     assert "bukan commit" in capsys.readouterr().err
