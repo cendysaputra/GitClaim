@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `docs/commands.md`: referensi semua perintah dan opsi.
 - Tab completion melengkapi nama backup di `restore` dan `backup show|verify|drop`.
 - `trailer_keys` boleh ditulis di section `[tools.<nama>]`, tidak cuma di `[ai]`.
 - Tabel `scan --format markdown` punya kolom tanggal.
@@ -75,6 +76,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- Teks bantuan `--version` dan `-h` sekarang berbahasa Indonesia seperti opsi lain.
 - `backup list` menulis ukuran bundle kecil dalam byte (dulu `0 KB`), dan yang besar dalam MB.
 - `--range` dengan nama branch, tag, atau commit yang salah ketik dijawab dengan pesan yang jelas, bukan error mentah dari git.
 - HEAD yang detached ikut dipindah ke commit hasil rewrite; sebelumnya tertinggal di commit lama yang masih ada jejak AI-nya.
