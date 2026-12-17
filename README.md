@@ -71,6 +71,8 @@ Untuk mengecek apakah sebuah identitas atau baris pesan dikenali: `gitclaim patt
 pip install git+https://github.com/cendysaputra/GitClaim
 ```
 
+Butuh Python 3.11+ dan git 2.36+.
+
 ## Pakai
 
 ```bash
