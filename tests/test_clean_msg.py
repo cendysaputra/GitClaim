@@ -3,7 +3,11 @@
 import subprocess
 import sys
 
+import pytest
+
 from gitclaim.cli import main
+
+from .helpers import sh
 
 
 def test_missing_message_file_is_a_clear_error(tmp_path, capsys):
@@ -50,3 +54,16 @@ def test_stdin_message_that_is_not_utf8_passes_through(repo):
                        input=b"Caf\xe9\n\n" + TRAILER, capture_output=True, check=False)
     assert p.returncode == 0, p.stderr
     assert p.stdout == b"Caf\xe9\n"
+
+
+DIFF_BELOW = "diff --git a/x b/x\n+Co-authored-by: Claude <noreply@anthropic.com>\n"
+
+
+@pytest.mark.parametrize(("setting", "char"), [(";", ";"), ("auto", "%")])
+def test_scissors_line_with_a_custom_comment_char(empty_repo, setting, char):
+    sh("git", "config", "core.commentChar", setting, cwd=empty_repo)
+    f = empty_repo / "COMMIT_EDITMSG"
+    scissors = f"{char} ------------------------ >8 ------------------------\n"
+    f.write_text("feat: x\n\n" + TRAILER.decode() + scissors + DIFF_BELOW)
+    assert main(["clean-msg", str(f)]) == 0
+    assert f.read_text() == "feat: x\n" + scissors + DIFF_BELOW
