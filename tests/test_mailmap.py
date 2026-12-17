@@ -60,3 +60,25 @@ def test_mailmap_output_has_no_escape_sequences(repo, capsys):
     main(["mailmap", "--check"])
     out = capsys.readouterr().out
     assert "noreply@anthropic.com" in out and "\x1b" not in out
+
+
+def test_merge_into_keeps_latin1_bytes_and_crlf(tmp_path):
+    f = tmp_path / ".mailmap"
+    f.write_bytes(b"Jos\xe9 <j@x> Jose <j@y>\r\n# komentar\r\n")
+    assert mailmap.merge_into(f, ["A <a@x> B <b@x>"]) == ["A <a@x> B <b@x>"]
+    assert f.read_bytes() == b"Jos\xe9 <j@x> Jose <j@y>\r\n# komentar\r\nA <a@x> B <b@x>\r\n"
+
+
+def test_merge_into_adds_a_missing_final_newline(tmp_path):
+    f = tmp_path / ".mailmap"
+    f.write_bytes(b"A <a@x> B <b@x>")
+    mailmap.merge_into(f, ["A <a@x> C <c@x>"])
+    assert f.read_bytes() == b"A <a@x> B <b@x>\nA <a@x> C <c@x>\n"
+
+
+def test_check_reads_a_mailmap_that_is_not_utf8(repo, capsys):
+    from gitclaim.cli import main
+
+    (repo / ".mailmap").write_bytes(b"Jos\xe9 <j@x> Jose <j@y>\n")
+    assert main(["mailmap", "--check"]) == 1
+    assert "Copilot" in capsys.readouterr().out
