@@ -60,7 +60,7 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
     checks.append(Check("git", not ver or ver >= rewrite.MIN_GIT, f"versi {ver_s}"))
 
     try:
-        import git_filter_repo  # noqa: F401
+        import git_filter_repo  # noqa: F401, PLC0415  -- dicek saat dipakai, supaya error-nya jelas
         checks.append(Check("git-filter-repo", True, "terpasang"))
     except ImportError:
         checks.append(Check("git-filter-repo", False, "tidak ditemukan (pip install git-filter-repo)"))

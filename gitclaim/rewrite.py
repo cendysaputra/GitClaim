@@ -36,7 +36,7 @@ def git_version() -> tuple[int, ...]:
 def ensure_available() -> None:
     """Pastikan git-filter-repo bisa di-import dan versi git cukup baru."""
     try:
-        import git_filter_repo  # noqa: F401
+        import git_filter_repo  # noqa: F401, PLC0415  -- dicek saat dipakai, supaya error-nya jelas
     except ImportError:
         raise GitError("Modul git-filter-repo tidak ditemukan. Install: pip install git-filter-repo") from None
     ver = git_version()
@@ -100,7 +100,7 @@ def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, t
     Dengan `since`/`until`, hanya commit/tag dengan tanggal committer/tagger di antara keduanya
     (inklusif) yang metadatanya diubah.
     """
-    import git_filter_repo as fr
+    import git_filter_repo as fr  # noqa: PLC0415  -- dimuat saat rewrite saja, supaya scan tetap cepat
 
     changed = 0
     changed_tags = 0
