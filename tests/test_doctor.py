@@ -1,4 +1,11 @@
-from gitclaim import doctor
+import builtins
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+from gitclaim import backup, doctor, hook
+from gitclaim.cli import main
 from gitclaim.detect import Rules
 
 from .helpers import sh
@@ -36,8 +43,6 @@ def test_missing_hook_is_only_a_warning(repo):
 
 
 def test_missing_filter_repo_and_identity(repo, monkeypatch):
-    import builtins
-
     real_import = builtins.__import__
 
     def fake_import(name, *args, **kwargs):
@@ -64,11 +69,6 @@ def test_repo_without_commits_is_flagged(empty_repo):
 
 
 def test_hook_with_a_deleted_python_is_flagged(repo):
-    import sys
-    from pathlib import Path
-
-    from gitclaim import hook
-
     path = hook.install()
     assert not hook.python_missing()
     path.write_text(path.read_text().replace(Path(sys.executable).as_posix(), "/nonexistent/python"))
@@ -88,8 +88,6 @@ def test_remote_is_reported_but_never_fatal(repo):
 
 
 def test_latest_backup_is_verified(repo):
-    from gitclaim import backup
-
     assert by_name(doctor.run(Rules.load()))["backup"].detail.startswith("belum ada")
     ts = backup.create()
     check = by_name(doctor.run(Rules.load()))["backup"]
@@ -100,8 +98,6 @@ def test_latest_backup_is_verified(repo):
 
 
 def test_quiet_shows_only_problems(repo, capsys):
-    from gitclaim.cli import main
-
     main(["doctor", "--quiet"])
     out = capsys.readouterr().out
     assert "✓" not in out and "Siap untuk rewrite" not in out
@@ -119,8 +115,6 @@ def test_unsigned_history_passes_signature_check(repo):
 
 
 def test_signed_commits_are_only_a_warning(repo, monkeypatch):
-    from types import SimpleNamespace
-
     monkeypatch.setattr(doctor, "read_commits", lambda refs: [SimpleNamespace(signed=True)] * 2)
     check = by_name(doctor.run(Rules.load()))["signature"]
     assert not check.ok and not check.fatal
@@ -135,8 +129,6 @@ def test_config_files_are_listed(repo):
 
 
 def test_broken_config_is_flagged_even_with_no_config(repo, capsys):
-    from gitclaim.cli import main
-
     (repo / ".gitclaim.toml").write_text("sinse = 1\n")
     assert main(["--no-config", "doctor"]) == 1
     out = capsys.readouterr().out
@@ -144,10 +136,6 @@ def test_broken_config_is_flagged_even_with_no_config(repo, capsys):
 
 
 def test_json_lists_every_check_with_its_severity(repo, capsys):
-    import json
-
-    from gitclaim.cli import main
-
     assert main(["doctor", "--json"]) == 0
     checks = {c["name"]: c for c in json.loads(capsys.readouterr().out)}
     assert {"config", "signature", "backup", "remote"} <= set(checks)
