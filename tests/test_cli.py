@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 
@@ -175,7 +176,7 @@ def test_backup_command_list_prune_drop(repo, capsys):
     capsys.readouterr()
     assert main(["backup", "list"]) == 0
     listing = capsys.readouterr().out
-    assert "KB" in listing
+    assert re.search(r"\d+(\.\d)? (B|KB|MB)", listing)
     first = listing.split()[0]
     assert main(["backup", "drop", "nope", "--yes"]) == 2
     assert main(["backup", "drop", first, "--yes"]) == 0

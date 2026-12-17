@@ -50,6 +50,7 @@ from gitclaim.gitutil import (
 from gitclaim.report import (
     CommitHits,
     TagHits,
+    human_size,
     ident,
     iso_date,
     markdown_report,
@@ -475,7 +476,7 @@ def print_backups(names: list[str]) -> None:
     """Satu baris per backup: nama, jumlah ref, ukuran bundle."""
     for ts in names:
         bundle = backup.bundle_path(ts)
-        kb = f"{bundle.stat().st_size / 1024:.0f} KB" if bundle.exists() else "tanpa bundle"
+        kb = human_size(bundle.stat().st_size) if bundle.exists() else "tanpa bundle"
         made = backup.created_at(ts)
         age = f", {ago(time.time() - made)}" if made is not None else ""
         print(f"{ts}  {len(backup.saved_refs(ts))} ref, {kb}{age}")
