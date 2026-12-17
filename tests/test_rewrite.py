@@ -107,3 +107,31 @@ def test_plan_without_notes_or_stash_has_no_such_warning(repo, capsys):
     assert cli.main(["rewrite", "--dry-run"]) == 0
     out = capsys.readouterr().out
     assert "notes" not in out and "stash" not in out
+
+
+def test_filter_repo_timing_line_is_not_shown(repo, capsys):
+    from gitclaim import cli
+
+    assert cli.main(["rewrite", "--yes"]) == 0
+    out = capsys.readouterr().out
+    assert "Completely finished" not in out
+    assert "di-rewrite" in out
+
+
+def test_filter_repo_output_is_shown_when_it_fails(repo, monkeypatch, capsys):
+    import git_filter_repo as fr
+
+    from gitclaim.detect import Rules
+
+    class Broken:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def run(self):
+            print("fast-import gagal di commit x")
+            raise SystemExit(1)
+
+    monkeypatch.setattr(fr, "RepoFilter", Broken)
+    with pytest.raises(SystemExit):
+        rewrite.run(str(repo), ["refs/heads/main"], Rules.load(), "Budi", "budi@example.com")
+    assert "fast-import gagal" in capsys.readouterr().err
