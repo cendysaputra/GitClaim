@@ -154,7 +154,19 @@ def scope_of(args: argparse.Namespace) -> list[str]:
     if len(args.range) > 1 and any(".." in r or r.startswith("^") for r in args.range):
         # git menggabungkan semua batas bawah, jadi `a..b c..d` tidak sama dengan gabungan dua range.
         raise CliError("--range berkali-kali hanya untuk nama branch/ref. Pakai satu --range untuk rentang a..b.")
+    for rev in args.range:
+        check_range(rev)
     return list(args.range)
+
+
+RANGE_SPLIT_RE = re.compile(r"\.\.\.?")
+
+
+def check_range(rev: str) -> None:
+    """Pastikan tiap ujung --range (main, a..b, a...b, ^a) ada, supaya salah ketik dijawab dengan pesan yang jelas."""
+    for part in RANGE_SPLIT_RE.split(rev.removeprefix("^")):
+        if part and not git_text("rev-parse", "--verify", "--quiet", f"{part}^{{commit}}", check=False):
+            raise CliError(f"--range {rev}: '{part}' bukan commit, branch, atau tag di repo ini.")
 
 
 def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
