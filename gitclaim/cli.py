@@ -604,11 +604,14 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
 
 def cmd_hook(args: argparse.Namespace) -> int:
     if args.action == "install":
+        backup = hook.backup_name(hook.hooks_dir() / "commit-msg") if hook.status() == "foreign" else None
         try:
             path = hook.install(force=args.force, mode=args.mode)
         except FileExistsError as e:
             return die(f"Sudah ada hook commit-msg lain di {e}. Pakai --force (hook lama disimpan sebagai .bak).")
         print(c("32", f"✓ Hook dipasang: {path}"))
+        if backup:
+            print(f"Hook lama disimpan sebagai {backup.name}.")
         print("Commit baru otomatis dibersihkan dari atribusi AI." if args.mode == "clean"
               else "Commit yang pesannya memuat atribusi AI akan ditolak.")
         return 0
