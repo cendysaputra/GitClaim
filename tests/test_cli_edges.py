@@ -383,3 +383,26 @@ def test_unfinished_bisect_points_to_bisect_reset(repo, capsys):
     assert main(["rewrite"]) == 2
     err = capsys.readouterr().err
     assert "git bisect reset" in err and "--abort" not in err
+
+
+@pytest.mark.parametrize(("url", "shown"), [
+    ("https://ghp_rahasia@github.com/a/b.git", "https://***@github.com/a/b.git"),
+    ("https://user:pass@example.com:8443/r.git", "https://***@example.com:8443/r.git"),
+    ("https://github.com/a/b.git", "https://github.com/a/b.git"),
+    ("git@github.com:a/b.git", "git@github.com:a/b.git"),
+    ("ssh://git@example.com/r.git", "ssh://git@example.com/r.git"),
+])
+def test_redact_url(url, shown):
+    from gitclaim.cli import redact_url
+
+    assert redact_url(url) == shown
+
+
+def test_push_does_not_print_a_token_from_the_remote_url(repo, remote, capsys):
+    # URL fetch memuat token (yang dicetak), push tetap ke remote lokal supaya test tidak butuh jaringan
+    sh("git", "remote", "set-url", "origin", "https://ghp_rahasia@example.invalid/r.git", cwd=repo)
+    sh("git", "remote", "set-url", "--push", "origin", str(remote), cwd=repo)
+    capsys.readouterr()
+    main(["push", "--dry-run"])
+    out = capsys.readouterr().out
+    assert "ghp_rahasia" not in out
