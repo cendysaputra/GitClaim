@@ -1,5 +1,9 @@
 # GitClaim (English)
 
+[![CI](https://github.com/cendysaputra/GitClaim/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/cendysaputra/GitClaim/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/cendysaputra/GitClaim/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/cendysaputra/GitClaim/actions/workflows/codeql.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
+
 GitClaim is a command-line tool that removes AI contributor traces (Claude Code,
 GitHub Copilot, Devin, Cursor, Aider, Jules, Codex and others) from git history and
 moves commit ownership to you.
