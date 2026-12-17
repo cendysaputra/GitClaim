@@ -87,3 +87,23 @@ def test_detached_head_follows_its_rewritten_commit(repo, capsys):
 def test_commit_map_is_empty_before_any_rewrite(repo):
     assert rewrite.commit_map(str(repo)) == {}
     assert rewrite.move_detached_head(str(repo), sh("git", "rev-parse", "HEAD", cwd=repo)) is None
+
+
+def test_plan_warns_about_notes_and_stash(repo, capsys):
+    from gitclaim import cli
+
+    sh("git", "notes", "add", "-m", "catatan", "HEAD", cwd=repo)
+    (repo / "a.txt").write_text("diubah")
+    sh("git", "stash", "-q", cwd=repo)
+    assert cli.main(["rewrite", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "git notes" in out
+    assert "1 entri stash" in out
+
+
+def test_plan_without_notes_or_stash_has_no_such_warning(repo, capsys):
+    from gitclaim import cli
+
+    assert cli.main(["rewrite", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "notes" not in out and "stash" not in out
