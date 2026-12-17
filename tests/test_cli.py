@@ -469,6 +469,13 @@ def test_push_detached_head_needs_branch(repo, remote, capsys):
     assert "--branch" in capsys.readouterr().err
 
 
+def test_push_unknown_branch_is_an_error_before_anything_is_sent(repo, remote, capsys):
+    for extra in ([], ["--dry-run"], ["--dry-run", "--json"]):
+        assert main(["push", "--branch", "nope", "--yes", *extra]) == 2
+        err = capsys.readouterr().err
+        assert "Branch lokal tidak ada: nope" in err and "main" in err
+
+
 def test_rewrite_refuses_branches_checked_out_elsewhere(repo, tmp_path_factory, capsys):
     wt = tmp_path_factory.mktemp("wt") / "feature"
     sh("git", "worktree", "add", "-q", "-b", "feature", str(wt), cwd=repo)
