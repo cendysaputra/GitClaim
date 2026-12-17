@@ -12,8 +12,8 @@ permissions:
 
 jobs:
   analyze:
-    # Code scanning di repo private butuh GitHub Code Security. Selama repo masih private, job ini
-    # dilewati; scan kode tetap jalan lewat bandit di workflow CI.
+    # Repo ini publik, jadi code scanning gratis. Kalau repo dijadikan private lagi tanpa GitHub Code
+    # Security, job ini dilewati dan scan kode tetap jalan lewat bandit di workflow CI.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
