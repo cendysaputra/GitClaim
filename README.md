@@ -83,6 +83,8 @@ Sebelum rewrite pertama, cek dulu lingkungannya:
 gitclaim doctor
 ```
 
+`rewrite --dry-run` tetap jalan di working tree yang belum bersih (atau saat merge/rebase belum selesai, shallow clone, worktree lain). Rencananya tetap ditampilkan, plus peringatan tentang apa yang nanti membuat rewrite sungguhan ditolak.
+
 `doctor` memeriksa versi git, git-filter-repo, identitas pengganti (tidak boleh cocok dengan pola AI), operasi git yang belum selesai, working tree, shallow clone, dan file config (juga saat `--no-config` dipakai, jadi config yang rusak bisa ketahuan). Exit code 1 kalau ada yang harus dibereskan. Hook commit-msg, remote, commit ber-signature (signature-nya hilang kalau di-rewrite), dan kondisi backup terbaru juga dicek, tapi hanya sebagai peringatan. `doctor --quiet` hanya menampilkan masalah dan peringatan, `--json` untuk script.
 
 Opsi umum:
@@ -238,6 +240,8 @@ Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`
 
 - Rewrite mengubah hash commit yang diubah **dan semua commit sesudahnya**. Collaborator harus clone ulang atau rebase.
 - Signature GPG/SSH pada commit yang di-rewrite akan hilang.
+- `git notes` dan entri `git stash` tidak ikut di-rewrite; keduanya tetap menempel di commit lama. `rewrite` memperingatkan kalau ada.
+- HEAD yang detached ikut dipindah ke versi barunya setelah rewrite.
 - GitHub menyimpan commit PR di `refs/pull/*` yang tidak bisa kamu hapus sendiri. Commit lama dari PR masih bisa diakses lewat URL PR-nya.
 - Sidebar Contributors di GitHub di-cache, jadi update-nya bisa butuh waktu.
 - Fork dan clone milik orang lain tetap menyimpan history lama.
