@@ -27,17 +27,28 @@ def entries(identities: list[tuple[str, str]], me_name: str, me_email: str) -> l
     return [f"{me_name} <{me_email}> {name} <{email}>" for name, email in identities]
 
 
+def _read(path: Path) -> str:
+    """Isi .mailmap; byte yang bukan UTF-8 dibawa apa adanya supaya file bisa ditulis ulang tanpa rusak."""
+    return path.read_bytes().decode("utf-8", errors="surrogateescape") if path.exists() else ""
+
+
 def missing(path: Path, lines: list[str]) -> list[str]:
     """Baris yang belum ada di file .mailmap."""
-    existing = set(path.read_text("utf-8").splitlines()) if path.exists() else set()
+    existing = set(_read(path).splitlines())
     return [ln for ln in lines if ln not in existing]
 
 
 def merge_into(path: Path, lines: list[str]) -> list[str]:
-    """Tambahkan baris yang belum ada ke file .mailmap. Return baris yang benar-benar ditambah."""
-    existing = path.read_text("utf-8").splitlines() if path.exists() else []
-    new = [ln for ln in lines if ln not in existing]
+    """Tambahkan baris yang belum ada ke akhir file .mailmap. Return baris yang benar-benar ditambah.
+
+    Isi lama (termasuk akhir baris CRLF dan komentar) tidak diubah; baris baru hanya ditambahkan di belakang.
+    """
+    text = _read(path)
+    new = missing(path, lines)
     if new:
-        text = "\n".join(existing + new) + "\n"
-        path.write_text(text, "utf-8")
+        eol = "\r\n" if "\r\n" in text else "\n"
+        if text and not text.endswith("\n"):
+            text += eol
+        text += "".join(line + eol for line in new)
+        path.write_bytes(text.encode("utf-8", errors="surrogateescape"))
     return new
