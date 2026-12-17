@@ -93,6 +93,10 @@ instead. The pre-push hooks need `pre-commit install --hook-type pre-push`.
 - A rewrite changes the hash of every rewritten commit **and every commit after it**.
   Collaborators have to re-clone or rebase.
 - GPG/SSH signatures on rewritten commits are lost; `doctor` warns when the repository has signed commits.
+- `git notes` and `git stash` entries are not rewritten and stay on the old commits; `rewrite` warns about them.
+  A detached HEAD is moved to the rewritten commit.
+- `rewrite --dry-run` also works on a dirty working tree (or mid-merge, in a shallow clone, with other worktrees)
+  and warns about what would block the real rewrite.
 - GitHub keeps pull request commits under `refs/pull/*`, which you cannot delete yourself.
 - Forks and other people's clones still hold the old history.
 - Commit text is written by other people, so terminal output replaces control characters and CSV output
