@@ -409,11 +409,11 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     if args.dry_run:
         print("\n(dry-run: tidak ada yang diubah)")
         return 0
+    rewrite.ensure_available()  # sebelum konfirmasi, supaya "ya" tidak berakhir dengan error instalasi
     if not confirm("\nRewrite history lokal?", args.yes):
         print("Batal.")
         return 1
 
-    rewrite.ensure_available()
     ts = backup.create()
     print(f"Backup dibuat: {ts}  (balikin: gitclaim restore {ts})")
     repo = toplevel()
