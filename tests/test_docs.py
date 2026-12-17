@@ -1,8 +1,9 @@
 """Dokumentasi tidak boleh tertinggal dari kode."""
-
+import argparse
 from pathlib import Path
 
 from gitclaim.cli import build_parser
+from gitclaim.completion import _subparsers
 from gitclaim.config import KEYS
 from gitclaim.detect import Rules
 
@@ -69,10 +70,6 @@ def test_readme_mentions_every_pre_commit_hook():
 
 
 def test_command_reference_lists_every_command_and_option():
-    import argparse
-
-    from gitclaim.completion import _subparsers
-
     reference = (Path(__file__).resolve().parents[1] / "docs" / "commands.md").read_text("utf-8")
     missing = []
     for name, sub in _subparsers(build_parser()).items():
