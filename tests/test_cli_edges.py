@@ -393,7 +393,7 @@ def test_unfinished_bisect_points_to_bisect_reset(repo, capsys):
     ("ssh://git@example.com/r.git", "ssh://git@example.com/r.git"),
 ])
 def test_redact_url(url, shown):
-    from gitclaim.cli import redact_url
+    from gitclaim.push import redact_url
 
     assert redact_url(url) == shown
 

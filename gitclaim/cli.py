@@ -10,7 +10,6 @@ import os
 import re
 import sys
 import time
-import urllib.parse
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
@@ -47,6 +46,7 @@ from gitclaim.gitutil import (
     toplevel,
     unrewritten_refs,
 )
+from gitclaim.push import push_plan, redact_url, stale_lease_message
 from gitclaim.report import (
     CommitHits,
     TagHits,
@@ -878,40 +878,6 @@ BACKUP_ACTIONS = {"list": backup_list, "create": backup_create, "show": backup_s
 
 def cmd_backup(args: argparse.Namespace) -> int:
     return BACKUP_ACTIONS[args.action](args)
-
-
-# flag baris `git push --porcelain`
-PUSH_FLAGS = {" ": "fast-forward", "+": "ditimpa", "-": "dihapus", "*": "baru", "=": "sudah sama", "!": "ditolak"}
-
-
-def push_plan(remote: str, branches: list[str], tags: bool) -> list[dict[str, str]]:
-    """Apa yang akan terjadi pada tiap ref kalau di-push, dari `git push --dry-run --porcelain`."""
-    # check=False: ref yang ditolak membuat git keluar non-zero, tapi porcelain-nya tetap berguna
-    out = git("push", "--dry-run", "--porcelain", "--force-with-lease", remote, *branches, check=False)
-    if tags:
-        out += git("push", "--dry-run", "--porcelain", "--force", remote, "--tags", check=False)
-    plan = []
-    for line in out.decode(errors="replace").splitlines():
-        flag, _, rest = line.partition("\t")
-        if len(flag) == 1 and flag in PUSH_FLAGS and rest:
-            ref, _, reason = rest.partition("\t")
-            plan.append({"ref": ref, "status": PUSH_FLAGS[flag], "reason": reason})
-    return plan
-
-
-def redact_url(url: str) -> str:
-    """Sembunyikan user/token di URL http(s) remote (https://token@host/...) sebelum dicetak ke layar atau log CI."""
-    parts = urllib.parse.urlsplit(url)
-    if parts.scheme not in ("http", "https") or "@" not in parts.netloc:
-        return url
-    host = parts.netloc.rsplit("@", 1)[1]
-    return urllib.parse.urlunsplit(parts._replace(netloc=f"***@{host}"))
-
-
-def stale_lease_message(remote: str) -> str:
-    return (f"Remote {remote} sudah berubah sejak fetch terakhir, jadi push dibatalkan supaya "
-            f"commit orang lain tidak tertimpa. Jalankan git fetch {remote}, cek perubahannya, "
-            "lalu putuskan sebelum push lagi.")
 
 
 def cmd_push(args: argparse.Namespace) -> int:
