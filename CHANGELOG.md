@@ -70,6 +70,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- Hook dipasang di folder yang benar kalau `core.hooksPath` memakai `~/` (sebelumnya jadi folder bernama `~` di dalam repo).
+- `.mailmap` yang bukan UTF-8 bisa dibaca; `mailmap --write` hanya menambah baris di akhir tanpa mengubah isi lama, CRLF, atau komentar.
+- `mailmap --check` mengenali entri yang sudah ada walaupun spasi, huruf besar/kecil email, atau komentarnya beda, dan entri tanpa nama commit.
+- Identitas di rencana `rewrite --dry-run` dan baris dari `patterns --match -` ikut dibersihkan dari karakter kontrol.
 - `clean-msg` dengan file yang tidak ada (atau folder) memberi pesan error dan exit code 2, bukan traceback.
 - `clean-msg` membawa byte non-UTF-8 apa adanya (repo dengan `i18n.commitEncoding` lain), baik dari file maupun stdin, dan tidak lagi mengubah akhir baris LF jadi CRLF di Windows.
 - `restore NAMA` di repo yang belum punya backup sekarang error, tidak lagi diam-diam selesai dengan exit 0.
