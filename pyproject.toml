@@ -52,7 +52,7 @@ line-length = 120
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RET", "RUF", "PERF", "PT"]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RET", "RUF", "PERF", "PT", "PLC0415"]
 ignore = ["PT018"]  # assert gabungan dipakai sengaja di test yang pendek
 
 [tool.pytest.ini_options]
