@@ -98,6 +98,9 @@ def test_fish_completion_covers_commands_options_and_values(capsys):
     assert "complete -c gitclaim -n '__fish_seen_subcommand_from clean-msg' -F" in lines
     assert "complete -c gitclaim -n '__fish_seen_subcommand_from hook' -a 'install show status uninstall'" in lines
     assert any("-l color -xa 'always auto never'" in ln for ln in lines)
+    restore = [ln for ln in lines if "-n '__fish_seen_subcommand_from restore' -a '(git for-each-ref" in ln]
+    assert len(restore) == 1
+    assert any("__fish_seen_subcommand_from show verify drop' -a '(git for-each-ref" in ln for ln in lines)
 
 
 def test_fish_quotes_are_escaped():
