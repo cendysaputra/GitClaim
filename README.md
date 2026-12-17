@@ -1,5 +1,9 @@
 # GitClaim
 
+[![CI](https://github.com/cendysaputra/GitClaim/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/cendysaputra/GitClaim/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/cendysaputra/GitClaim/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/cendysaputra/GitClaim/actions/workflows/codeql.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 [English](docs/README.en.md)
 
 CLI buat menghapus jejak AI contributor (Claude, Copilot, Devin, Cursor, Aider, Jules, Codex, dll) dari history git. Kepemilikan commit-nya dialihkan ke kamu.
