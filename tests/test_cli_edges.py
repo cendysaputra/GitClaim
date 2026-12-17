@@ -416,3 +416,18 @@ def test_shared_options_still_reach_the_commands_that_use_them(repo, capsys):
     assert main(["mailmap", "--range", "main", "--json"]) == 0
     assert main(["patterns", "--only", "claude", "--tools"]) == 0
     capsys.readouterr()
+
+
+@pytest.mark.parametrize("argv", [
+    ["scan"],
+    ["rewrite", "--dry-run", "--name", "Budi", "--email", "budi@example.com"],
+    ["hook", "install"],
+    ["backup", "list"],
+])
+def test_outside_a_repo_the_error_says_so(argv, tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert main(argv) == 2
+    err = capsys.readouterr().err
+    assert "bukan repo git" in err
+    assert "fatal:" not in err
