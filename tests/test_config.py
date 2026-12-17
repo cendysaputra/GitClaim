@@ -125,3 +125,11 @@ def test_color_rejects_other_values(tmp_path):
     f.write_text('color = "yes"\n')
     with pytest.raises(config.ConfigError, match="auto, always, never"):
         config.read_file(f)
+
+
+def test_pattern_path_with_a_tilde_points_into_home(tmp_path, tmp_path_factory, monkeypatch):
+    home = tmp_path_factory.mktemp("home")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))  # expanduser di Windows
+    (tmp_path / ".gitclaim.toml").write_text('patterns = ["~/pola/ekstra.toml"]\n')
+    assert config.load(tmp_path).values["patterns"] == [str(home / "pola" / "ekstra.toml")]
