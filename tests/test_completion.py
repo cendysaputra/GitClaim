@@ -4,7 +4,9 @@ import sys
 
 import pytest
 
+from gitclaim import backup
 from gitclaim.cli import build_parser, main
+from gitclaim.completion import _fish_quote, _options, _subparsers, bash, fish
 
 # Di Windows `bash` bisa jadi bash WSL yang tidak melihat file/PATH yang sama; cukup dites di Unix.
 NEEDS_BASH = pytest.mark.skipif(sys.platform == "win32" or not shutil.which("bash"), reason="butuh bash Unix")
@@ -26,8 +28,6 @@ def test_bash_completion_lists_commands_and_options(capsys):
 
 @NEEDS_BASH
 def test_bash_completion_is_valid_bash():
-    from gitclaim.completion import bash
-
     script = bash(build_parser())
     subprocess.run(["bash", "-n"], input=script, text=True, check=True)
 
@@ -56,8 +56,6 @@ def test_bash_completion_fills_option_values(capsys, words, expected):
 
 @NEEDS_BASH
 def test_bash_completion_offers_backup_names(repo, capsys):
-    from gitclaim import backup
-
     name = backup.create()
     main(["completion", "bash"])
     script = capsys.readouterr().out
@@ -75,8 +73,6 @@ def test_bash_completion_offers_backup_names(repo, capsys):
 
 
 def test_every_command_and_option_is_in_the_completion():
-    from gitclaim.completion import _options, _subparsers, bash
-
     parser = build_parser()
     script = bash(parser)
     for name, sub in _subparsers(parser).items():
@@ -104,8 +100,6 @@ def test_fish_completion_covers_commands_options_and_values(capsys):
 
 
 def test_fish_quotes_are_escaped():
-    from gitclaim.completion import _fish_quote
-
     assert _fish_quote("program's") == "'program\\'s'"
     assert _fish_quote("a\\b") == "'a\\\\b'"
 
@@ -115,8 +109,6 @@ NEEDS_FISH = pytest.mark.skipif(not shutil.which("fish"), reason="butuh fish")
 
 @NEEDS_FISH
 def test_fish_completion_is_valid_fish():
-    from gitclaim.completion import fish
-
     subprocess.run(["fish", "--no-execute"], input=fish(build_parser()), text=True, check=True)
 
 
