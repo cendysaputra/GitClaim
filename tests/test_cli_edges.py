@@ -350,3 +350,10 @@ def test_escape_sequences_in_identities_stay_out_of_the_rewrite_plan(repo, capsy
     out = capsys.readouterr().out
     assert "author:" in out and "Claude" in out
     assert "\x1b" not in out
+
+
+def test_restore_named_backup_without_any_backups(repo, capsys):
+    assert main(["restore", "20200101-000000"]) == 2
+    assert "belum punya backup" in capsys.readouterr().err
+    assert main(["restore"]) == 0
+    assert "Belum ada backup." in capsys.readouterr().out
