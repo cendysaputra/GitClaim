@@ -142,6 +142,12 @@ def test_tool_sections_can_add_trailer_keys(tmp_path):
     assert cleaned == "x\n\nPaired-with: Budi <budi@example.com>\n"
 
 
+def test_tool_names_ignore_case():
+    rules = Rules.load().restrict(["Claude", "COPILOT"], None)
+    assert rules.tool_names == ["claude", "copilot"]
+    assert "claude" not in Rules.load().restrict(None, ["Claude"]).tool_names
+
+
 def test_restrict_that_leaves_no_tool_is_an_error():
     with pytest.raises(PatternError, match="tidak menyisakan"):
         Rules.load().restrict(["claude"], ["claude"])
