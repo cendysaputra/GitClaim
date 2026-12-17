@@ -38,6 +38,15 @@ def test_core_hooks_path_is_respected(empty_repo):
     assert hook.install() == empty_repo / ".githooks" / "commit-msg"
 
 
+def test_core_hooks_path_with_a_tilde_points_into_home(empty_repo, tmp_path_factory, monkeypatch):
+    home = tmp_path_factory.mktemp("home")
+    monkeypatch.setenv("HOME", str(home))
+    sh("git", "config", "core.hooksPath", "~/myhooks", cwd=empty_repo)
+    path = hook.install()
+    assert path.resolve() == (home / "myhooks" / "commit-msg").resolve()
+    assert not (empty_repo / "~").exists()
+
+
 def test_hook_cleans_real_commits(empty_repo):
     hook.install()
     commit(empty_repo, "a.txt", "feat: a\n\nCo-authored-by: Claude <noreply@anthropic.com>")
