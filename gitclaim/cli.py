@@ -450,6 +450,8 @@ def print_restore_plan(plan: list[tuple[str, str | None, str]]) -> None:
 
 def cmd_restore(args: argparse.Namespace) -> int:
     backups = backup.list_backups()
+    if args.backup and not backups and not args.list:
+        return die(f"Backup '{args.backup}' tidak ada. Repo ini belum punya backup.")
     if args.list or not backups:
         print_backups(backups)
         return 0
