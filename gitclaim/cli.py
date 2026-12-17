@@ -334,7 +334,7 @@ def print_plan(hits: CommitHits, tag_hits: TagHits) -> None:
         for role in ("author", "committer"):
             before, after = ident(o, role), ident(n, role)
             if before != after:
-                print(f"    {role + ':':<10} {before}  →  {after}")
+                print(f"    {role + ':':<10} {terminal_safe(before)}  →  {terminal_safe(after)}")
         for r in ch.reasons:
             if not r.is_identity:
                 print(f"    hapus {terminal_safe(str(r))}")
