@@ -9,14 +9,14 @@ typecheck:
 	mypy
 
 test:
-	pytest
+	pytest -n auto
 
 security:
 	bandit -q -r gitclaim
 	pip-audit .
 
 cov:
-	pytest --cov --cov-report=term-missing
+	pytest -n auto --cov --cov-report=term-missing
 
 build:
 	python -m build
