@@ -544,7 +544,14 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
     return 0
 
 
-SCISSORS_RE = re.compile(r"^# -+ >8 -+\r?$", re.MULTILINE)
+AUTO_COMMENT_CHARS = "#;@!$%^&|:"  # kandidat git untuk core.commentChar=auto
+
+
+def scissors_re() -> re.Pattern[str]:
+    """Garis gunting `git commit -v`, dengan karakter komentar dari core.commentString/commentChar."""
+    char = config("core.commentString") or config("core.commentChar") or "#"
+    prefix = f"[{re.escape(AUTO_COMMENT_CHARS)}]" if char == "auto" else re.escape(char)
+    return re.compile(rf"^{prefix} -+ >8 -+\r?$", re.MULTILINE)
 
 
 def read_message_file(path: Path) -> str:
@@ -586,7 +593,7 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
     rules = load_rules(args)
     text = read_message_stdin() if str(args.file) == "-" else read_message_file(args.file)
     # `git commit -v` menaruh diff di bawah garis gunting; bagian itu dibuang git, jangan disentuh.
-    m = SCISSORS_RE.search(text)
+    m = scissors_re().search(text)
     head, tail = (text[: m.start()], text[m.start():]) if m else (text, "")
     new, reasons = clean_message(head, rules)
     if args.diff:
