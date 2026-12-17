@@ -524,9 +524,17 @@ def cmd_mailmap(args: argparse.Namespace) -> int:
 SCISSORS_RE = re.compile(r"^# -+ >8 -+\r?$", re.MULTILINE)
 
 
+def read_message_file(path: Path) -> str:
+    """Isi file pesan commit; file yang tidak bisa dibaca jadi error yang jelas, bukan traceback."""
+    try:
+        return path.read_text("utf-8")
+    except OSError as e:
+        raise CliError(f"Tidak bisa membaca {path}: {e.strerror}") from None
+
+
 def cmd_clean_msg(args: argparse.Namespace) -> int:
     rules = load_rules(args)
-    text = sys.stdin.read() if str(args.file) == "-" else args.file.read_text("utf-8")
+    text = sys.stdin.read() if str(args.file) == "-" else read_message_file(args.file)
     # `git commit -v` menaruh diff di bawah garis gunting; bagian itu dibuang git, jangan disentuh.
     m = SCISSORS_RE.search(text)
     head, tail = (text[: m.start()], text[m.start():]) if m else (text, "")
