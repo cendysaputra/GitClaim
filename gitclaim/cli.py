@@ -1146,7 +1146,11 @@ def main(argv: list[str] | None = None) -> int:
         result: int = args.func(args)
         sys.stdout.flush()  # supaya pipe yang sudah ditutup ketahuan di sini, bukan saat interpreter keluar
         return result
-    except (CliError, GitError, PatternError, cfgmod.ConfigError) as e:
+    except GitError as e:
+        if "not a git repository" in str(e):
+            return die("Folder ini bukan repo git. Jalankan gitclaim dari dalam repo (atau subfolder-nya).")
+        return die(str(e))
+    except (CliError, PatternError, cfgmod.ConfigError) as e:
         return die(str(e))
     except KeyboardInterrupt:
         return 130

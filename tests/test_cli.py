@@ -72,7 +72,7 @@ def test_outside_git_repo_fails_cleanly(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     assert main(["scan"]) == 2
-    assert "gagal" in capsys.readouterr().err
+    assert "bukan repo git" in capsys.readouterr().err
 
 
 def test_invalid_regex_in_patterns_file(repo, capsys):
@@ -499,7 +499,7 @@ def test_patterns_works_outside_a_repo(tmp_path, monkeypatch, capsys):
 def test_scan_outside_a_repo_still_fails_cleanly(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["scan"]) == 2
-    assert "not a git repository" in capsys.readouterr().err
+    assert "bukan repo git" in capsys.readouterr().err
 
 
 def test_since_limits_scan_and_rewrite(empty_repo, capsys):
