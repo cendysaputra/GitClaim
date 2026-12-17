@@ -1,7 +1,11 @@
+import runpy
+import sys
+
 import pytest
 
 from gitclaim import __version__
-from gitclaim.cli import main
+from gitclaim.cli import build_parser, main
+from gitclaim.completion import _subparsers
 
 
 def test_version_flag(capsys):
@@ -12,9 +16,6 @@ def test_version_flag(capsys):
 
 
 def test_builtin_help_texts_are_in_indonesian():
-    from gitclaim.cli import build_parser
-    from gitclaim.completion import _subparsers
-
     def parsers(p):
         yield p
         for sub in _subparsers(p).values():
@@ -32,11 +33,6 @@ def test_no_command_is_usage_error(capsys):
 
 
 def test_python_dash_m_entry_point(monkeypatch, capsys):
-    import runpy
-    import sys
-
-    import pytest
-
     monkeypatch.setattr(sys, "argv", ["gitclaim", "--version"])
     with pytest.raises(SystemExit) as e:
         runpy.run_module("gitclaim", run_name="__main__")
