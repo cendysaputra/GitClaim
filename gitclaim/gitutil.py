@@ -134,9 +134,12 @@ def cat_batch(shas: list[str]) -> list[bytes]:
     out = git("cat-file", "--batch", input=("\n".join(shas) + "\n").encode())
     raws = []
     pos = 0
-    for _ in shas:
+    for sha in shas:
         nl = out.index(b"\n", pos)
-        size = int(out[pos:nl].split()[2])
+        header = out[pos:nl].split()
+        if len(header) != 3:  # "<sha> missing" atau "<nama> ambiguous"
+            raise GitError(f"Objek {sha} tidak bisa dibaca: {out[pos:nl].decode(errors='replace')}")
+        size = int(header[2])
         raws.append(out[nl + 1 : nl + 1 + size])
         pos = nl + 1 + size + 1
     return raws
