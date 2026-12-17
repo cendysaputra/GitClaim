@@ -82,3 +82,17 @@ def test_command_reference_lists_every_command_and_option():
                     continue
                 missing += [f"{name} {opt}" for opt in action.option_strings if f"`{opt}`" not in reference]
     assert not missing, f"Tambahkan ke docs/commands.md: {missing}"
+
+
+def test_command_reference_names_the_right_option_groups():
+    reference = (Path(__file__).resolve().parents[1] / "docs" / "commands.md").read_text("utf-8")
+    groups = {"--patterns": "(#pola)", "--range": "(#rentang)", "--messages-only": "(#bagian-yang-diubah)",
+              "--name": "(#identitas)"}
+    wrong = []
+    for name, sub in _subparsers(build_parser()).items():
+        section = reference.split(f"## `{name}`", 1)[1].split("\n## ", 1)[0]
+        opts = {o for a in sub._actions for o in a.option_strings}
+        for opt, anchor in groups.items():
+            if (opt in opts) != (anchor in section):
+                wrong.append(f"{name}: {anchor}")
+    assert not wrong, wrong
