@@ -6,6 +6,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `rewrite --dry-run` tetap menampilkan rencana di working tree yang belum bersih (juga saat merge/rebase belum selesai, shallow clone, atau worktree lain) dan memperingatkan apa yang akan menolak rewrite sungguhan.
+- `rewrite` memperingatkan kalau ada `git notes` atau entri stash, karena keduanya tetap menempel di commit lama.
 - CI ikut memindai kode (bandit) dan dependency (pip-audit); Dependabot mengusulkan update pip dan GitHub Actions tiap minggu; workflow CodeQL siap jalan begitu repo publik.
 - `SECURITY.md`: cara melaporkan celah secara privat.
 - Lisensi MIT (`LICENSE`), juga tercatat di metadata paket.
@@ -70,6 +72,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- HEAD yang detached ikut dipindah ke commit hasil rewrite; sebelumnya tertinggal di commit lama yang masih ada jejak AI-nya.
+- `push` menyembunyikan token di URL remote (`https://token@host/...`) sebelum mencetaknya.
+- `clean-msg` mengenali garis gunting `git commit -v` saat `core.commentChar` (atau `core.commentString`) bukan `#`.
+- Baris "Completely finished after ..." dari git-filter-repo tidak lagi muncul di tengah ringkasan rewrite.
 - `rewrite` mengecek git-filter-repo dan versi git sebelum minta konfirmasi, bukan sesudah kamu menjawab "ya".
 - `restore` menolak jalan saat merge, rebase, atau cherry-pick belum selesai; bisect yang belum selesai diarahkan ke `git bisect reset` (bukan `--abort` yang tidak ada).
 - Path pola di config yang memakai `~/` mengarah ke folder home, dan path absolut dipakai persis seperti ditulis.
