@@ -8,7 +8,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 - `rewrite --dry-run` tetap menampilkan rencana di working tree yang belum bersih (juga saat merge/rebase belum selesai, shallow clone, atau worktree lain) dan memperingatkan apa yang akan menolak rewrite sungguhan.
 - `rewrite` memperingatkan kalau ada `git notes` atau entri stash, karena keduanya tetap menempel di commit lama.
-- CI ikut memindai kode (bandit) dan dependency (pip-audit); Dependabot mengusulkan update pip dan GitHub Actions tiap minggu; workflow CodeQL siap jalan begitu repo publik.
+- CI ikut memindai kode (bandit) dan dependency (pip-audit); Dependabot mengusulkan update pip dan GitHub Actions tiap minggu; CodeQL memindai kode tiap push dan tiap Senin.
 - `SECURITY.md`: cara melaporkan celah secara privat.
 - Lisensi MIT (`LICENSE`), juga tercatat di metadata paket.
 - `push` menampilkan rencana tiap ref sebelum minta konfirmasi, dan batal sebelum mengirim kalau ada ref yang akan ditolak.
