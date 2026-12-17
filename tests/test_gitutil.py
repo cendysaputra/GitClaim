@@ -1,7 +1,9 @@
 from pathlib import Path
 
+import pytest
+
 from gitclaim import gitutil
-from gitclaim.gitutil import parse_raw_commit, read_commits, read_tags
+from gitclaim.gitutil import GitError, other_worktrees, parse_raw_commit, read_commit, read_commits, read_tags
 
 from .helpers import CLAUDE, commit, sh
 
@@ -36,8 +38,6 @@ def test_parse_raw_commit_detects_signature():
 
 
 def test_other_worktrees_lists_linked_checkouts(repo, tmp_path_factory):
-    from gitclaim.gitutil import other_worktrees
-
     assert other_worktrees() == []
     wt = tmp_path_factory.mktemp("wt") / "feature"
     sh("git", "worktree", "add", "-q", "-b", "feature", str(wt), cwd=repo)
@@ -81,10 +81,6 @@ def test_cat_batch_of_nothing():
 
 
 def test_read_commit_accepts_any_rev(repo):
-    import pytest
-
-    from gitclaim.gitutil import GitError, read_commit
-
     head = read_commit("HEAD")
     assert head.sha == sh("git", "rev-parse", "HEAD", cwd=repo)
     assert read_commit("v1").sha == head.sha
@@ -111,8 +107,6 @@ def test_commit_without_a_message():
 
 
 def test_cat_batch_reports_a_missing_object(repo):
-    import pytest
-
     head = gitutil.git_text("rev-parse", "HEAD")
     with pytest.raises(gitutil.GitError, match="tidak bisa dibaca"):
         gitutil.cat_batch([head, "0" * 40])
