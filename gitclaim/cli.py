@@ -920,32 +920,38 @@ def non_negative(value: str) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--patterns", action="append", type=Path, default=[],
-                        help="file .toml pola tambahan (bisa berkali-kali)")
-    common.add_argument("--include-bots", action="store_true",
-                        help="ikut proses bot non-AI (dependabot, github-actions, dll)")
-    common.add_argument("--only", action="append", metavar="TOOL",
-                        help="hanya proses tool ini (koma atau berkali-kali), mis. --only claude,copilot")
-    common.add_argument("--exclude", action="append", metavar="TOOL", help="lewati tool ini")
-    common.add_argument("--range", action="append", metavar="REV",
-                        help="batasi ke rev-range (mis. main~20..main) atau ke branch tertentu; nama branch boleh "
-                             "berkali-kali, mis. --range main --range dev (default: semua branch & tag lokal)")
-    common.add_argument("--since", type=since_date, metavar="TANGGAL",
-                        help="hanya commit/tag sejak tanggal ini: ISO 8601 (2026-01-31), @unix, "
-                             "umur relatif (12h, 30d, 2w, 1y), atau today/yesterday")
-    common.add_argument("--until", type=until_date, metavar="TANGGAL",
-                        help="hanya commit/tag sampai tanggal ini (inklusif); tanggal tanpa jam berarti "
-                             "sampai akhir hari itu")
-    common.add_argument("--no-tags", action="store_true",
-                        help="jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru)")
-    part = common.add_mutually_exclusive_group()
+    # Opsi dibagi per kelompok supaya tiap perintah hanya menerima opsi yang benar-benar dipakainya.
+    rules_opts = argparse.ArgumentParser(add_help=False)
+    rules_opts.add_argument("--patterns", action="append", type=Path, default=[],
+                            help="file .toml pola tambahan (bisa berkali-kali)")
+    rules_opts.add_argument("--include-bots", action="store_true",
+                            help="ikut proses bot non-AI (dependabot, github-actions, dll)")
+    rules_opts.add_argument("--only", action="append", metavar="TOOL",
+                            help="hanya proses tool ini (koma atau berkali-kali), mis. --only claude,copilot")
+    rules_opts.add_argument("--exclude", action="append", metavar="TOOL", help="lewati tool ini")
+    scope_opts = argparse.ArgumentParser(add_help=False)
+    scope_opts.add_argument("--range", action="append", metavar="REV",
+                            help="batasi ke rev-range (mis. main~20..main) atau ke branch tertentu; nama branch boleh "
+                                 "berkali-kali, mis. --range main --range dev (default: semua branch & tag lokal)")
+    scope_opts.add_argument("--since", type=since_date, metavar="TANGGAL",
+                            help="hanya commit/tag sejak tanggal ini: ISO 8601 (2026-01-31), @unix, "
+                                 "umur relatif (12h, 30d, 2w, 1y), atau today/yesterday")
+    scope_opts.add_argument("--until", type=until_date, metavar="TANGGAL",
+                            help="hanya commit/tag sampai tanggal ini (inklusif); tanggal tanpa jam berarti "
+                                 "sampai akhir hari itu")
+    tags_opts = argparse.ArgumentParser(add_help=False)
+    tags_opts.add_argument("--no-tags", action="store_true",
+                           help="jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru)")
+    part_opts = argparse.ArgumentParser(add_help=False)
+    part = part_opts.add_mutually_exclusive_group()
     part.add_argument("--identities-only", action="store_true",
                       help="hanya ganti author/committer/tagger AI, pesan commit tidak disentuh")
     part.add_argument("--messages-only", action="store_true",
                       help="hanya bersihkan pesan (trailer, baris, prefix), identitas tidak diganti")
-    common.add_argument("--name", help="nama pengganti (default: git config user.name)")
-    common.add_argument("--email", help="email pengganti (default: git config user.email)")
+    ident_opts = argparse.ArgumentParser(add_help=False)
+    ident_opts.add_argument("--name", help="nama pengganti (default: git config user.name)")
+    ident_opts.add_argument("--email", help="email pengganti (default: git config user.email)")
+    history = [rules_opts, scope_opts, tags_opts, part_opts, ident_opts]
 
     p = argparse.ArgumentParser(prog="gitclaim", description="Hapus jejak AI contributor dari history git.")
     p.add_argument("--version", action="version", version=f"gitclaim {__version__}",
@@ -955,7 +961,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="warna output (default auto: hanya di terminal, NO_COLOR dihormati)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    s = sub.add_parser("scan", parents=[common], help="lapor commit yang ada jejak AI (read-only)")
+    s = sub.add_parser("scan", parents=history, help="lapor commit yang ada jejak AI (read-only)")
     s.add_argument("--format", choices=["text", "json", "markdown", "csv"], default="text", help="format output")
     s.add_argument("--json", action="store_true", help="sama dengan --format json")
     s.add_argument("--summary", action="store_true", help="ringkasan per tool AI saja")
@@ -964,12 +970,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("-q", "--quiet", action="store_true", help="tanpa output; pakai bersama --check")
     s.set_defaults(func=cmd_scan)
 
-    sw = sub.add_parser("show", parents=[common], help="tampilkan perubahan untuk satu commit (read-only)")
+    sw = sub.add_parser("show", parents=[rules_opts, part_opts, ident_opts],
+                        help="tampilkan perubahan untuk satu commit (read-only)")
     sw.add_argument("rev", nargs="*", help="commit yang dicek, boleh lebih dari satu (default: HEAD)")
     sw.add_argument("--json", action="store_true", help="output dalam format JSON")
     sw.set_defaults(func=cmd_show)
 
-    r = sub.add_parser("rewrite", parents=[common], help="rewrite history lokal (dengan backup)")
+    r = sub.add_parser("rewrite", parents=history, help="rewrite history lokal (dengan backup)")
     r.add_argument("--dry-run", action="store_true", help="tampilkan perubahan saja")
     r.add_argument("--json", action="store_true", help="rencana --dry-run dalam format JSON")
     r.add_argument("--summary", action="store_true", help="ringkasan per tool, bukan daftar per commit")
@@ -983,14 +990,16 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--json", action="store_true", help="rencana --dry-run dalam format JSON")
     rs.set_defaults(func=cmd_restore)
 
-    mm = sub.add_parser("mailmap", parents=[common], help="buat .mailmap (tanpa rewrite history)")
+    mm = sub.add_parser("mailmap", parents=[rules_opts, scope_opts, ident_opts],
+                        help="buat .mailmap (tanpa rewrite history)")
     mmx = mm.add_mutually_exclusive_group()
     mmx.add_argument("--write", action="store_true", help="tulis/tambahkan ke .mailmap di root repo")
     mmx.add_argument("--check", action="store_true", help="exit 1 kalau ada identitas AI yang belum dipetakan")
     mmx.add_argument("--json", action="store_true", help="identitas AI dan pemetaannya dalam format JSON")
     mm.set_defaults(func=cmd_mailmap)
 
-    cm_ = sub.add_parser("clean-msg", parents=[common], help="bersihkan satu pesan commit (file atau - untuk stdin)")
+    cm_ = sub.add_parser("clean-msg", parents=[rules_opts],
+                         help="bersihkan satu pesan commit (file atau - untuk stdin)")
     cm_.add_argument("file", type=Path, help="file pesan commit, mis. .git/COMMIT_EDITMSG, atau - untuk stdin")
     cmx = cm_.add_mutually_exclusive_group()
     cmx.add_argument("--check", action="store_true", help="jangan ubah file, exit 1 kalau ada jejak AI")
@@ -1006,12 +1015,12 @@ def build_parser() -> argparse.ArgumentParser:
     hk.add_argument("--json", action="store_true", help="status dalam format JSON")
     hk.set_defaults(func=cmd_hook)
 
-    dr = sub.add_parser("doctor", parents=[common], help="cek apakah lingkungan siap untuk rewrite")
+    dr = sub.add_parser("doctor", parents=[rules_opts, ident_opts], help="cek apakah lingkungan siap untuk rewrite")
     dr.add_argument("--json", action="store_true", help="output dalam format JSON")
     dr.add_argument("-q", "--quiet", action="store_true", help="hanya tampilkan masalah dan peringatan")
     dr.set_defaults(func=cmd_doctor)
 
-    pt = sub.add_parser("patterns", parents=[common], help="tampilkan pola deteksi yang aktif")
+    pt = sub.add_parser("patterns", parents=[rules_opts], help="tampilkan pola deteksi yang aktif")
     pt.add_argument("--json", action="store_true", help="output dalam format JSON")
     pt.add_argument("--tools", action="store_true", help="nama tool saja, satu per baris (untuk script)")
     pt.add_argument("--match", metavar="TEKS",
