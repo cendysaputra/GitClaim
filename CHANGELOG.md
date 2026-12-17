@@ -72,6 +72,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `--range` dengan nama branch, tag, atau commit yang salah ketik dijawab dengan pesan yang jelas, bukan error mentah dari git.
 - HEAD yang detached ikut dipindah ke commit hasil rewrite; sebelumnya tertinggal di commit lama yang masih ada jejak AI-nya.
 - `push` menyembunyikan token di URL remote (`https://token@host/...`) sebelum mencetaknya.
 - `clean-msg` mengenali garis gunting `git commit -v` saat `core.commentChar` (atau `core.commentString`) bukan `#`.
