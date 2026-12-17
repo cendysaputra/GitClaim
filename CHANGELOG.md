@@ -132,6 +132,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Changed
 
+- `doctor` menandai identitas yang memuat `<`, `>` atau baris baru sebagai belum siap.
 - Nama tool di `--only`, `--exclude`, dan config tidak lagi peka huruf besar/kecil (`--only Claude` sama dengan `--only claude`).
 - Opsi bersama dikelompokkan: tiap perintah hanya menerima opsi yang dipakainya. Misalnya `clean-msg --range` atau `patterns --since` sekarang ditolak, padahal dulu diterima lalu diam-diam diabaikan.
 - Test berjalan paralel (pytest-xdist) di CI dan `make test`; ruff juga melarang import di dalam fungsi.
