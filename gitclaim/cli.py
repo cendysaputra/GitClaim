@@ -669,7 +669,8 @@ def cmd_patterns(args: argparse.Namespace) -> int:
                 continue
             found = explain_match(raw, rules)
             hits += bool(found)
-            print(f"{c('32', '✓') if found else c('2', '·')} {raw}" + (f"  ({'; '.join(found)})" if found else ""))
+            print(f"{c('32', '✓') if found else c('2', '·')} {terminal_safe(raw)}"
+                  + (f"  ({terminal_safe('; '.join(found))})" if found else ""))
         return EXIT_OK if hits else EXIT_FOUND
     if args.match is not None:
         found = explain_match(args.match, rules)
