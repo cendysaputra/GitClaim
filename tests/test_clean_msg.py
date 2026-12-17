@@ -13,3 +13,30 @@ def test_missing_message_file_is_a_clear_error(tmp_path, capsys):
 def test_a_folder_is_not_a_message_file(tmp_path, capsys):
     assert main(["clean-msg", "--check", str(tmp_path)]) == 2
     assert "Tidak bisa membaca" in capsys.readouterr().err
+
+
+TRAILER = b"Co-Authored-By: Claude <noreply@anthropic.com>\n"
+
+
+def test_latin1_message_keeps_its_bytes(tmp_path):
+    f = tmp_path / "COMMIT_EDITMSG"
+    f.write_bytes(b"Perbaiki caf\xe9\n\n" + TRAILER)
+    assert main(["clean-msg", str(f)]) == 0
+    assert f.read_bytes() == b"Perbaiki caf\xe9\n"
+
+
+def test_line_endings_are_written_back_unchanged(tmp_path):
+    # write_text menerjemahkan \n jadi \r\n di Windows; pesan commit harus kembali persis seperti aslinya.
+    f = tmp_path / "COMMIT_EDITMSG"
+    f.write_bytes(b"feat: a\n\nbody\n\n" + TRAILER)
+    assert main(["clean-msg", str(f)]) == 0
+    assert f.read_bytes() == b"feat: a\n\nbody\n"
+
+
+def test_check_reports_a_latin1_message_without_touching_it(tmp_path, capsys):
+    f = tmp_path / "COMMIT_EDITMSG"
+    original = b"Caf\xe9\n\n" + TRAILER
+    f.write_bytes(original)
+    assert main(["clean-msg", "--check", str(f)]) == 1
+    assert f.read_bytes() == original
+    assert "Claude" in capsys.readouterr().err
