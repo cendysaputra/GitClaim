@@ -105,6 +105,13 @@ def markdown_report(commits: list[Commit], hits: CommitHits, tag_hits: TagHits) 
             text = text.replace(raw, safe)
         return text
 
+    def code(text: str) -> str:
+        # Di dalam `kode` entitas HTML tampil mentah, jadi cukup escape | dan pakai `` kalau ada backtick.
+        text = text.replace("|", "\\|").replace("\n", " ")
+        fence = "``" if "`" in text else "`"
+        pad = " " if fence == "``" else ""
+        return f"{fence}{pad}{text}{pad}{fence}"
+
     tags = f", juga {len(tag_hits)} tag annotated" if tag_hits else ""
     lines = [f"**GitClaim:** {len(hits)} dari {len(commits)} commit ada jejak AI{tags}.", ""]
     if hits or tag_hits:
@@ -113,7 +120,7 @@ def markdown_report(commits: list[Commit], hits: CommitHits, tag_hits: TagHits) 
             lines.append(f"| `{cm.sha[:10]}` | {iso_date(cm.committed_at)[:10]} | {cell(subject(cm.meta.message, 70))} "
                          f"| {', '.join(ch.tools)} | {'<br>'.join(cell(str(r)) for r in ch.reasons)} |")
         for t, ch in tag_hits:
-            lines.append(f"| tag `{cell(t.name)}` | {iso_date(t.tagged_at)[:10]} | {cell(subject(t.message, 70))} "
+            lines.append(f"| tag {code(t.name)} | {iso_date(t.tagged_at)[:10]} | {cell(subject(t.message, 70))} "
                          f"| {', '.join(ch.tools)} "
                          f"| {'<br>'.join(cell(str(r)) for r in ch.reasons)} |")
     return "\n".join(lines)
