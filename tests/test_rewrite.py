@@ -1,9 +1,13 @@
 import builtins
+import json
 import subprocess
 
+import git_filter_repo as fr
 import pytest
 
-from gitclaim import rewrite
+from gitclaim import cli, rewrite
+from gitclaim.cli import main
+from gitclaim.detect import Rules
 from gitclaim.gitutil import GitError
 
 from .helpers import sh
@@ -34,7 +38,6 @@ def test_missing_filter_repo_is_reported(monkeypatch):
 
 
 def test_restore_remotes_puts_back_a_dropped_origin(empty_repo):
-    from .helpers import sh
     sh("git", "remote", "add", "origin", "https://example.com/a.git", cwd=empty_repo)
     sh("git", "remote", "add", "fork", "https://example.com/b.git", cwd=empty_repo)
     before = rewrite._remote_config()
@@ -45,8 +48,6 @@ def test_restore_remotes_puts_back_a_dropped_origin(empty_repo):
 
 
 def test_latin1_commit_is_cleaned_and_reencoded(empty_repo):
-    from gitclaim.cli import main
-
     r = empty_repo
     sh("git", "config", "i18n.commitEncoding", "ISO-8859-1", cwd=r)
     (r / "a.txt").write_text("a")
@@ -61,8 +62,6 @@ def test_latin1_commit_is_cleaned_and_reencoded(empty_repo):
 
 
 def test_missing_filter_repo_stops_before_the_confirmation(repo, monkeypatch, capsys):
-    from gitclaim import cli
-
     def missing():
         raise GitError("Modul git-filter-repo tidak ditemukan. Install: pip install git-filter-repo")
 
@@ -75,8 +74,6 @@ def test_missing_filter_repo_stops_before_the_confirmation(repo, monkeypatch, ca
 
 
 def test_detached_head_follows_its_rewritten_commit(repo, capsys):
-    from gitclaim import cli
-
     sh("git", "checkout", "-q", "--detach", "HEAD~3", cwd=repo)  # commit dengan trailer Claude
     assert cli.main(["rewrite", "--yes"]) == 0
     assert "HEAD (detached) dipindah" in capsys.readouterr().out
@@ -90,8 +87,6 @@ def test_commit_map_is_empty_before_any_rewrite(repo):
 
 
 def test_plan_warns_about_notes_and_stash(repo, capsys):
-    from gitclaim import cli
-
     sh("git", "notes", "add", "-m", "catatan", "HEAD", cwd=repo)
     (repo / "a.txt").write_text("diubah")
     sh("git", "stash", "-q", cwd=repo)
@@ -102,16 +97,12 @@ def test_plan_warns_about_notes_and_stash(repo, capsys):
 
 
 def test_plan_without_notes_or_stash_has_no_such_warning(repo, capsys):
-    from gitclaim import cli
-
     assert cli.main(["rewrite", "--dry-run"]) == 0
     out = capsys.readouterr().out
     assert "notes" not in out and "stash" not in out
 
 
 def test_filter_repo_timing_line_is_not_shown(repo, capsys):
-    from gitclaim import cli
-
     assert cli.main(["rewrite", "--yes"]) == 0
     out = capsys.readouterr().out
     assert "Completely finished" not in out
@@ -119,10 +110,6 @@ def test_filter_repo_timing_line_is_not_shown(repo, capsys):
 
 
 def test_filter_repo_output_is_shown_when_it_fails(repo, monkeypatch, capsys):
-    import git_filter_repo as fr
-
-    from gitclaim.detect import Rules
-
     class Broken:
         def __init__(self, *args, **kwargs):
             pass
@@ -138,8 +125,6 @@ def test_filter_repo_output_is_shown_when_it_fails(repo, monkeypatch, capsys):
 
 
 def test_dry_run_previews_a_dirty_tree_and_warns(repo, capsys):
-    from gitclaim import cli
-
     (repo / "a.txt").write_text("belum di-commit")
     assert cli.main(["rewrite", "--dry-run"]) == 0
     out = capsys.readouterr().out
@@ -150,10 +135,6 @@ def test_dry_run_previews_a_dirty_tree_and_warns(repo, capsys):
 
 
 def test_dry_run_json_stays_valid_on_a_dirty_tree(repo, capsys):
-    import json
-
-    from gitclaim import cli
-
     (repo / "a.txt").write_text("belum di-commit")
     assert cli.main(["rewrite", "--dry-run", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)
