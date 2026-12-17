@@ -359,6 +359,12 @@ def plan_items(hits: CommitHits, tag_hits: TagHits) -> list[dict[str, object]]:
     return items
 
 
+def pending_operation_message(op: str) -> str:
+    """Pesan untuk merge/rebase/cherry-pick yang belum selesai; bisect diakhiri dengan reset, bukan --abort."""
+    how = "git bisect reset" if op == "bisect" else f"git {op.split('/')[0]} --abort"
+    return f"Ada {op} yang belum selesai. Selesaikan atau batalkan dulu ({how})."
+
+
 def cmd_rewrite(args: argparse.Namespace) -> int:
     if args.json and not args.dry_run:
         return die("--json hanya bisa dipakai bersama --dry-run.")
@@ -366,7 +372,7 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     me = identity(args, rules)
     op = in_progress_operation()
     if op:
-        return die(f"Ada {op} yang belum selesai. Selesaikan atau batalkan dulu (git {op.split('/')[0]} --abort).")
+        return die(pending_operation_message(op))
     if is_shallow():
         return die("Repo ini shallow clone. Rewrite di history yang terpotong bisa merusak. "
                    "Jalankan `git fetch --unshallow` dulu.")
@@ -472,6 +478,9 @@ def cmd_restore(args: argparse.Namespace) -> int:
         if extra:
             print(f"Tidak diubah (tidak ada di backup): {short_list(extra)}")
         return 0
+    op = in_progress_operation()
+    if op:
+        return die(pending_operation_message(op))
     if not is_clean():
         return die("Working tree tidak bersih. Commit atau stash dulu.")
     plan = backup.plan_restore(ts)
