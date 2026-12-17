@@ -749,7 +749,13 @@ def cmd_config(args: argparse.Namespace) -> int:
         emit_json({k: {"value": v, "source": str(cfg.sources[k])} for k, v in cfg.values.items()})
         return 0
     if not cfg.values:
-        print("Tidak ada config. Buat dengan: gitclaim config init")
+        files = [p for p in (cfgmod.user_config_path(), Path(root) / cfgmod.REPO_FILE if root else None)
+                 if p is not None and p.is_file()]
+        if files:
+            print(f"Config ada di {', '.join(map(str, files))}, tapi belum ada key yang aktif. "
+                  "Hapus tanda # di depan key yang mau dipakai.")
+        else:
+            print("Tidak ada config. Buat dengan: gitclaim config init")
     for key, value in cfg.values.items():
         print(f"{key} = {value!r}    # {cfg.sources[key]}")
     return 0
