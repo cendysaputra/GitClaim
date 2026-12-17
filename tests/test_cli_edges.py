@@ -341,3 +341,12 @@ def test_closed_pipe_does_not_print_a_traceback(repo):
     proc.stderr.close()
     assert "Traceback" not in err and "BrokenPipeError" not in err
     assert proc.returncode == 141
+
+
+def test_escape_sequences_in_identities_stay_out_of_the_rewrite_plan(repo, capsys):
+    commit(repo, "esc3.txt", "biasa", author=("Claude\x1b[8m", "noreply@anthropic.com"))
+    capsys.readouterr()
+    assert main(["rewrite", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "author:" in out and "Claude" in out
+    assert "\x1b" not in out
