@@ -58,3 +58,17 @@ def test_latin1_commit_is_cleaned_and_reencoded(empty_repo):
     raw = subprocess.run(["git", "cat-file", "commit", "HEAD"], cwd=r, capture_output=True).stdout
     assert raw.endswith("café\n".encode())
     assert b"anthropic" not in raw
+
+
+def test_missing_filter_repo_stops_before_the_confirmation(repo, monkeypatch, capsys):
+    from gitclaim import cli
+
+    def missing():
+        raise GitError("Modul git-filter-repo tidak ditemukan. Install: pip install git-filter-repo")
+
+    asked = []
+    monkeypatch.setattr(rewrite, "ensure_available", missing)
+    monkeypatch.setattr(cli, "confirm", lambda *a: asked.append(a) or True)
+    assert cli.main(["rewrite"]) == 2
+    assert asked == []
+    assert "pip install git-filter-repo" in capsys.readouterr().err
