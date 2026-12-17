@@ -70,6 +70,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `clean-msg` dengan file yang tidak ada (atau folder) memberi pesan error dan exit code 2, bukan traceback.
+- `clean-msg` membawa byte non-UTF-8 apa adanya (repo dengan `i18n.commitEncoding` lain), baik dari file maupun stdin, dan tidak lagi mengubah akhir baris LF jadi CRLF di Windows.
+- `restore NAMA` di repo yang belum punya backup sekarang error, tidak lagi diam-diam selesai dengan exit 0.
 - Output yang di-pipe ke perintah yang berhenti duluan (mis. `gitclaim scan | head`) tidak lagi berakhir dengan traceback `BrokenPipeError`.
 - `backup verify` (dan cek backup di `doctor`) tidak lagi menganggap backup rusak hanya karena repo punya tag annotated.
 - Karakter kontrol (escape ANSI dan sejenisnya) di subject, isi pesan, identitas, dan nama tag tidak lagi dikirim ke terminal oleh `scan`, `show`, `rewrite --dry-run`, `mailmap`, dan `clean-msg`; JSON, CSV, dan file hasil rewrite tetap berisi teks aslinya.
