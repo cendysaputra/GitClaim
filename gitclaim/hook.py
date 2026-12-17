@@ -26,6 +26,20 @@ MODES = {
 }
 
 
+def sh_quote(value: str) -> str:
+    """Kutip tunggal untuk sh: $, ` dan " di path tidak ikut dijalankan atau dikembangkan."""
+    return "'" + value.replace("'", "'\\''") + "'"
+
+
+def sh_unquote(value: str) -> str | None:
+    """Kebalikan sh_quote (juga menerima bentuk lama "..."); None kalau bukan kutipan."""
+    if len(value) >= 2 and value[0] == value[-1] == '"':
+        return value[1:-1]
+    if len(value) >= 2 and value[0] == value[-1] == "'":
+        return value[1:-1].replace("'\\''", "'")
+    return None
+
+
 def script(mode: str = "clean") -> str:
     python = Path(sys.executable).as_posix()
     comment, flag = MODES[mode]
@@ -34,7 +48,7 @@ def script(mode: str = "clean") -> str:
         "#!/bin/sh\n"
         f"{MARKER}\n"
         f"{comment}\n"
-        f'PY="{python}"\n'
+        f"PY={sh_quote(python)}\n"
         f'if [ -x "$PY" ]; then exec "$PY" -m gitclaim clean-msg{flag} "$1"; fi\n'
         f'if command -v gitclaim >/dev/null 2>&1; then exec gitclaim clean-msg{flag} "$1"; fi\n'
         'echo "gitclaim: tidak ditemukan, pesan commit tidak dicek. Pasang ulang: gitclaim hook install" >&2\n'
@@ -64,8 +78,10 @@ def python_missing() -> bool:
     if status() != "installed":
         return False
     for line in path.read_text("utf-8", errors="replace").splitlines():
-        if line.startswith('PY="') and line.endswith('"'):
-            return not Path(line[4:-1]).exists()
+        if line.startswith("PY="):
+            value = sh_unquote(line[3:])
+            if value is not None:
+                return not Path(value).exists()
     return False
 
 
