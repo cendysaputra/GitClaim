@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from gitclaim.cli import build_parser
 from gitclaim.detect import Rules
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
@@ -16,8 +17,6 @@ def test_example_patterns_load_and_match():
 
 
 def test_github_actions_example_uses_real_scan_options():
-    from gitclaim.cli import build_parser
-
     text = (EXAMPLES / "github-actions.yml").read_text("utf-8")
     line = next(ln for ln in text.splitlines() if "gitclaim scan" in ln)
     argv = line.split("gitclaim", 1)[1].rstrip(" \\")
@@ -27,8 +26,6 @@ def test_github_actions_example_uses_real_scan_options():
 
 
 def test_gitlab_ci_example_uses_real_scan_options():
-    from gitclaim.cli import build_parser
-
     text = (EXAMPLES / "gitlab-ci.yml").read_text("utf-8")
     line = next(ln for ln in text.splitlines() if "gitclaim scan" in ln)
     argv = line.split("gitclaim", 1)[1].split("||")[0]
