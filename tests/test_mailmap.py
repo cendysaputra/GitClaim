@@ -1,8 +1,9 @@
 from gitclaim import mailmap
-from gitclaim.detect import Rules
-from gitclaim.gitutil import read_commits
+from gitclaim.cli import main
+from gitclaim.detect import Meta, Rules
+from gitclaim.gitutil import Commit, read_commits
 
-from .helpers import ME
+from .helpers import ME, commit
 
 
 def test_ai_identities_and_entries(repo):
@@ -29,9 +30,6 @@ def test_missing_lines(tmp_path):
 
 
 def test_committer_identities_are_collected_once():
-    from gitclaim.detect import Meta
-    from gitclaim.gitutil import Commit
-
     def cm(author, committer):
         return Commit(sha="0" * 40, meta=Meta(*author, *committer, "x\n"), committed_at=0, signed=False)
 
@@ -50,10 +48,6 @@ def test_merge_into_creates_the_file(tmp_path):
 
 
 def test_mailmap_output_has_no_escape_sequences(repo, capsys):
-    from gitclaim.cli import main
-
-    from .helpers import commit
-
     commit(repo, "esc.txt", "x", author=("Claude \x1b[2J", "noreply@anthropic.com"))
     capsys.readouterr()
     main(["mailmap"])
@@ -77,8 +71,6 @@ def test_merge_into_adds_a_missing_final_newline(tmp_path):
 
 
 def test_check_reads_a_mailmap_that_is_not_utf8(repo, capsys):
-    from gitclaim.cli import main
-
     (repo / ".mailmap").write_bytes(b"Jos\xe9 <j@x> Jose <j@y>\n")
     assert main(["mailmap", "--check"]) == 1
     assert "Copilot" in capsys.readouterr().out
