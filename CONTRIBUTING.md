@@ -14,7 +14,7 @@ Butuh Python 3.11+ dan git 2.36+.
 ```bash
 ruff check .
 mypy
-pytest
+pytest -n auto   # paralel lewat pytest-xdist; `pytest` biasa juga jalan
 ```
 
 Atau sekaligus: `make check`. CI menjalankan hal yang sama di Linux, Windows, dan macOS.
