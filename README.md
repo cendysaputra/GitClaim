@@ -73,6 +73,12 @@ pip install git+https://github.com/cendysaputra/GitClaim
 
 Butuh Python 3.11+ dan git 2.36+.
 
+Karena ini aplikasi CLI, [pipx](https://pipx.pypa.io/) lebih rapi: dependency-nya terpisah dari Python sistem.
+
+```bash
+pipx install git+https://github.com/cendysaputra/GitClaim
+```
+
 ## Pakai
 
 ```bash

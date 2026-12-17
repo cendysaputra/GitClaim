@@ -33,6 +33,12 @@ pip install git+https://github.com/cendysaputra/GitClaim
 
 Requires Python 3.11+ and git 2.36+.
 
+Since it is a command-line app, [pipx](https://pipx.pypa.io/) keeps its dependencies apart from your system Python:
+
+```bash
+pipx install git+https://github.com/cendysaputra/GitClaim
+```
+
 ## Usage
 
 ```bash
