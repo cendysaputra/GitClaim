@@ -1,6 +1,9 @@
 import io
+import sys
 
-from gitclaim.cli import use_color
+from gitclaim import cli
+from gitclaim.cli import ensure_utf8_output, short_list, use_color
+from gitclaim.report import subject
 
 
 class Tty(io.StringIO):
@@ -23,10 +26,6 @@ def test_tty_and_dumb_terminal():
 
 
 def test_ensure_utf8_output_replaces_unencodable(monkeypatch):
-    import sys
-
-    from gitclaim.cli import ensure_utf8_output
-
     buf = io.BytesIO()
     stream = io.TextIOWrapper(buf, encoding="cp1252")
     monkeypatch.setattr(sys, "stdout", stream)
@@ -37,18 +36,12 @@ def test_ensure_utf8_output_replaces_unencodable(monkeypatch):
 
 
 def test_subject_truncates_with_ellipsis():
-    from gitclaim.report import subject
-
     assert subject("short\nbody") == "short"
     assert subject("a" * 80, 70) == "a" * 69 + "…"
     assert subject("crlf\r\nbody") == "crlf"
 
 
 def test_confirm_accepts_common_yes_answers(monkeypatch):
-    import sys
-
-    from gitclaim import cli
-
     class FakeTty(io.StringIO):
         def isatty(self):
             return True
@@ -66,15 +59,11 @@ def test_confirm_accepts_common_yes_answers(monkeypatch):
 
 
 def test_short_list():
-    from gitclaim.cli import short_list
-
     assert short_list(["a", "b"]) == "a, b"
     assert short_list([str(i) for i in range(8)]) == "0, 1, 2, 3, 4, dan 3 lainnya"
 
 
 def test_color_flag_overrides_detection(repo, capsys, monkeypatch):
-    from gitclaim import cli
-
     monkeypatch.setattr(cli, "C", cli.C)
     assert cli.main(["--color", "always", "scan"]) == 0
     assert "\033[" in capsys.readouterr().out
@@ -83,8 +72,6 @@ def test_color_flag_overrides_detection(repo, capsys, monkeypatch):
 
 
 def test_diff_line_colors_each_kind(monkeypatch):
-    from gitclaim import cli
-
     monkeypatch.setattr(cli, "C", True)
     assert cli.diff_line("-gone") == "\x1b[31m-gone\x1b[0m"
     assert cli.diff_line("+new") == "\x1b[32m+new\x1b[0m"
