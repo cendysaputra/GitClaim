@@ -175,6 +175,12 @@ def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
     email = args.email or config("user.email")
     if not name or not email:
         raise CliError("Identitas kosong. Set git config user.name/user.email atau pakai --name/--email.")
+    for label, value in (("Nama", name), ("Email", email)):
+        if bad := sorted({ch for ch in value if ch in "<>\n\r\0"}):
+            shown = ", ".join(repr(ch) for ch in bad)
+            raise CliError(f"{label} {value!r} memuat karakter yang merusak header commit ({shown}). "
+                           "Tulis nama dan email tanpa < > atau baris baru, "
+                           "mis. --name 'Budi' --email budi@example.com")
     if rules.classify(name, email):
         raise CliError(f"Identitas target '{name} <{email}>' sendiri cocok dengan pola AI. "
                        "Pakai --name/--email dengan identitas kamu.")
