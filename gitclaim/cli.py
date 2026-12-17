@@ -367,23 +367,32 @@ def pending_operation_message(op: str) -> str:
     return f"Ada {op} yang belum selesai. Selesaikan atau batalkan dulu ({how})."
 
 
+def rewrite_blockers() -> list[str]:
+    """Kondisi repo yang membuat rewrite sungguhan ditolak; --dry-run cukup memperingatkannya."""
+    blockers = []
+    op = in_progress_operation()
+    if op:
+        blockers.append(pending_operation_message(op))
+    if is_shallow():
+        blockers.append("Repo ini shallow clone. Rewrite di history yang terpotong bisa merusak. "
+                        "Jalankan `git fetch --unshallow` dulu.")
+    if not is_clean():
+        blockers.append("Working tree tidak bersih. Commit atau stash dulu.")
+    busy = [f"{branch} ({path})" for path, branch in other_worktrees()]
+    if busy:
+        blockers.append("Branch berikut sedang di-checkout di worktree lain dan working tree-nya akan tertinggal: "
+                        f"{', '.join(busy)}. Tutup dulu dengan `git worktree remove`, atau checkout detached di sana.")
+    return blockers
+
+
 def cmd_rewrite(args: argparse.Namespace) -> int:
     if args.json and not args.dry_run:
         return die("--json hanya bisa dipakai bersama --dry-run.")
     rules = load_rules(args)
     me = identity(args, rules)
-    op = in_progress_operation()
-    if op:
-        return die(pending_operation_message(op))
-    if is_shallow():
-        return die("Repo ini shallow clone. Rewrite di history yang terpotong bisa merusak. "
-                   "Jalankan `git fetch --unshallow` dulu.")
-    if not is_clean():
-        return die("Working tree tidak bersih. Commit atau stash dulu.")
-    busy = [f"{branch} ({path})" for path, branch in other_worktrees()]
-    if busy:
-        return die("Branch berikut sedang di-checkout di worktree lain dan working tree-nya akan tertinggal: "
-                   f"{', '.join(busy)}. Tutup dulu dengan `git worktree remove`, atau checkout detached di sana.")
+    blockers = rewrite_blockers()
+    if blockers and not args.dry_run:
+        return die(blockers[0])
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
     if args.json:
@@ -421,6 +430,8 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
              "apply dulu sebelum rewrite, atau buang setelahnya.")
 
     if args.dry_run:
+        for blocker in blockers:
+            warn(f"Rewrite sungguhan akan ditolak: {blocker}")
         print("\n(dry-run: tidak ada yang diubah)")
         return 0
     rewrite.ensure_available()  # sebelum konfirmasi, supaya "ya" tidak berakhir dengan error instalasi
