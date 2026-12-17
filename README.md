@@ -263,6 +263,8 @@ Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`
 - Fork dan clone milik orang lain tetap menyimpan history lama.
 - Cek aturan repo atau kantor kamu soal disclosure penggunaan AI sebelum menghapus atribusinya.
 
+Pertanyaan lain dijawab di [docs/faq.md](docs/faq.md).
+
 ## Dev
 
 ```bash

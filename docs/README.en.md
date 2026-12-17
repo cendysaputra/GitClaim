@@ -114,6 +114,8 @@ instead. The pre-push hooks need `pre-commit install --hook-type pre-push`.
   prefixes cells that start with `=`, `+`, `-` or `@` with `'`. JSON and the rewritten history keep the original text.
 - Check your project's or employer's policy on disclosing AI use before removing attribution.
 
+More questions are answered in the [FAQ](faq.md) (in Indonesian).
+
 ## License
 
 [MIT](../LICENSE) © 2026 Cendy Saputra
