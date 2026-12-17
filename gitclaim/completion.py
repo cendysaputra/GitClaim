@@ -28,6 +28,12 @@ def _option_values(parser: argparse.ArgumentParser, tools: list[str]) -> dict[st
     return values
 
 
+# Nama backup dibaca dari refs/gitclaim/backup/<nama>/... saat tab ditekan, supaya selalu terbaru.
+BACKUP_NAMES_CMD = ("git for-each-ref --format='%(refname:lstrip=3)' refs/gitclaim/backup 2>/dev/null"
+                    " | cut -d/ -f1 | sort -u")
+BACKUP_ACTIONS = ("show", "verify", "drop")  # `gitclaim backup <aksi> NAMA`
+
+
 def bash(parser: argparse.ArgumentParser, tools: list[str] | None = None) -> str:
     commands = _subparsers(parser)
     value_cases = [f'        {opt}) COMPREPLY=($(compgen -W "{" ".join(words)}" -- "$cur")); return ;;'
@@ -55,6 +61,10 @@ def bash(parser: argparse.ArgumentParser, tools: list[str] | None = None) -> str
         *cases,
         '        *) opts="" ;;',
         "    esac",
+        '    if [ "${COMP_WORDS[1]}" = restore ] || { [ "${COMP_WORDS[1]}" = backup ] && [ "$COMP_CWORD" -ge 3 ] '
+        f'&& [[ " {" ".join(BACKUP_ACTIONS)} " == *" ${{COMP_WORDS[2]}} "* ]]; }}; then',
+        f'        opts="$opts $({BACKUP_NAMES_CMD})"',
+        "    fi",
         '    COMPREPLY=($(compgen -W "$opts" -- "$cur"))',
         "}",
         "complete -o default -F _gitclaim gitclaim",
@@ -107,4 +117,9 @@ def fish(parser: argparse.ArgumentParser, tools: list[str] | None = None) -> str
                 lines.append(f"complete -c gitclaim -n {_fish_quote(seen)} -a {words}")
             elif action.type is Path:
                 lines.append(f"complete -c gitclaim -n {_fish_quote(seen)} -F")
+    backups = _fish_quote(f"({BACKUP_NAMES_CMD})")
+    lines.append(f"complete -c gitclaim -n {_fish_quote('__fish_seen_subcommand_from restore')} -a {backups}")
+    actions = " ".join(BACKUP_ACTIONS)
+    when = f"__fish_seen_subcommand_from backup; and __fish_seen_subcommand_from {actions}"
+    lines.append(f"complete -c gitclaim -n {_fish_quote(when)} -a {backups}")
     return "\n".join(lines) + "\n"
