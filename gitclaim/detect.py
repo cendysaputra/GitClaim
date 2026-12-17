@@ -87,6 +87,12 @@ class Rules:
     def restrict(self, only: list[str] | None = None, exclude: list[str] | None = None) -> Rules:
         """Batasi ke tool tertentu (`only`) atau buang tool tertentu (`exclude`)."""
         known = set(self.tool_names)
+        folded = {t.lower(): t for t in known}  # --only Claude sama dengan --only claude
+
+        def canonical(names: list[str] | None) -> list[str] | None:
+            return None if names is None else [t if t in known else folded.get(t.lower(), t) for t in names]
+
+        only, exclude = canonical(only), canonical(exclude)
         unknown = sorted({t for t in (only or []) + (exclude or []) if t not in known})
         if unknown:
             hints = [f"{u} → {m[0]}" for u in unknown if (m := difflib.get_close_matches(u, known, n=1))]
