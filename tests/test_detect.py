@@ -130,6 +130,16 @@ def test_tools_sections_are_loaded_with_their_name(tmp_path):
     assert clean_message("x\n\nrobo-run: 42\n", rules)[0] == "x\n"
 
 
+def test_tool_sections_can_add_trailer_keys(tmp_path):
+    f = tmp_path / "p.toml"
+    f.write_text("[tools.robo]\nidentities = ['robo@internal']\ntrailer_keys = ['Paired-With']\n")
+    rules = Rules.load([f])
+    assert "paired-with" in rules.trailer_keys
+    assert "co-authored-by" in rules.trailer_keys  # kunci bawaan tetap ada
+    cleaned, _ = clean_message("x\n\nPaired-with: Robo <robo@internal>\nPaired-with: Budi <budi@example.com>\n", rules)
+    assert cleaned == "x\n\nPaired-with: Budi <budi@example.com>\n"
+
+
 def test_flat_ai_section_still_supported(tmp_path):
     f = tmp_path / "p.toml"
     f.write_text("[ai]\nidentities = ['robo@internal']\n")

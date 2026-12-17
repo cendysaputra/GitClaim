@@ -74,7 +74,9 @@ class Rules:
             subject_prefixes=collect("subject_prefixes"),
             include_bots=include_bots,
             trailer_keys=frozenset(
-                k.lower() for d in data for k in d.get("ai", {}).get("trailer_keys", [])
+                k.lower() for d in data
+                for section in [d.get("ai", {}), *d.get("tools", {}).values()]
+                for k in section.get("trailer_keys", [])
             ) or frozenset(DEFAULT_TRAILER_KEYS),
         )
 
