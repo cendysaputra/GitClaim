@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
+import sys
 from typing import Any
 
 from gitclaim.detect import Meta, Rules, transform, transform_tag
@@ -143,7 +146,15 @@ def run(repo: str, refs: list[str], rules: Rules, me_name: str, me_email: str, t
     os.chdir(repo)
     try:
         remotes = _remote_config()
-        fr.RepoFilter(args, commit_callback=commit_callback, tag_callback=tag_callback).run()
+        # git-filter-repo tetap mencetak "Completely finished after ..." walau --quiet; ringkasan
+        # GitClaim sudah cukup. Kalau gagal, keluarannya ditampilkan supaya masalahnya kelihatan.
+        chatter = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(chatter):
+                fr.RepoFilter(args, commit_callback=commit_callback, tag_callback=tag_callback).run()
+        except BaseException:
+            sys.stderr.write(chatter.getvalue())
+            raise
         _restore_remotes(remotes)
     finally:
         os.chdir(cwd)
