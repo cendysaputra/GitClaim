@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- Tab completion melengkapi nama backup di `restore` dan `backup show|verify|drop`.
 - `trailer_keys` boleh ditulis di section `[tools.<nama>]`, tidak cuma di `[ai]`.
 - Tabel `scan --format markdown` punya kolom tanggal.
 - `rewrite --dry-run` tetap menampilkan rencana di working tree yang belum bersih (juga saat merge/rebase belum selesai, shallow clone, atau worktree lain) dan memperingatkan apa yang akan menolak rewrite sungguhan.
