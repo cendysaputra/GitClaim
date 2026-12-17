@@ -6,6 +6,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `trailer_keys` boleh ditulis di section `[tools.<nama>]`, tidak cuma di `[ai]`.
+- Tabel `scan --format markdown` punya kolom tanggal.
 - `rewrite --dry-run` tetap menampilkan rencana di working tree yang belum bersih (juga saat merge/rebase belum selesai, shallow clone, atau worktree lain) dan memperingatkan apa yang akan menolak rewrite sungguhan.
 - `rewrite` memperingatkan kalau ada `git notes` atau entri stash, karena keduanya tetap menempel di commit lama.
 - CI ikut memindai kode (bandit) dan dependency (pip-audit); Dependabot mengusulkan update pip dan GitHub Actions tiap minggu; CodeQL memindai kode tiap push dan tiap Senin.
@@ -72,6 +74,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `backup list` menulis ukuran bundle kecil dalam byte (dulu `0 KB`), dan yang besar dalam MB.
 - `--range` dengan nama branch, tag, atau commit yang salah ketik dijawab dengan pesan yang jelas, bukan error mentah dari git.
 - HEAD yang detached ikut dipindah ke commit hasil rewrite; sebelumnya tertinggal di commit lama yang masih ada jejak AI-nya.
 - `push` menyembunyikan token di URL remote (`https://token@host/...`) sebelum mencetaknya.
