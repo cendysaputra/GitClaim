@@ -29,6 +29,8 @@ Dipakai `scan`, `show`, `rewrite`, `mailmap`, `clean-msg`, `doctor`, dan `patter
 | `--only` `TOOL` | hanya proses tool ini (koma atau berkali-kali), mis. --only claude,copilot |
 | `--exclude` `TOOL` | lewati tool ini |
 
+Nama tool tidak peka huruf besar/kecil. Kalau `--only` dan `--exclude` tidak menyisakan satu tool pun, perintah berhenti dengan pesan, bukan diam-diam tidak mendeteksi apa-apa.
+
 ### Rentang
 
 Dipakai `scan`, `rewrite`, dan `mailmap`. `--no-tags` hanya untuk `scan` dan `rewrite`.
