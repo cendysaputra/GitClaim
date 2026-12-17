@@ -135,3 +135,25 @@ def test_filter_repo_output_is_shown_when_it_fails(repo, monkeypatch, capsys):
     with pytest.raises(SystemExit):
         rewrite.run(str(repo), ["refs/heads/main"], Rules.load(), "Budi", "budi@example.com")
     assert "fast-import gagal" in capsys.readouterr().err
+
+
+def test_dry_run_previews_a_dirty_tree_and_warns(repo, capsys):
+    from gitclaim import cli
+
+    (repo / "a.txt").write_text("belum di-commit")
+    assert cli.main(["rewrite", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "akan diubah" in out
+    assert "Rewrite sungguhan akan ditolak: Working tree tidak bersih" in out
+    assert cli.main(["rewrite", "--yes"]) == 2
+    assert "Working tree tidak bersih" in capsys.readouterr().err
+
+
+def test_dry_run_json_stays_valid_on_a_dirty_tree(repo, capsys):
+    import json
+
+    from gitclaim import cli
+
+    (repo / "a.txt").write_text("belum di-commit")
+    assert cli.main(["rewrite", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)
