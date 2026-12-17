@@ -2,6 +2,7 @@
 
 import io
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -365,3 +366,20 @@ def test_patterns_match_stdin_strips_escape_sequences(capsys, monkeypatch):
     out = capsys.readouterr().out
     assert "\x1b" not in out
     assert "noreply@anthropic.com" in out
+
+
+def test_restore_refuses_during_an_unfinished_merge(repo, capsys):
+    assert main(["backup", "create"]) == 0
+    git_dir = Path(sh("git", "rev-parse", "--absolute-git-dir", cwd=repo))
+    (git_dir / "MERGE_HEAD").write_text(sh("git", "rev-parse", "HEAD", cwd=repo) + "\n")
+    capsys.readouterr()
+    assert main(["restore"]) == 2
+    assert "git merge --abort" in capsys.readouterr().err
+
+
+def test_unfinished_bisect_points_to_bisect_reset(repo, capsys):
+    git_dir = Path(sh("git", "rev-parse", "--absolute-git-dir", cwd=repo))
+    (git_dir / "BISECT_LOG").write_text("")
+    assert main(["rewrite"]) == 2
+    err = capsys.readouterr().err
+    assert "git bisect reset" in err and "--abort" not in err
