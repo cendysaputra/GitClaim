@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from gitclaim.detect import Meta, PatternError, Rules, clean_message, transform, transform_tag
+from gitclaim.detect import Meta, PatternError, Rules, clean_message, header_breakers, transform, transform_tag
 
 from .helpers import ME
 
@@ -312,3 +312,10 @@ def test_cleaning_twice_changes_nothing_more(message):
     twice, reasons = clean_message(once, rules)
     assert twice == once
     assert reasons == []
+
+
+def test_header_breakers_lists_each_bad_character_once():
+    assert header_breakers("Budi Santoso") == []
+    assert header_breakers("budi+git@example.com") == []
+    assert header_breakers("a<b>c<") == ["<", ">"]
+    assert header_breakers("x\r\ny\0") == ["\x00", "\n", "\r"]
