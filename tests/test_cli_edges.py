@@ -357,3 +357,11 @@ def test_restore_named_backup_without_any_backups(repo, capsys):
     assert "belum punya backup" in capsys.readouterr().err
     assert main(["restore"]) == 0
     assert "Belum ada backup." in capsys.readouterr().out
+
+
+def test_patterns_match_stdin_strips_escape_sequences(capsys, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO("Claude \x1b[2J<noreply@anthropic.com>\nbiasa\x1b[31m\n"))
+    assert main(["--color", "never", "patterns", "--match", "-"]) == 0
+    out = capsys.readouterr().out
+    assert "\x1b" not in out
+    assert "noreply@anthropic.com" in out
