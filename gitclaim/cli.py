@@ -23,6 +23,7 @@ from gitclaim.detect import (
     PatternError,
     Rules,
     clean_message,
+    header_breakers,
     split_ident,
     transform,
     transform_tag,
@@ -176,7 +177,7 @@ def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
     if not name or not email:
         raise CliError("Identitas kosong. Set git config user.name/user.email atau pakai --name/--email.")
     for label, value in (("Nama", name), ("Email", email)):
-        if bad := sorted({ch for ch in value if ch in "<>\n\r\0"}):
+        if bad := header_breakers(value):
             shown = ", ".join(repr(ch) for ch in bad)
             raise CliError(f"{label} {value!r} memuat karakter yang merusak header commit ({shown}). "
                            "Tulis nama dan email tanpa < > atau baris baru, "

@@ -136,6 +136,14 @@ class Rules:
         return self.classify(*split_ident(value)) is not None
 
 
+HEADER_BREAKERS = "<>\n\r\0"
+
+
+def header_breakers(value: str) -> list[str]:
+    """Karakter di nama/email yang merusak baris `author Nama <email> waktu` di commit (urut, unik)."""
+    return sorted({ch for ch in value if ch in HEADER_BREAKERS})
+
+
 def split_ident(value: str) -> tuple[str, str]:
     m = re.match(r"^(.*?)\s*<([^>]*)>\s*$", value)
     return (m.group(1), m.group(2)) if m else (value, "")
