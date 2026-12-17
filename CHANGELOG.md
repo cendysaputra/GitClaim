@@ -77,6 +77,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 ### Fixed
 
 - Teks bantuan `--version` dan `-h` sekarang berbahasa Indonesia seperti opsi lain.
+- `push --branch X` menolak branch yang tidak ada secara lokal dan menyebut branch yang ada.
+- Menjalankan gitclaim di luar repo git sekarang memberi pesan jelas, bukan error mentah dari git.
+- `--only` dan `--exclude` yang tidak menyisakan satu tool pun sekarang ditolak dengan pesan jelas.
 - `backup list` menulis ukuran bundle kecil dalam byte (dulu `0 KB`), dan yang besar dalam MB.
 - `--range` dengan nama branch, tag, atau commit yang salah ketik dijawab dengan pesan yang jelas, bukan error mentah dari git.
 - HEAD yang detached ikut dipindah ke commit hasil rewrite; sebelumnya tertinggal di commit lama yang masih ada jejak AI-nya.
