@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import subprocess
@@ -7,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from gitclaim import hook
+from gitclaim.cli import main
 
 from .helpers import commit, log, sh
 
@@ -54,8 +56,6 @@ def test_hook_cleans_real_commits(empty_repo):
 
 
 def test_check_mode_rejects_the_commit(empty_repo):
-    import subprocess
-
     hook.install(mode="check")
     (empty_repo / "a.txt").write_text("a")
     sh("git", "add", "a.txt", cwd=empty_repo)
@@ -79,10 +79,6 @@ def test_missing_python_does_not_block_commits(empty_repo):
 
 
 def test_hook_status_json(empty_repo, capsys):
-    import json
-
-    from gitclaim.cli import main
-
     assert main(["hook", "status", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert data["status"] == "absent"
@@ -95,8 +91,6 @@ def test_hook_status_json(empty_repo, capsys):
 
 
 def test_hook_show_prints_the_script(empty_repo, capsys):
-    from gitclaim.cli import main
-
     assert main(["hook", "show", "--mode", "check"]) == 0
     out = capsys.readouterr().out
     assert out == hook.script("check")
