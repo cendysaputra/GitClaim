@@ -52,6 +52,12 @@ Tambahkan polanya di file TOML dan pakai lewat `--patterns` atau key `patterns` 
 Formatnya dijelaskan di [patterns.md](patterns.md). Cek hasilnya dengan
 `gitclaim patterns --match "Nama <email>"`.
 
+## Saya cuma mau membersihkan satu tool, misalnya Claude.
+
+Pakai `--only claude` (huruf besar/kecil tidak masalah). Footer `🤖 Generated with [Claude Code]`
+ikut dihitung sebagai `claude`. Kelompok `umum` hanya untuk baris atribusi yang tidak menyebut tool tertentu,
+jadi tambahkan `--only claude,umum` kalau baris seperti itu juga mau dibersihkan.
+
 ## Bot seperti dependabot ikut dihapus?
 
 Tidak, kecuali kamu memakai `--include-bots`. Bot non-AI dilewati secara bawaan.
