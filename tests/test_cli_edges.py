@@ -393,3 +393,26 @@ def test_unknown_range_is_explained(repo, capsys, rev):
 @pytest.mark.parametrize("rev", ["main", "HEAD~2..main", "HEAD~2..", "v1...main"])
 def test_valid_ranges_still_work(repo, rev):
     assert main(["scan", "--range", rev]) == 0
+
+
+@pytest.mark.parametrize("argv", [
+    ["clean-msg", "--range", "main", "MSG"],
+    ["clean-msg", "--name", "Budi", "MSG"],
+    ["patterns", "--since", "30d"],
+    ["show", "--range", "main"],
+    ["doctor", "--no-tags"],
+    ["mailmap", "--messages-only"],
+])
+def test_options_a_command_does_not_use_are_rejected(argv, capsys):
+    with pytest.raises(SystemExit) as e:
+        main(argv)
+    assert e.value.code == 2
+    assert "unrecognized arguments" in capsys.readouterr().err
+
+
+def test_shared_options_still_reach_the_commands_that_use_them(repo, capsys):
+    assert main(["scan", "--range", "main", "--since", "30d", "--no-tags", "--identities-only"]) == 0
+    assert main(["show", "--only", "claude", "--messages-only", "--name", "Budi", "--email", "b@example.com"]) == 0
+    assert main(["mailmap", "--range", "main", "--json"]) == 0
+    assert main(["patterns", "--only", "claude", "--tools"]) == 0
+    capsys.readouterr()
