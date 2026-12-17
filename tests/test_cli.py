@@ -288,6 +288,14 @@ def test_command_line_beats_config(repo, capsys):
     assert {t for i in json.loads(capsys.readouterr().out) for t in i["tools"]} == {"claude"}
 
 
+def test_tool_names_in_config_and_flags_ignore_case(repo, capsys):
+    (repo / ".gitclaim.toml").write_text('only = ["Claude"]\n')
+    main(["scan", "--json"])
+    assert {t for i in json.loads(capsys.readouterr().out) for t in i["tools"]} == {"claude"}
+    main(["scan", "--json", "--only", "COPILOT"])
+    assert {t for i in json.loads(capsys.readouterr().out) for t in i["tools"]} == {"copilot"}
+
+
 def test_bad_config_is_reported(repo, capsys):
     (repo / ".gitclaim.toml").write_text("oops = 1\n")
     assert main(["scan"]) == 2
