@@ -20,6 +20,7 @@ dan di `gitclaim patterns`.
 | `identities` | `"Nama <email>"` author, committer, tagger, dan nilai trailer | author/committer/tagger diganti identitas kamu; trailer dihapus |
 | `message_lines` | setiap baris pesan commit atau tag | baris dihapus utuh |
 | `subject_prefixes` | awal baris pertama pesan | bagian yang cocok dibuang, sisa subject tetap |
+| `trailer_keys` | nama trailer (tidak peka huruf besar) | ditambahkan ke daftar trailer yang boleh dihapus kalau nilainya identitas AI, untuk semua tool |
 
 ### `[ai]`
 
