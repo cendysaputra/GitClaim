@@ -40,3 +40,13 @@ def test_check_reports_a_latin1_message_without_touching_it(tmp_path, capsys):
     assert main(["clean-msg", "--check", str(f)]) == 1
     assert f.read_bytes() == original
     assert "Claude" in capsys.readouterr().err
+
+
+def test_stdin_message_that_is_not_utf8_passes_through(repo):
+    import subprocess
+    import sys
+
+    p = subprocess.run([sys.executable, "-m", "gitclaim", "--no-config", "clean-msg", "-"],
+                       input=b"Caf\xe9\n\n" + TRAILER, capture_output=True, check=False)
+    assert p.returncode == 0, p.stderr
+    assert p.stdout == b"Caf\xe9\n"
