@@ -85,12 +85,25 @@ def python_missing() -> bool:
     return False
 
 
+def backup_name(path: Path) -> Path:
+    """commit-msg.bak, atau commit-msg.bak.1, .bak.2, ... kalau yang lebih awal sudah ada.
+
+    Cadangan lama tidak pernah ditimpa: `uninstall` memulihkan commit-msg.bak (hook paling awal).
+    """
+    candidate = path.with_name("commit-msg.bak")
+    n = 0
+    while candidate.exists():
+        n += 1
+        candidate = path.with_name(f"commit-msg.bak.{n}")
+    return candidate
+
+
 def install(force: bool = False, mode: str = "clean") -> Path:
     path = hooks_dir() / "commit-msg"
     if status() == "foreign":
         if not force:
             raise FileExistsError(path)
-        path.replace(path.with_name("commit-msg.bak"))
+        path.replace(backup_name(path))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(script(mode), "utf-8", newline="\n")
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
