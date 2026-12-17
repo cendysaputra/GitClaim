@@ -1,4 +1,9 @@
+import time
+
+import pytest
+
 from gitclaim import backup
+from gitclaim.gitutil import GitError
 
 from .helpers import commit, sh
 
@@ -70,10 +75,6 @@ def test_plan_restore_reads_a_bundle_without_importing_it(repo):
 
 
 def test_restore_is_all_or_nothing(empty_repo):
-    import pytest
-
-    from gitclaim.gitutil import GitError
-
     commit(empty_repo, "a.txt", "one")
     sh("git", "branch", "dev", cwd=empty_repo)
     ts = backup.create()
@@ -117,8 +118,6 @@ def test_verify_reports_a_saved_commit_that_was_deleted(empty_repo):
 
 
 def test_created_at_reads_the_name():
-    import time
-
     ts = time.strftime("%Y%m%d-%H%M%S", time.localtime(1_700_000_000))
     assert backup.created_at(ts) == 1_700_000_000
     assert backup.created_at(ts + "-2") == 1_700_000_000
@@ -126,8 +125,6 @@ def test_created_at_reads_the_name():
 
 
 def test_prune_older_than_keeps_recent_backups(repo, monkeypatch):
-    import time
-
     names = ["20200101-000000", "20200102-000000", time.strftime("%Y%m%d-%H%M%S")]
     monkeypatch.setattr(backup, "list_backups", lambda: names)
     cutoff = int(time.time()) - 86400
