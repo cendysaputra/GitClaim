@@ -142,6 +142,15 @@ def test_tool_sections_can_add_trailer_keys(tmp_path):
     assert cleaned == "x\n\nPaired-with: Budi <budi@example.com>\n"
 
 
+def test_restrict_that_leaves_no_tool_is_an_error():
+    with pytest.raises(PatternError, match="tidak menyisakan"):
+        Rules.load().restrict(["claude"], ["claude"])
+    every = Rules.load().tool_names
+    with pytest.raises(PatternError, match="tidak menyisakan"):
+        Rules.load().restrict(None, every)
+    assert Rules.load().restrict(["claude", "copilot"], ["claude"]).tool_names == ["copilot"]
+
+
 def test_flat_ai_section_still_supported(tmp_path):
     f = tmp_path / "p.toml"
     f.write_text("[ai]\nidentities = ['robo@internal']\n")
