@@ -97,9 +97,12 @@ def test_config_works_outside_a_repo(tmp_path, monkeypatch, capsys, isolated_use
     assert str(isolated_user_config) in out and "tidak di dalam repo git" in out
     assert main(["config", "init"]) == 2
     assert "--user" in capsys.readouterr().err
-    assert main(["config", "init", "--user"]) == 0
     assert main(["config"]) == 0
     assert "Tidak ada config" in capsys.readouterr().out.splitlines()[-1]
+    assert main(["config", "init", "--user"]) == 0
+    assert main(["config"]) == 0
+    last = capsys.readouterr().out.splitlines()[-1]
+    assert str(isolated_user_config) in last and "belum ada key yang aktif" in last
 
 
 def test_backup_create_needs_a_commit(empty_repo, capsys):

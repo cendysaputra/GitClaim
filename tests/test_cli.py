@@ -294,6 +294,15 @@ def test_bad_config_is_reported(repo, capsys):
     assert "tidak dikenal" in capsys.readouterr().err
 
 
+def test_fresh_template_is_not_reported_as_missing(repo, capsys, isolated_user_config):
+    assert main(["config", "init"]) == 0
+    capsys.readouterr()
+    assert main(["config"]) == 0
+    out = capsys.readouterr().out
+    assert "Tidak ada config" not in out
+    assert ".gitclaim.toml" in out and "Hapus tanda #" in out
+
+
 def test_config_init_show_and_path(repo, capsys, isolated_user_config):
     assert main(["config"]) == 0
     assert "Tidak ada config" in capsys.readouterr().out
