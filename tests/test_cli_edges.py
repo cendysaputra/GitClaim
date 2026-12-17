@@ -33,6 +33,18 @@ def test_rewrite_without_identity_is_an_error(repo, monkeypatch, capsys):
     assert "Identitas kosong" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(("name", "email"), [
+    ("Budi <budi@example.com>", "budi@example.com"),
+    ("Budi", "budi@example.com>"),
+    ("Budi\nCommitter: x", "budi@example.com"),
+])
+def test_identity_that_would_break_commit_headers_is_refused(repo, capsys, name, email):
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert main(["rewrite", "--yes", "--name", name, "--email", email]) == 2
+    assert "merusak header commit" in capsys.readouterr().err
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
+
+
 def test_rewrite_without_a_terminal_needs_yes(repo, monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     head = sh("git", "rev-parse", "HEAD", cwd=repo)
