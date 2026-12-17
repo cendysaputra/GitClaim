@@ -123,6 +123,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Changed
 
+- Opsi bersama dikelompokkan: tiap perintah hanya menerima opsi yang dipakainya. Misalnya `clean-msg --range` atau `patterns --since` sekarang ditolak, padahal dulu diterima lalu diam-diam diabaikan.
+- Test berjalan paralel (pytest-xdist) di CI dan `make test`; ruff juga melarang import di dalam fungsi.
+- Kode `push` dan baca/tulis pesan commit dipindah ke modul `gitclaim/push.py` dan `gitclaim/message.py`.
 - Exit code 2 untuk error; 1 hanya untuk temuan (`--check`, `doctor`) atau konfirmasi yang dibatalkan.
 - Tag annotated dibaca dengan satu proses git, dan backup dibuat/dihapus dalam satu transaksi ref: lebih cepat di repo dengan banyak tag.
 - mypy jalan dalam mode strict; aturan ruff diperluas (simplify, pytest-style, performa).
