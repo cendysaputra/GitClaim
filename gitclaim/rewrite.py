@@ -65,6 +65,26 @@ def _restore_remotes(before: list[tuple[str, str]]) -> list[str]:
     return restored
 
 
+def commit_map(repo: str) -> dict[str, str]:
+    """{sha lama: sha baru} dari rewrite terakhir (`.git/filter-repo/commit-map`), kosong kalau tidak ada."""
+    git_dir = git_text("-C", repo, "rev-parse", "--absolute-git-dir")
+    path = os.path.join(git_dir, "filter-repo", "commit-map")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="ascii") as f:
+        rows = [line.split() for line in f.read().splitlines()[1:]]  # baris pertama: "old new"
+    return {row[0]: row[1] for row in rows if len(row) == 2}
+
+
+def move_detached_head(repo: str, old_head: str) -> str | None:
+    """HEAD yang detached tidak ikut dipindah git-filter-repo; arahkan ke versi barunya. Return sha baru."""
+    new = commit_map(repo).get(old_head)
+    if not new or new == old_head:
+        return None
+    git("-C", repo, "update-ref", "--no-deref", "HEAD", new, old_head)
+    return new
+
+
 def _timestamp(date: bytes | None) -> int:
     """b"1700000000 +0700" (format filter-repo) → 1700000000."""
     return int(date.split()[0]) if date else 0

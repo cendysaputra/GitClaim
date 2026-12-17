@@ -423,10 +423,14 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     ts = backup.create()
     print(f"Backup dibuat: {ts}  (balikin: gitclaim restore {ts})")
     repo = toplevel()
+    detached_head = None if current_branch() else git_text("rev-parse", "HEAD")
     changed, changed_tags = rewrite.run(repo, scope_of(args), rules, *me, tags=tags_in_scope(args),
                                         since=args.since, until=args.until)
-    if current_branch():
-        git("reset", "--hard", "-q", "HEAD")
+    if detached_head:
+        new_head = rewrite.move_detached_head(repo, detached_head)
+        if new_head:
+            print(f"HEAD (detached) dipindah ke versi barunya: {new_head[:10]}")
+    git("reset", "--hard", "-q", "HEAD")
 
     _, left = analyze(args, rules, me)
     left_tags = analyze_tags(args, rules, me)
