@@ -256,6 +256,8 @@ def test_scan_markdown_table(repo, capsys):
     rows = [ln for ln in out.splitlines() if ln.startswith("| `")]
     assert len(rows) == 3
     assert any("copilot" in r for r in rows)
+    assert "| Commit | Tanggal | Subject | Tool | Jejak |" in out
+    assert all(re.match(r"\| `[0-9a-f]{10}` \| \d{4}-\d{2}-\d{2} \|", r) for r in rows)
 
 
 def test_scan_markdown_counts_tags(repo, capsys):
@@ -263,7 +265,7 @@ def test_scan_markdown_counts_tags(repo, capsys):
     assert main(["scan", "--format", "markdown"]) == 0
     out = capsys.readouterr().out
     assert out.startswith("**GitClaim:** 3 dari 5 commit ada jejak AI, juga 1 tag annotated.")
-    assert "| tag `v2` |" in out
+    assert re.search(r"\| tag `v2` \| \d{4}-\d{2}-\d{2} \|", out)
     assert main(["scan"]) == 0
     assert "3 ada jejak AI (plus 1 tag annotated)." in capsys.readouterr().out
 

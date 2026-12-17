@@ -108,12 +108,13 @@ def markdown_report(commits: list[Commit], hits: CommitHits, tag_hits: TagHits) 
     tags = f", juga {len(tag_hits)} tag annotated" if tag_hits else ""
     lines = [f"**GitClaim:** {len(hits)} dari {len(commits)} commit ada jejak AI{tags}.", ""]
     if hits or tag_hits:
-        lines += ["| Commit | Subject | Tool | Jejak |", "| --- | --- | --- | --- |"]
+        lines += ["| Commit | Tanggal | Subject | Tool | Jejak |", "| --- | --- | --- | --- | --- |"]
         for cm, ch in hits:
-            lines.append(f"| `{cm.sha[:10]}` | {cell(subject(cm.meta.message, 70))} | {', '.join(ch.tools)} "
-                         f"| {'<br>'.join(cell(str(r)) for r in ch.reasons)} |")
+            lines.append(f"| `{cm.sha[:10]}` | {iso_date(cm.committed_at)[:10]} | {cell(subject(cm.meta.message, 70))} "
+                         f"| {', '.join(ch.tools)} | {'<br>'.join(cell(str(r)) for r in ch.reasons)} |")
         for t, ch in tag_hits:
-            lines.append(f"| tag `{cell(t.name)}` | {cell(subject(t.message, 70))} | {', '.join(ch.tools)} "
+            lines.append(f"| tag `{cell(t.name)}` | {iso_date(t.tagged_at)[:10]} | {cell(subject(t.message, 70))} "
+                         f"| {', '.join(ch.tools)} "
                          f"| {'<br>'.join(cell(str(r)) for r in ch.reasons)} |")
     return "\n".join(lines)
 
