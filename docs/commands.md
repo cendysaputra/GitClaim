@@ -143,6 +143,8 @@ Pasang/lepas hook commit-msg untuk commit baru.
 | `--force` | ganti hook commit-msg lain (disimpan sebagai .bak) |
 | `--json` | status dalam format JSON |
 
+Cadangan lama tidak pernah ditimpa: `--force` kedua menyimpan hook berikutnya sebagai `commit-msg.bak.1`, lalu `.bak.2`, dan seterusnya. `uninstall` mengembalikan `commit-msg.bak`, yaitu hook paling awal.
+
 ## `doctor`
 
 Cek apakah lingkungan siap untuk rewrite.

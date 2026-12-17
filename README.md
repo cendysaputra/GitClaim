@@ -180,7 +180,7 @@ gitclaim hook install     # --force kalau sudah ada hook lain (disimpan jadi .ba
 gitclaim hook install --mode check   # tolak commit-nya, bukan dibersihkan otomatis
 gitclaim hook status      # --json untuk script
 gitclaim hook show        # lihat isi hook tanpa memasangnya
-gitclaim hook uninstall   # hook lama dari .bak dikembalikan
+gitclaim hook uninstall   # hook lama dari .bak dikembalikan (cadangan lama tidak pernah ditimpa)
 ```
 
 Kalau pakai [pre-commit](https://pre-commit.com):
