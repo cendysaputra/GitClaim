@@ -540,9 +540,28 @@ def write_message_file(path: Path, text: str) -> None:
     path.write_bytes(text.encode("utf-8", errors="surrogateescape"))
 
 
+def read_message_stdin() -> str:
+    """Pesan dari stdin, dibaca sebagai byte supaya pesan non-UTF-8 tidak membuat UnicodeDecodeError."""
+    buffer = getattr(sys.stdin, "buffer", None)
+    if buffer is None:  # stdin diganti objek teks (mis. di test)
+        return sys.stdin.read()
+    data: bytes = buffer.read()
+    return data.decode("utf-8", errors="surrogateescape")
+
+
+def write_message_stdout(text: str) -> None:
+    buffer = getattr(sys.stdout, "buffer", None)
+    if buffer is None:
+        sys.stdout.write(text)
+        return
+    sys.stdout.flush()
+    buffer.write(text.encode("utf-8", errors="surrogateescape"))
+    buffer.flush()
+
+
 def cmd_clean_msg(args: argparse.Namespace) -> int:
     rules = load_rules(args)
-    text = sys.stdin.read() if str(args.file) == "-" else read_message_file(args.file)
+    text = read_message_stdin() if str(args.file) == "-" else read_message_file(args.file)
     # `git commit -v` menaruh diff di bawah garis gunting; bagian itu dibuang git, jangan disentuh.
     m = SCISSORS_RE.search(text)
     head, tail = (text[: m.start()], text[m.start():]) if m else (text, "")
@@ -553,7 +572,7 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
         return EXIT_FOUND if reasons else EXIT_OK
     new += tail
     if str(args.file) == "-":
-        sys.stdout.write(new)
+        write_message_stdout(new)
     elif reasons and not args.check:
         write_message_file(args.file, new)
     verb = "ditemukan" if args.check else "hapus"
