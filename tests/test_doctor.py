@@ -30,6 +30,12 @@ def test_ai_identity_and_dirty_tree_are_flagged(repo):
     assert not checks["working tree"].ok
 
 
+def test_identity_that_breaks_headers_is_flagged(repo):
+    checks = by_name(doctor.run(Rules.load(), "Budi <budi@example.com>", "budi@example.com"))
+    assert not checks["identitas"].ok
+    assert "merusak header commit" in checks["identitas"].detail
+
+
 def test_linked_worktree_is_flagged(repo, tmp_path_factory):
     wt = tmp_path_factory.mktemp("wt") / "feature"
     sh("git", "worktree", "add", "-q", "-b", "feature", str(wt), cwd=repo)
