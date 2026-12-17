@@ -1,5 +1,6 @@
 """Dokumentasi tidak boleh tertinggal dari kode."""
 import argparse
+import re
 from pathlib import Path
 
 from gitclaim.cli import build_parser
@@ -96,3 +97,16 @@ def test_command_reference_names_the_right_option_groups():
             if (opt in opts) != (anchor in section):
                 wrong.append(f"{name}: {anchor}")
     assert not wrong, wrong
+
+
+def test_relative_links_in_docs_point_to_existing_files():
+    root = Path(__file__).resolve().parents[1]
+    pages = [root / "README.md", root / "CONTRIBUTING.md", root / "SECURITY.md", *sorted((root / "docs").glob("*.md"))]
+    broken = []
+    for page in pages:
+        for target in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", page.read_text("utf-8")):
+            if "://" in target or target.startswith("mailto:"):
+                continue
+            if not (page.parent / target).exists():
+                broken.append(f"{page.name} -> {target}")
+    assert not broken, broken
