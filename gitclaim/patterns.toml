@@ -30,7 +30,8 @@ identities = [
   'claude\[bot\]',
 ]
 message_lines = [
-  '^\s*generated with \[claude code\].*$',
+  '^\s*(?:🤖\s*)?generated with \[claude code\].*$',
+  '^\s*(?:🤖\s*)?generated with claude code\.?\s*$',
   '^\s*claude-session:\s.*$',
   '^\s*https://claude\.ai/code/session_\S+\s*$',
 ]
