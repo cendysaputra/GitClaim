@@ -3,7 +3,9 @@ import io
 
 import pytest
 
-from gitclaim.report import CSV_FIELDS, human_size, iso_date, message_diff, write_csv
+from gitclaim.detect import Change, Meta, Reason
+from gitclaim.gitutil import Commit
+from gitclaim.report import CSV_FIELDS, human_size, iso_date, message_diff, subject, summarize, terminal_safe, write_csv
 
 
 def test_iso_date_is_utc_with_z():
@@ -48,8 +50,6 @@ def test_write_csv_quotes_awkward_subjects():
 
 
 def test_subject_cuts_long_lines_and_drops_cr():
-    from gitclaim.report import subject
-
     assert subject("abcdef\nbody", 4) == "abc…"
     assert subject("abc\r\nbody") == "abc"
     assert subject("abcd", 4) == "abcd"
@@ -57,10 +57,6 @@ def test_subject_cuts_long_lines_and_drops_cr():
 
 
 def test_summarize_counts_per_tool_and_bot():
-    from gitclaim.detect import Change, Meta, Reason
-    from gitclaim.gitutil import Commit
-    from gitclaim.report import summarize
-
     meta = Meta("a", "a@x", "a", "a@x", "m\n")
 
     def hit(*reasons):
@@ -89,14 +85,10 @@ def test_write_csv_defuses_spreadsheet_formulas():
 
 
 def test_terminal_safe_keeps_text_and_replaces_control_characters():
-    from gitclaim.report import terminal_safe
-
     assert terminal_safe("fix: \x1b[2Jbersih\ttab") == "fix: �[2Jbersih\ttab"
     assert terminal_safe("café ✓ 🤖") == "café ✓ 🤖"
 
 
 def test_terminal_safe_covers_c1_controls_and_delete():
-    from gitclaim.report import terminal_safe
-
     assert terminal_safe("a\x9b31mb\x7fc\rd") == "a�31mb�c�d"
     assert terminal_safe("baris 1\nbaris 2") == "baris 1\nbaris 2"
