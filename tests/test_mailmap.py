@@ -82,3 +82,26 @@ def test_check_reads_a_mailmap_that_is_not_utf8(repo, capsys):
     (repo / ".mailmap").write_bytes(b"Jos\xe9 <j@x> Jose <j@y>\n")
     assert main(["mailmap", "--check"]) == 1
     assert "Copilot" in capsys.readouterr().out
+
+
+LINE = "Budi <budi@example.com> Claude <noreply@anthropic.com>"
+
+
+def test_existing_entry_with_other_spacing_or_case_counts(tmp_path):
+    f = tmp_path / ".mailmap"
+    f.write_text("Budi  <budi@example.com>   claude <NoReply@Anthropic.com>  # dari tim\n")
+    assert mailmap.missing(f, [LINE]) == []
+    assert mailmap.merge_into(f, [LINE]) == []
+
+
+def test_entry_without_a_commit_name_covers_every_name(tmp_path):
+    f = tmp_path / ".mailmap"
+    f.write_text("Budi <budi@example.com> <noreply@anthropic.com>\n")
+    assert mailmap.missing(f, [LINE, "Budi <budi@example.com> Claude Code <noreply@anthropic.com>"]) == []
+
+
+def test_name_only_entry_and_other_names_are_still_missing(tmp_path):
+    f = tmp_path / ".mailmap"
+    # satu email = cuma nama yang diganti, email AI tetap tampil
+    f.write_text("Budi <noreply@anthropic.com>\nBudi <budi@example.com> Claude Code <noreply@anthropic.com>\n")
+    assert mailmap.missing(f, [LINE]) == [LINE]
