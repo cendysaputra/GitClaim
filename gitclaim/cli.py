@@ -525,11 +525,19 @@ SCISSORS_RE = re.compile(r"^# -+ >8 -+\r?$", re.MULTILINE)
 
 
 def read_message_file(path: Path) -> str:
-    """Isi file pesan commit; file yang tidak bisa dibaca jadi error yang jelas, bukan traceback."""
+    """Isi file pesan commit; file yang tidak bisa dibaca jadi error yang jelas, bukan traceback.
+
+    Repo dengan i18n.commitEncoding lain (mis. latin-1) menulis pesan yang bukan UTF-8. Byte seperti
+    itu dibawa apa adanya (surrogateescape) supaya file yang ditulis ulang tetap sama persis.
+    """
     try:
-        return path.read_text("utf-8")
+        return path.read_bytes().decode("utf-8", errors="surrogateescape")
     except OSError as e:
         raise CliError(f"Tidak bisa membaca {path}: {e.strerror}") from None
+
+
+def write_message_file(path: Path, text: str) -> None:
+    path.write_bytes(text.encode("utf-8", errors="surrogateescape"))
 
 
 def cmd_clean_msg(args: argparse.Namespace) -> int:
@@ -547,7 +555,7 @@ def cmd_clean_msg(args: argparse.Namespace) -> int:
     if str(args.file) == "-":
         sys.stdout.write(new)
     elif reasons and not args.check:
-        args.file.write_text(new, "utf-8")
+        write_message_file(args.file, new)
     verb = "ditemukan" if args.check else "hapus"
     for r in reasons:
         print(f"gitclaim: {verb} {terminal_safe(str(r))}", file=sys.stderr)
