@@ -7,7 +7,7 @@ from pathlib import Path
 
 from gitclaim import __version__, backup, hook, rewrite
 from gitclaim import config as cfgmod
-from gitclaim.detect import Rules
+from gitclaim.detect import Rules, header_breakers
 from gitclaim.gitutil import (
     GitError,
     config,
@@ -69,6 +69,8 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
     email = email or config("user.email")
     if not name or not email:
         checks.append(Check("identitas", False, "user.name/user.email belum di-set"))
+    elif header_breakers(name) or header_breakers(email):
+        checks.append(Check("identitas", False, "nama/email memuat < > atau baris baru, yang merusak header commit"))
     elif rules.classify(name, email):
         checks.append(Check("identitas", False, f"{name} <{email}> cocok dengan pola AI"))
     else:
