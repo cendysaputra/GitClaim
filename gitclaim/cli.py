@@ -10,6 +10,7 @@ import os
 import re
 import sys
 import time
+import urllib.parse
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
@@ -867,6 +868,15 @@ def push_plan(remote: str, branches: list[str], tags: bool) -> list[dict[str, st
     return plan
 
 
+def redact_url(url: str) -> str:
+    """Sembunyikan user/token di URL http(s) remote (https://token@host/...) sebelum dicetak ke layar atau log CI."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme not in ("http", "https") or "@" not in parts.netloc:
+        return url
+    host = parts.netloc.rsplit("@", 1)[1]
+    return urllib.parse.urlunsplit(parts._replace(netloc=f"***@{host}"))
+
+
 def stale_lease_message(remote: str) -> str:
     return (f"Remote {remote} sudah berubah sejak fetch terakhir, jadi push dibatalkan supaya "
             f"commit orang lain tidak tertimpa. Jalankan git fetch {remote}, cek perubahannya, "
@@ -891,7 +901,7 @@ def cmd_push(args: argparse.Namespace) -> int:
         plan = push_plan(args.remote, branches, args.tags)
         emit_json(plan)
         return EXIT_FOUND if any(item["status"] == "ditolak" for item in plan) else EXIT_OK
-    url = git_text("remote", "get-url", args.remote)
+    url = redact_url(git_text("remote", "get-url", args.remote))
     print(f"Force-push {', '.join(branches)}{' + tags' if args.tags else ''} ke {args.remote} ({url}).")
     warn("Ini menimpa history di remote. Collaborator harus clone ulang.")
     # tampilkan rencana juga sebelum push sungguhan, supaya ref yang akan ditolak ketahuan sebelum konfirmasi
