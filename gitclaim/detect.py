@@ -98,6 +98,9 @@ class Rules:
         def keep(tool: str) -> bool:
             return (not only or tool in only) and tool not in (exclude or [])
 
+        if not any(keep(t) for t in known):
+            raise PatternError("--only dan --exclude tidak menyisakan satu tool pun; tidak ada yang bisa dideteksi.")
+
         return replace(
             self,
             ai_ids=[x for x in self.ai_ids if keep(x[0])],
