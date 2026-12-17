@@ -68,7 +68,8 @@ def test_check_mode_rejects_the_commit(empty_repo):
 @pytest.mark.skipif(sys.platform == "win32", reason="PATH minimal hanya dites di Unix")
 def test_missing_python_does_not_block_commits(empty_repo):
     path = hook.install()
-    path.write_text(path.read_text().replace(f'PY="{Path(sys.executable).as_posix()}"', 'PY="/nonexistent/python"'))
+    current = f"PY={hook.sh_quote(Path(sys.executable).as_posix())}"
+    path.write_text(path.read_text().replace(current, "PY='/nonexistent/python'"))
     env = {"PATH": os.pathsep.join([os.path.dirname(shutil.which("git")), "/usr/bin", "/bin"])}
     (empty_repo / "a.txt").write_text("a")
     sh("git", "add", "a.txt", cwd=empty_repo)
@@ -76,6 +77,30 @@ def test_missing_python_does_not_block_commits(empty_repo):
                        env={**os.environ, **env})
     assert p.returncode == 0
     assert "gitclaim: tidak ditemukan" in p.stderr
+
+
+@pytest.mark.parametrize(
+    "path", ["/opt/py/bin/python", "/tmp/a b/python", "/tmp/$HOME/`x`/\"q\"/python", "/tmp/it's/python"]
+)
+def test_sh_quote_round_trips(path):
+    assert hook.sh_unquote(hook.sh_quote(path)) == path
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="sh hanya dites di Unix")
+@pytest.mark.parametrize("path", ["/tmp/$HOME/python", "/tmp/`touch pwned`/python", "/tmp/it's \"q\"/python"])
+def test_hook_python_path_is_not_expanded_by_sh(tmp_path, path):
+    p = subprocess.run(["sh", "-c", f"PY={hook.sh_quote(path)}; printf %s \"$PY\""], cwd=tmp_path,
+                       capture_output=True, text=True, check=True)
+    assert p.stdout == path
+    assert not (tmp_path / "pwned").exists()
+
+
+def test_old_double_quoted_hook_is_still_understood(empty_repo):
+    path = hook.install()
+    path.write_text(path.read_text().replace(f"PY={hook.sh_quote(Path(sys.executable).as_posix())}",
+                                             'PY="/nonexistent/python"'))
+    assert hook.python_missing()
+    assert hook.sh_unquote("plain") is None
 
 
 def test_hook_status_json(empty_repo, capsys):
