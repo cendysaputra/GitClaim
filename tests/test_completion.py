@@ -54,6 +54,26 @@ def test_bash_completion_fills_option_values(capsys, words, expected):
     assert out == [expected]
 
 
+@NEEDS_BASH
+def test_bash_completion_offers_backup_names(repo, capsys):
+    from gitclaim import backup
+
+    name = backup.create()
+    main(["completion", "bash"])
+    script = capsys.readouterr().out
+
+    def complete(*words):
+        # kata terakhir kosong: kursor baru mulai mengetik argumen berikutnya
+        probe = (f'{script}\nCOMP_WORDS=({" ".join(words)} ""); COMP_CWORD={len(words)}; '
+                 '_gitclaim; echo "${COMPREPLY[@]}"')
+        return subprocess.run(["bash", "-c", probe], text=True, capture_output=True, check=True).stdout.split()
+
+    assert name in complete("gitclaim", "restore")
+    assert name in complete("gitclaim", "backup", "drop")
+    assert name not in complete("gitclaim", "backup")  # di sini yang dilengkapi nama aksinya
+    assert name not in complete("gitclaim", "backup", "prune")
+
+
 def test_every_command_and_option_is_in_the_completion():
     from gitclaim.completion import _options, _subparsers, bash
 
