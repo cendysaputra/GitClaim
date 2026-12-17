@@ -72,3 +72,18 @@ def test_missing_filter_repo_stops_before_the_confirmation(repo, monkeypatch, ca
     assert cli.main(["rewrite"]) == 2
     assert asked == []
     assert "pip install git-filter-repo" in capsys.readouterr().err
+
+
+def test_detached_head_follows_its_rewritten_commit(repo, capsys):
+    from gitclaim import cli
+
+    sh("git", "checkout", "-q", "--detach", "HEAD~3", cwd=repo)  # commit dengan trailer Claude
+    assert cli.main(["rewrite", "--yes"]) == 0
+    assert "HEAD (detached) dipindah" in capsys.readouterr().out
+    assert "anthropic" not in sh("git", "log", "-1", "--format=%B", "HEAD", cwd=repo)
+    assert sh("git", "status", "--porcelain", cwd=repo) == ""
+
+
+def test_commit_map_is_empty_before_any_rewrite(repo):
+    assert rewrite.commit_map(str(repo)) == {}
+    assert rewrite.move_detached_head(str(repo), sh("git", "rev-parse", "HEAD", cwd=repo)) is None
