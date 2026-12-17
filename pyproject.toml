@@ -26,7 +26,7 @@ classifiers = [
 dependencies = ["git-filter-repo>=2.38"]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov", "mypy", "ruff", "build"]
+dev = ["pytest", "pytest-cov", "pytest-xdist", "mypy", "ruff", "build"]
 
 [project.urls]
 Homepage = "https://github.com/cendysaputra/GitClaim"
