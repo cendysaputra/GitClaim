@@ -108,3 +108,11 @@ def test_commit_without_a_message():
     cm = parse_raw_commit("abc", raw)
     assert cm.meta.message == ""
     assert (cm.meta.committer_name, cm.committed_at) == ("B", 1700000001)
+
+
+def test_cat_batch_reports_a_missing_object(repo):
+    import pytest
+
+    head = gitutil.git_text("rev-parse", "HEAD")
+    with pytest.raises(gitutil.GitError, match="tidak bisa dibaca"):
+        gitutil.cat_batch([head, "0" * 40])
