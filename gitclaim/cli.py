@@ -44,6 +44,7 @@ from gitclaim.gitutil import (
     read_tags,
     remote_reachable,
     toplevel,
+    unrewritten_refs,
 )
 from gitclaim.report import (
     CommitHits,
@@ -411,6 +412,12 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     if humans:
         warn(f"Ada {len(humans)} contributor manusia lain: {short_list(sorted(humans))}. "
              "Setelah force-push mereka harus clone ulang / rebase.")
+    left_behind = unrewritten_refs()
+    if "notes" in left_behind:
+        warn("Ada git notes. Notes tetap menempel di commit lama dan tidak ikut pindah ke commit hasil rewrite.")
+    if "stash" in left_behind:
+        warn(f"Ada {left_behind['stash']} entri stash. Stash tetap berbasis commit lama (dengan jejak AI-nya); "
+             "apply dulu sebelum rewrite, atau buang setelahnya.")
 
     if args.dry_run:
         print("\n(dry-run: tidak ada yang diubah)")

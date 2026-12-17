@@ -74,6 +74,17 @@ def local_refs() -> list[str]:
     return [r for r in out.splitlines() if r]
 
 
+def unrewritten_refs() -> dict[str, int]:
+    """Ref yang menunjuk ke commit tapi tidak ikut di-rewrite: catatan `git notes` dan entri stash.
+
+    Return {"notes": jumlah ref notes, "stash": jumlah entri stash}; yang kosong tidak dicantumkan.
+    """
+    notes = [r for r in git_text("for-each-ref", "--format=%(refname)", "refs/notes").splitlines() if r]
+    stash = git_text("stash", "list", check=False).splitlines()
+    found = {"notes": len(notes), "stash": len(stash)}
+    return {k: v for k, v in found.items() if v}
+
+
 def remote_reachable() -> set[str]:
     """SHA commit yang sudah ada di remote-tracking branch (artinya sudah pernah di-push/di-fetch)."""
     return set(git_text("rev-list", "--remotes").split())
