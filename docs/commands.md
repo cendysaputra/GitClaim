@@ -13,10 +13,14 @@ Ditulis sebelum nama perintah, mis. `gitclaim --no-config scan`.
 | `--no-config` | abaikan .gitclaim.toml dan config user |
 | `--color` `{auto,always,never}` | warna output (default auto: hanya di terminal, NO_COLOR dihormati) |
 
-## Opsi deteksi
+## Opsi bersama
 
-Dipakai bersama oleh perintah yang membaca pola atau history: `scan`, `show`, `rewrite`, `mailmap`,
-`clean-msg`, `doctor`, dan `patterns`.
+Beberapa kelompok opsi dipakai lebih dari satu perintah. Tiap perintah di bawah menyebut kelompok
+yang diterimanya; opsi dari kelompok lain ditolak.
+
+### Pola
+
+Dipakai `scan`, `show`, `rewrite`, `mailmap`, `clean-msg`, `doctor`, dan `patterns`.
 
 | Opsi | Keterangan |
 | --- | --- |
@@ -24,12 +28,33 @@ Dipakai bersama oleh perintah yang membaca pola atau history: `scan`, `show`, `r
 | `--include-bots` | ikut proses bot non-AI (dependabot, github-actions, dll) |
 | `--only` `TOOL` | hanya proses tool ini (koma atau berkali-kali), mis. --only claude,copilot |
 | `--exclude` `TOOL` | lewati tool ini |
+
+### Rentang
+
+Dipakai `scan`, `rewrite`, dan `mailmap`. `--no-tags` hanya untuk `scan` dan `rewrite`.
+
+| Opsi | Keterangan |
+| --- | --- |
 | `--range` `REV` | batasi ke rev-range (mis. main~20..main) atau ke branch tertentu; nama branch boleh berkali-kali, mis. --range main --range dev (default: semua branch & tag lokal) |
 | `--since` `TANGGAL` | hanya commit/tag sejak tanggal ini: ISO 8601 (2026-01-31), @unix, umur relatif (12h, 30d, 2w, 1y), atau today/yesterday |
 | `--until` `TANGGAL` | hanya commit/tag sampai tanggal ini (inklusif); tanggal tanpa jam berarti sampai akhir hari itu |
 | `--no-tags` | jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru) |
+
+### Bagian yang diubah
+
+Dipakai `scan`, `show`, dan `rewrite`. Keduanya tidak bisa dipakai bersamaan.
+
+| Opsi | Keterangan |
+| --- | --- |
 | `--identities-only` | hanya ganti author/committer/tagger AI, pesan commit tidak disentuh |
 | `--messages-only` | hanya bersihkan pesan (trailer, baris, prefix), identitas tidak diganti |
+
+### Identitas
+
+Dipakai `scan`, `show`, `rewrite`, `mailmap`, dan `doctor`.
+
+| Opsi | Keterangan |
+| --- | --- |
 | `--name` `NAME` | nama pengganti (default: git config user.name) |
 | `--email` `EMAIL` | email pengganti (default: git config user.email) |
 
@@ -37,7 +62,7 @@ Dipakai bersama oleh perintah yang membaca pola atau history: `scan`, `show`, `r
 
 Lapor commit yang ada jejak AI (read-only).
 
-Menerima [opsi deteksi](#opsi-deteksi).
+Opsi bersama: [pola](#pola), [rentang](#rentang), [bagian yang diubah](#bagian-yang-diubah), [identitas](#identitas).
 
 | Argumen / opsi | Keterangan |
 | --- | --- |
@@ -52,7 +77,7 @@ Menerima [opsi deteksi](#opsi-deteksi).
 
 Tampilkan perubahan untuk satu commit (read-only).
 
-Menerima [opsi deteksi](#opsi-deteksi).
+Opsi bersama: [pola](#pola), [bagian yang diubah](#bagian-yang-diubah), [identitas](#identitas).
 
 | Argumen / opsi | Keterangan |
 | --- | --- |
@@ -63,7 +88,7 @@ Menerima [opsi deteksi](#opsi-deteksi).
 
 Rewrite history lokal (dengan backup).
 
-Menerima [opsi deteksi](#opsi-deteksi).
+Opsi bersama: [pola](#pola), [rentang](#rentang), [bagian yang diubah](#bagian-yang-diubah), [identitas](#identitas).
 
 | Argumen / opsi | Keterangan |
 | --- | --- |
@@ -87,7 +112,7 @@ Kembalikan refs dari backup.
 
 Buat .mailmap (tanpa rewrite history).
 
-Menerima [opsi deteksi](#opsi-deteksi).
+Opsi bersama: [pola](#pola), [rentang](#rentang) (tanpa `--no-tags`), [identitas](#identitas).
 
 | Argumen / opsi | Keterangan |
 | --- | --- |
@@ -99,7 +124,7 @@ Menerima [opsi deteksi](#opsi-deteksi).
 
 Bersihkan satu pesan commit (file atau - untuk stdin).
 
-Menerima [opsi deteksi](#opsi-deteksi).
+Opsi bersama: [pola](#pola).
 
 | Argumen / opsi | Keterangan |
 | --- | --- |
@@ -122,7 +147,7 @@ Pasang/lepas hook commit-msg untuk commit baru.
 
 Cek apakah lingkungan siap untuk rewrite.
 
-Menerima [opsi deteksi](#opsi-deteksi).
+Opsi bersama: [pola](#pola), [identitas](#identitas).
 
 | Argumen / opsi | Keterangan |
 | --- | --- |
@@ -133,7 +158,7 @@ Menerima [opsi deteksi](#opsi-deteksi).
 
 Tampilkan pola deteksi yang aktif.
 
-Menerima [opsi deteksi](#opsi-deteksi).
+Opsi bersama: [pola](#pola).
 
 | Argumen / opsi | Keterangan |
 | --- | --- |
