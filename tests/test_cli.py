@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import re
 
@@ -360,7 +362,6 @@ def test_clean_msg_file_in_place(repo, capsys):
 
 
 def test_clean_msg_stdin(repo, capsys, monkeypatch):
-    import io
     monkeypatch.setattr("sys.stdin", io.StringIO("aider: fix bug\n"))
     assert main(["clean-msg", "-"]) == 0
     assert capsys.readouterr().out == "fix bug\n"
@@ -550,9 +551,6 @@ def test_config_until_applies_when_flag_is_missing(empty_repo, capsys):
 
 
 def test_scan_json_and_csv_carry_the_date(empty_repo, capsys):
-    import csv
-    import io
-
     r = empty_repo
     commit(r, "a.txt", "a\n\nCo-authored-by: Claude <noreply@anthropic.com>", date="2025-03-04T05:06:07+07:00")
     assert main(["scan", "--json"]) == 0
@@ -650,9 +648,6 @@ def test_scan_summary_as_json(repo, capsys):
 
 
 def test_scan_csv(repo, capsys):
-    import csv
-    import io
-
     assert main(["scan", "--format", "csv"]) == 0
     rows = list(csv.DictReader(io.StringIO(capsys.readouterr().out)))
     assert len(rows) == 3
