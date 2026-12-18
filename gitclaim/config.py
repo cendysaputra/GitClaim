@@ -67,6 +67,8 @@ def read_file(path: Path) -> dict[str, Any]:
             raise ConfigError(f"Config {path}: key '{key}' tidak dikenal.{hint} Pilihan: {', '.join(KEYS)}")
         if not isinstance(value, KEYS[key]):
             raise ConfigError(f"Config {path}: '{key}' harus bertipe {KEYS[key].__name__}")
+        if isinstance(value, str) and not value.strip():
+            raise ConfigError(f"Config {path}: '{key}' kosong. Isi nilainya atau hapus baris itu.")
         if isinstance(value, list) and not all(isinstance(item, str) for item in value):
             raise ConfigError(f"Config {path}: semua isi '{key}' harus string")
     if data.get("identities_only") and data.get("messages_only"):
