@@ -97,3 +97,16 @@ def test_name_only_entry_and_other_names_are_still_missing(tmp_path):
     # satu email = cuma nama yang diganti, email AI tetap tampil
     f.write_text("Budi <noreply@anthropic.com>\nBudi <budi@example.com> Claude Code <noreply@anthropic.com>\n")
     assert mailmap.missing(f, [LINE]) == [LINE]
+
+
+def test_hash_inside_a_name_is_part_of_the_name(tmp_path):
+    """git check-mailmap memetakan "Bot#1 <bot@x>" lewat baris ini; jangan sampai ditambah lagi."""
+    f = tmp_path / ".mailmap"
+    f.write_text("Me <me@x> Bot#1 <bot@x>\n")
+    assert mailmap.missing(f, ["Me <me@x> Bot#1 <BOT@x>"]) == []
+
+
+def test_commented_out_entry_does_not_count(tmp_path):
+    f = tmp_path / ".mailmap"
+    f.write_text("# Me <me@x> Bot <bot@x>\n")
+    assert mailmap.missing(f, ["Me <me@x> Bot <bot@x>"]) == ["Me <me@x> Bot <bot@x>"]
