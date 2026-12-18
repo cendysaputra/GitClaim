@@ -67,6 +67,18 @@ def test_non_ascii_subject_is_untouched():
     assert cleaned(f"perbaikan: ünïcode ✓\n\n{CLAUDE}\n") == "perbaikan: ünïcode ✓\n"
 
 
+def test_byte_order_mark_does_not_hide_the_first_line():
+    msg = "\ufeff🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nFix thing\n"
+    assert cleaned(msg) == "\ufeffFix thing\n"
+    assert cleaned("\ufeffCo-Authored-By: Claude <noreply@anthropic.com>\n") == "\ufeff(no message)\n"
+
+
+def test_byte_order_mark_is_kept_when_nothing_changes():
+    msg = "\ufeffFix thing\n"
+    new, reasons = clean_message(msg, RULES)
+    assert new == msg and reasons == []
+
+
 def test_removing_the_first_line_leaves_no_blank_line_before_the_subject():
     msg = "🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nFix thing\n\nbody\n"
     assert cleaned(msg) == "Fix thing\n\nbody\n"

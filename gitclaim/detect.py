@@ -193,7 +193,19 @@ def _is_blank(line: str) -> bool:
     return not line.strip()
 
 
+BOM = "\ufeff"
+
+
 def clean_message(message: str, rules: Rules) -> tuple[str, list[Reason]]:
+    """Hapus atribusi AI dari pesan. BOM di awal (dari editor Windows) disisihkan dulu supaya baris
+    pertama tetap dikenali, lalu dipasang lagi."""
+    if message.startswith(BOM):
+        new, reasons = _clean_message(message[1:], rules)
+        return (BOM + new if reasons else message), reasons
+    return _clean_message(message, rules)
+
+
+def _clean_message(message: str, rules: Rules) -> tuple[str, list[Reason]]:
     reasons: list[Reason] = []
     kept: list[str] = []
     removed_at: set[int] = set()  # index di `kept` tempat baris dihapus
