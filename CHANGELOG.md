@@ -6,6 +6,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `backup verify` ikut mengecek commit di catatan sesudah rewrite, jadi backup yang tidak lagi bisa mengenali kerja baru ketahuan.
+- `restore --dry-run` menyebut cara commit baru dikenali (`new_work_by` di JSON) dan memperingatkan kalau backup dibuat versi lama yang hanya bisa memakai tanggal.
+- `backup show` menampilkan tip hasil rewrite kalau berbeda dari isi backup.
 - `docs/commands.md`: referensi semua perintah dan opsi.
 - Tab completion melengkapi nama backup di `restore` dan `backup show|verify|drop`.
 - `trailer_keys` boleh ditulis di section `[tools.<nama>]`, tidak cuma di `[ai]`.
@@ -76,6 +79,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `.mailmap`: `#` di tengah nama dianggap bagian nama (seperti git), dan entri yang dikomentari tidak lagi dihitung.
 - Teks bantuan `--version` dan `-h` sekarang berbahasa Indonesia seperti opsi lain.
 - `push --branch X` menolak branch yang tidak ada secara lokal dan menyebut branch yang ada.
 - Menjalankan gitclaim di luar repo git sekarang memberi pesan jelas, bukan error mentah dari git.
