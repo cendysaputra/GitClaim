@@ -203,6 +203,7 @@ Kelola backup (list, create, show, verify, prune, drop).
 | `prune` `--keep` `KEEP` | jumlah backup terbaru yang disisakan (default 3) |
 | `prune` `--dry-run` | tampilkan backup yang akan dihapus saja |
 | `prune` `--older-than` `TANGGAL` | hanya hapus backup yang lebih tua dari ini (mis. 30d atau 2026-01-01) |
+| `prune` `-y`, `--yes` | lewati konfirmasi; tanpa ini prune menampilkan daftarnya lalu bertanya dulu |
 | `drop` | aksi |
 | `drop` `BACKUP` | timestamp backup |
 | `drop` `-y`, `--yes` | lewati konfirmasi |
