@@ -103,6 +103,20 @@ def local_refs() -> list[str]:
     return [r for r in out.splitlines() if r]
 
 
+def peels_to_commit(revs: list[str]) -> list[bool]:
+    """Untuk tiap ref/objek: apakah ujungnya, setelah melewati tag annotated, sebuah commit."""
+    if not revs:
+        return []
+    out = git("cat-file", "--batch-check=%(objecttype)", input="".join(f"{r}^{{commit}}\n" for r in revs).encode())
+    return [line == b"commit" for line in out.splitlines()]
+
+
+def commit_refs() -> list[str]:
+    """Branch dan tag yang ujungnya commit. Tag ke tree atau blob dilewati: git-filter-repo tidak memprosesnya."""
+    refs = local_refs()
+    return [r for r, ok in zip(refs, peels_to_commit(refs), strict=True) if ok]
+
+
 def unrewritten_refs() -> dict[str, int]:
     """Ref yang menunjuk ke commit tapi tidak ikut di-rewrite: catatan `git notes` dan entri stash.
 

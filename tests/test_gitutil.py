@@ -120,3 +120,14 @@ def test_object_format_reports_sha256(tmp_path, monkeypatch):
     sh("git", "init", "-q", "--object-format=sha256", cwd=tmp_path)
     monkeypatch.chdir(tmp_path)
     assert gitutil.object_format() == "sha256"
+
+
+def test_commit_refs_skips_tags_of_trees_and_blobs(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    sh("git", "tag", "v1", cwd=empty_repo)
+    sh("git", "tag", "-a", "nested", "-m", "tag of a tag", "v1", cwd=empty_repo)
+    sh("git", "tag", "blob", "HEAD:a.txt", cwd=empty_repo)
+    sh("git", "tag", "-a", "tree", "-m", "tag of a tree", "HEAD^{tree}", cwd=empty_repo)
+    assert gitutil.commit_refs() == ["refs/heads/main", "refs/tags/nested", "refs/tags/v1"]
+    assert gitutil.peels_to_commit(["blob", "tree", "v1", "nope"]) == [False, False, True, False]
+    assert gitutil.peels_to_commit([]) == []
