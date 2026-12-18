@@ -73,15 +73,18 @@ def test_readme_mentions_every_pre_commit_hook():
 def test_command_reference_lists_every_command_and_option():
     reference = (Path(__file__).resolve().parents[1] / "docs" / "commands.md").read_text("utf-8")
     missing = []
+    shared = reference.split("\n## `", 1)[0]  # opsi global dan kelompok opsi bersama
     for name, sub in _subparsers(build_parser()).items():
         if f"## `{name}`" not in reference:
             missing.append(name)
+            continue
+        section = shared + reference.split(f"## `{name}`", 1)[1].split("\n## ", 1)[0]
         parsers = [sub, *_subparsers(sub).values()]
         for parser in parsers:
             for action in parser._actions:
                 if isinstance(action, argparse._HelpAction | argparse._SubParsersAction):
                     continue
-                missing += [f"{name} {opt}" for opt in action.option_strings if f"`{opt}`" not in reference]
+                missing += [f"{name} {opt}" for opt in action.option_strings if f"`{opt}`" not in section]
     assert not missing, f"Tambahkan ke docs/commands.md: {missing}"
 
 
