@@ -159,6 +159,8 @@ gitclaim backup drop 20261214-103000
 
 Restore hanya mengubah branch dan tag yang ada di backup. Branch atau tag yang dibuat setelah backup dibiarkan, dan namanya disebut di output. Kalau di branch itu ada commit baru sesudah backup, restore menampilkannya dan berhenti; simpan dulu ke branch lain atau pakai `--yes`.
 
+Commit baru dikenali dari isinya, bukan tanggalnya: rewrite mencatat ujung branch sesudahnya di `refs/gitclaim/after/<waktu>/`, jadi commit hasil fetch yang bertanggal lebih tua tetap terlihat. Backup tidak ikut `git push` biasa, tapi ikut `git push --mirror`; `gitclaim doctor` memperingatkan remote mirror.
+
 ## Push
 
 ```bash
