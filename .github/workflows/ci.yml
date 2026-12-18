@@ -98,6 +98,18 @@ jobs:
           $G scan --check
           ! git log --format=%B | grep -qi "co-authored-by"
           test "$($G backup list --json | /tmp/smoke/bin/python -c 'import json, sys; print(len(json.load(sys.stdin)))')" = 1
+      - name: end-to-end restore with the installed wheel
+        run: |
+          set -eu
+          G=/tmp/smoke/bin/gitclaim
+          cd /tmp/e2e
+          # commit baru bertanggal lama sesudah rewrite: restore harus berhenti, bukan diam-diam membuangnya
+          echo b > b.txt && git add b.txt
+          GIT_COMMITTER_DATE=2020-01-01T00:00:00 git commit -q -m "feat: kerja baru"
+          if $G restore; then echo "restore seharusnya berhenti karena ada commit baru" && exit 1; fi
+          test "$(git log --format=%s -1)" = "feat: kerja baru"
+          $G restore --yes
+          git log --format=%B | grep -i "co-authored-by: claude" > /dev/null
       - uses: actions/upload-artifact@v7
         with:
           name: dist
