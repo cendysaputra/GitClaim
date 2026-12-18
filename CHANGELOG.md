@@ -79,6 +79,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `rewrite` menolak jalan kalau HEAD detached di commit yang tidak ada di branch atau tag mana pun. Sebelumnya commit itu dilewati diam-diam (tetap membawa jejak AI, tidak masuk backup) padahal hasilnya bilang sisa jejak 0.
 - `.mailmap`: `#` di tengah nama dianggap bagian nama (seperti git), dan entri yang dikomentari tidak lagi dihitung.
 - Teks bantuan `--version` dan `-h` sekarang berbahasa Indonesia seperti opsi lain.
 - `push --branch X` menolak branch yang tidak ada secara lokal dan menyebut branch yang ada.
