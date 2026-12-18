@@ -34,7 +34,9 @@ def _read(path: Path) -> str:
 
 
 # "Nama Asli <asli@email> Nama Commit <commit@email>  # komentar"; nama commit boleh tidak ada.
-ENTRY_RE = re.compile(r"^\s*[^<#]*<[^>]*>\s*([^<#]*?)\s*<([^>]*)>\s*(?:#.*)?$")
+# Seperti git: hanya baris yang diawali # yang komentar; # di tengah nama ikut jadi bagian nama,
+# dan apa pun setelah email kedua diabaikan.
+ENTRY_RE = re.compile(r"^(?!#)\s*[^<]*<[^>]*>\s*([^<]*?)\s*<([^>]*)>.*$")
 
 
 def _commit_identity(line: str) -> tuple[str | None, str] | None:
