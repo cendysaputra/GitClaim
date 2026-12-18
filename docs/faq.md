@@ -43,6 +43,13 @@ Signature hilang dari commit yang di-rewrite, karena isinya berubah. `gitclaim d
 memperingatkan kalau ada commit ber-signature di repo. Kalau signature penting, batasi rewrite
 dengan `--range` atau `--since`, atau pakai `.mailmap`.
 
+## Rewrite menolak karena HEAD detached. Kenapa?
+
+HEAD sedang menunjuk commit yang tidak dipegang branch atau tag mana pun (misalnya commit yang dibuat
+setelah `git checkout <sha>`). Commit seperti itu tidak ikut di-rewrite maupun di-backup, jadi gitclaim
+berhenti supaya tidak ada yang tertinggal diam-diam. Buat branch dulu dengan `git switch -c NAMA`, atau
+batasi rewrite ke branch tertentu dengan `--range`.
+
 ## Repo saya bare (mirror server, `git clone --bare`). Bisa di-rewrite?
 
 `scan` dan `mailmap` (tanpa `--write`) jalan di repo bare, tapi `rewrite` dan `restore` butuh working tree.
