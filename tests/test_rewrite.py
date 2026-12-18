@@ -139,6 +139,15 @@ def test_detached_head_on_unreferenced_commits_is_refused(repo, capsys):
     assert "tidak ada di branch atau tag" in capsys.readouterr().out
 
 
+def test_loose_detached_head_does_not_block_a_range_rewrite(repo, capsys):
+    sh("git", "checkout", "-q", "--detach", cwd=repo)
+    sh("git", "commit", "-q", "--allow-empty", "-m", "lepas", cwd=repo)
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert cli.main(["rewrite", "--yes", "--range", "main"]) == 0
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
+    assert "anthropic" not in sh("git", "log", "--format=%B", "main", cwd=repo)
+
+
 def test_commit_map_is_empty_before_any_rewrite(repo):
     assert rewrite.commit_map(str(repo)) == {}
     assert rewrite.move_detached_head(str(repo), sh("git", "rev-parse", "HEAD", cwd=repo)) is None
