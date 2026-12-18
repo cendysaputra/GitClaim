@@ -144,6 +144,7 @@ def test_hook_status_json(empty_repo, capsys):
     assert main(["hook", "status", "--json"]) == 0
     data = json.loads(capsys.readouterr().out)
     assert (data["status"], data["mode"], data["python_missing"]) == ("installed", "check", False)
+    assert data["python_lacks_gitclaim"] is False
     assert data["path"].endswith("commit-msg")
 
 
@@ -184,3 +185,15 @@ def test_saved_python_that_cannot_run_counts_as_lacking_gitclaim(repo, tmp_path)
 def test_saved_python_is_none_without_a_gitclaim_hook(repo):
     assert hook.saved_python() is None
     assert not hook.python_lacks_gitclaim()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Python palsu berupa script sh")
+def test_hook_status_warns_when_the_python_lost_gitclaim(repo, tmp_path, capsys):
+    fake = tmp_path / "python"
+    fake.write_text("#!/bin/sh\nexit 1\n")
+    fake.chmod(0o755)
+    path = hook.install()
+    path.write_text(path.read_text().replace(Path(sys.executable).as_posix(), fake.as_posix()))
+    assert main(["hook", "status"]) == 0
+    out = capsys.readouterr()
+    assert "gitclaim sudah tidak terpasang" in out.out + out.err
