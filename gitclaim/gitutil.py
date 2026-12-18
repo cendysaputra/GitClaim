@@ -69,6 +69,13 @@ def current_branch() -> str:
     return git_text("symbolic-ref", "--quiet", "--short", "HEAD", check=False)
 
 
+def detached_head_unreferenced() -> bool:
+    """True kalau HEAD detached di commit yang tidak ada di branch atau tag mana pun."""
+    if current_branch():
+        return False
+    return not git_text("for-each-ref", "--contains", "HEAD", "--count=1", "refs/heads", "refs/tags")
+
+
 def local_refs() -> list[str]:
     out = git_text("for-each-ref", "--format=%(refname)", "refs/heads", "refs/tags")
     return [r for r in out.splitlines() if r]

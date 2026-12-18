@@ -33,6 +33,7 @@ from gitclaim.gitutil import (
     GitError,
     config,
     current_branch,
+    detached_head_unreferenced,
     git,
     git_text,
     in_progress_operation,
@@ -401,6 +402,9 @@ def rewrite_blockers() -> list[str]:
                         "Jalankan `git fetch --unshallow` dulu.")
     if not is_clean():
         blockers.append("Working tree tidak bersih. Commit atau stash dulu.")
+    if detached_head_unreferenced():
+        blockers.append("HEAD detached di commit yang tidak ada di branch atau tag mana pun, jadi commit itu tidak "
+                        "ikut di-rewrite maupun di-backup. Buat branch dulu: `git switch -c NAMA`.")
     busy = [f"{branch} ({path})" for path, branch in other_worktrees()]
     if busy:
         blockers.append("Branch berikut sedang di-checkout di worktree lain dan working tree-nya akan tertinggal: "
