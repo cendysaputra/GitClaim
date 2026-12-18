@@ -87,6 +87,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- Branch yang berupa symref ke branch lain (`git symbolic-ref refs/heads/alias refs/heads/main`) tidak lagi ikut disimpan di backup, jadi `restore` tidak gagal karena `main` diperbarui dua kali. Backup lama yang masih menyimpannya juga bisa di-restore, dan symref-nya tetap utuh.
+- `push --all` tidak lagi mendorong branch symref sebagai branch baru di remote.
 - `rewrite` dan `restore` selesai normal saat HEAD ada di branch orphan yang belum punya commit. Sebelumnya `rewrite` berhenti dengan exit 2 sebelum mencatat hasilnya, sehingga `restore` berikutnya menganggap commit hasil rewrite sebagai kerja baru.
 - Tag annotated ke tree/blob tidak lagi dijanjikan ikut di-rewrite: `rewrite` menyebutnya terpisah, tidak memasukkannya ke rencana atau `--json`, dan git-filter-repo tidak lagi mencetak peringatan mentah untuk tag ke blob atau tree.
 - `backup verify` (dan `doctor`) tidak lagi menganggap backup rusak hanya karena repo punya tag ke tree atau blob.
