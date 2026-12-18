@@ -394,6 +394,13 @@ def plan_items(hits: CommitHits, tag_hits: TagHits) -> list[dict[str, object]]:
     return items
 
 
+def stuck_tags_message(names: list[str]) -> str:
+    """Tag annotated ke tree/blob: git-filter-repo hanya bisa me-rewrite tag yang ujungnya commit."""
+    return (f"{len(names)} tag dengan jejak AI menunjuk ke tree/blob, bukan commit, jadi tidak bisa di-rewrite: "
+            f"{short_list([terminal_safe(n) for n in names])}. Buat ulang tag itu manual "
+            "(git tag -f -a NAMA OBJEK) kalau pesannya perlu dibersihkan.")
+
+
 def pending_operation_message(op: str) -> str:
     """Pesan untuk merge/rebase/cherry-pick yang belum selesai; bisect diakhiri dengan reset, bukan --abort."""
     how = "git bisect reset" if op == "bisect" else f"git {op.split('/')[0]} --abort"
@@ -437,12 +444,16 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
         return die(blockers[0])
     commits, hits = analyze(args, rules, me)
     tag_hits = analyze_tags(args, rules, me)
+    stuck = [t.name for t, _ in tag_hits if not t.on_commit]
+    tag_hits = [(t, ch) for t, ch in tag_hits if t.on_commit]
     if args.json:
         emit_json(plan_items(hits, tag_hits))
         return 0
+    if stuck:
+        warn(stuck_tags_message(stuck))
     if not hits and not tag_hits:
-        print("Tidak ada jejak AI. Tidak ada yang diubah.")
-        return 0
+        print("Tidak ada jejak AI yang bisa diubah." if stuck else "Tidak ada jejak AI. Tidak ada yang diubah.")
+        return EXIT_FOUND if stuck else 0
 
     if args.summary:
         print_summary(hits, tag_hits)
@@ -495,11 +506,12 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     backup.mark_after(ts)  # commit hasil rewrite ini bukan kerja baru kalau nanti di-restore
 
     _, left = analyze(args, rules, me)
-    left_tags = analyze_tags(args, rules, me)
+    left_tags = [(t, ch) for t, ch in analyze_tags(args, rules, me) if t.on_commit]
+    skipped = f" {len(stuck)} tag ke tree/blob dilewati." if stuck else ""
     print(c("32", f"✓ {changed} commit dan {changed_tags} tag di-rewrite."),
-          f"Sisa jejak AI: {len(left) + len(left_tags)}.")
+          f"Sisa jejak AI: {len(left) + len(left_tags)}.{skipped}")
     print("Cek dulu (git log), lalu: gitclaim push")
-    return EXIT_OK if not left and not left_tags else EXIT_FOUND
+    return EXIT_OK if not left and not left_tags and not stuck else EXIT_FOUND
 
 
 def print_backups(names: list[str]) -> None:

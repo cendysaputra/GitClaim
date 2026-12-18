@@ -228,3 +228,34 @@ def test_tags_of_blobs_stay_out_of_the_rewrite(repo, capfd):
     out = capfd.readouterr()
     assert "Unexpected object" not in out.err and "Sisa jejak AI: 0" in out.out
     assert sh("git", "rev-parse", "readme-blob", cwd=repo) == blob
+
+
+def tag_tree(repo, name="pohon"):
+    sh("git", "tag", "-a", name, "-m", "snapshot\n\nGenerated with Claude Code", "HEAD^{tree}", cwd=repo)
+
+
+def test_tag_of_a_tree_is_left_out_of_the_plan_and_reported(repo, capsys):
+    tag_tree(repo)
+    assert main(["rewrite", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "tag pohon" not in out and "tag annotated akan diubah" not in out
+    assert "menunjuk ke tree/blob" in out and "pohon" in out
+    assert main(["rewrite", "--dry-run", "--json"]) == 0
+    assert all(item.get("name") != "pohon" for item in json.loads(capsys.readouterr().out))
+
+
+def test_rewrite_counts_a_skipped_tree_tag_apart(repo, capfd):
+    tag_tree(repo)
+    assert main(["rewrite", "--yes"]) == cli.EXIT_FOUND
+    out = capfd.readouterr()
+    assert "Sisa jejak AI: 0. 1 tag ke tree/blob dilewati." in out.out
+    assert "tags of trees" not in out.err
+
+
+def test_only_a_tree_tag_left_means_nothing_to_rewrite(empty_repo, capsys):
+    commit(empty_repo, "a.txt", "init")
+    tag_tree(empty_repo)
+    assert main(["rewrite", "--yes"]) == cli.EXIT_FOUND
+    out = capsys.readouterr().out
+    assert "Tidak ada jejak AI yang bisa diubah." in out
+    assert sh("git", "for-each-ref", "refs/gitclaim", cwd=empty_repo) == ""
