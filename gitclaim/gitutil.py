@@ -91,6 +91,11 @@ def current_branch() -> str:
     return git_text("symbolic-ref", "--quiet", "--short", "HEAD", check=False)
 
 
+def head_is_born() -> bool:
+    """False di branch yang belum punya commit (repo baru, atau setelah `git checkout --orphan`)."""
+    return bool(git_text("rev-parse", "--verify", "--quiet", "HEAD", check=False))
+
+
 def detached_head_unreferenced() -> bool:
     """True kalau HEAD detached di commit yang tidak ada di branch atau tag mana pun."""
     if current_branch():

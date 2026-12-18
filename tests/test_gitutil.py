@@ -140,3 +140,9 @@ def test_read_tags_marks_tags_that_do_not_end_at_a_commit(empty_repo):
     sh("git", "tag", "-a", "deep", "-m", "tag of a tag of a tree", "tree", cwd=empty_repo)
     tags = {t.name: t.on_commit for t in read_tags()}
     assert tags == {"v1": True, "tree": False, "deep": False}
+
+
+def test_head_is_born(empty_repo):
+    assert not gitutil.head_is_born()
+    commit(empty_repo, "a.txt", "init")
+    assert gitutil.head_is_born()

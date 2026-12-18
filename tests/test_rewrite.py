@@ -259,3 +259,18 @@ def test_only_a_tree_tag_left_means_nothing_to_rewrite(empty_repo, capsys):
     out = capsys.readouterr().out
     assert "Tidak ada jejak AI yang bisa diubah." in out
     assert sh("git", "for-each-ref", "refs/gitclaim", cwd=empty_repo) == ""
+
+
+def test_rewrite_and_restore_on_an_unborn_orphan_branch(repo, capsys):
+    before = sh("git", "rev-parse", "main", cwd=repo)
+    sh("git", "checkout", "-q", "--orphan", "kosong", cwd=repo)
+    sh("git", "rm", "-rqf", ".", cwd=repo)
+    assert main(["rewrite", "--yes"]) == 0
+    assert "Sisa jejak AI: 0" in capsys.readouterr().out
+    rewritten = sh("git", "rev-parse", "main", cwd=repo)
+    assert rewritten != before
+    [ts] = cli.backup.list_backups()
+    assert cli.backup.new_work(ts) == []  # hasil rewrite tercatat, bukan dianggap kerja baru
+    assert main(["restore", "--yes"]) == 0
+    assert sh("git", "rev-parse", "main", cwd=repo) == before
+    assert sh("git", "symbolic-ref", "--short", "HEAD", cwd=repo) == "kosong"

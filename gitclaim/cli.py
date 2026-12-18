@@ -38,6 +38,7 @@ from gitclaim.gitutil import (
     explain,
     git,
     git_text,
+    head_is_born,
     in_progress_operation,
     is_clean,
     is_shallow,
@@ -502,7 +503,8 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
         new_head = rewrite.move_detached_head(repo, detached_head)
         if new_head:
             print(f"HEAD (detached) dipindah ke versi barunya: {new_head[:10]}")
-    git("reset", "--hard", "-q", "HEAD")
+    if head_is_born():  # branch orphan yang belum punya commit tidak punya working tree untuk disegarkan
+        git("reset", "--hard", "-q", "HEAD")
     backup.mark_after(ts)  # commit hasil rewrite ini bukan kerja baru kalau nanti di-restore
 
     _, left = analyze(args, rules, me)
@@ -605,7 +607,8 @@ def cmd_restore(args: argparse.Namespace) -> int:
     if not plan:
         print("  Semua ref sudah sama dengan backup.")
     if current_branch():
-        git("reset", "--hard", "-q", "HEAD")
+        if head_is_born():
+            git("reset", "--hard", "-q", "HEAD")
     elif old_head := detached_head_origin():
         git("update-ref", "--no-deref", "HEAD", old_head)
         git("reset", "--hard", "-q", "HEAD")
