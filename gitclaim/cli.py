@@ -398,8 +398,11 @@ def pending_operation_message(op: str) -> str:
     return f"Ada {op} yang belum selesai. Selesaikan atau batalkan dulu ({how})."
 
 
-def rewrite_blockers() -> list[str]:
-    """Kondisi repo yang membuat rewrite sungguhan ditolak; --dry-run cukup memperingatkannya."""
+def rewrite_blockers(scoped: bool = False) -> list[str]:
+    """Kondisi repo yang membuat rewrite sungguhan ditolak; --dry-run cukup memperingatkannya.
+
+    `scoped`: --range dipakai, jadi commit lepas di HEAD memang di luar yang diminta dan tidak menghalangi.
+    """
     blockers = []
     op = in_progress_operation()
     if op:
@@ -409,7 +412,7 @@ def rewrite_blockers() -> list[str]:
                         "Jalankan `git fetch --unshallow` dulu.")
     if not is_clean():
         blockers.append("Working tree tidak bersih. Commit atau stash dulu.")
-    if detached_head_unreferenced():
+    if not scoped and detached_head_unreferenced():
         blockers.append("HEAD detached di commit yang tidak ada di branch atau tag mana pun, jadi commit itu tidak "
                         "ikut di-rewrite maupun di-backup. Buat branch dulu: `git switch -c NAMA`.")
     busy = [f"{branch} ({path})" for path, branch in other_worktrees()]
@@ -424,7 +427,7 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
         return die("--json hanya bisa dipakai bersama --dry-run.")
     rules = load_rules(args)
     me = identity(args, rules)
-    blockers = rewrite_blockers()
+    blockers = rewrite_blockers(scoped=bool(args.range))
     if blockers and not args.dry_run:
         return die(blockers[0])
     commits, hits = analyze(args, rules, me)
