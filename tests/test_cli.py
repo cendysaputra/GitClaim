@@ -113,13 +113,18 @@ def test_scan_includes_a_loose_commit_under_detached_head(repo, capsys):
     sh("git", "checkout", "-q", "--detach", cwd=repo)
     commit(repo, "lepas.txt", "lepas\n\nCo-Authored-By: Claude <noreply@anthropic.com>")
     assert main(["scan"]) == 0
-    assert "4 ada jejak AI" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "4 ada jejak AI" in out
+    assert "git switch -c NAMA" in out
 
 
 def test_scan_on_a_detached_branch_commit_counts_it_once(repo, capsys):
     sh("git", "checkout", "-q", "--detach", cwd=repo)
     assert main(["scan"]) == 0
-    assert "3 ada jejak AI" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "3 ada jejak AI" in out
+    assert "Lanjut: gitclaim rewrite --dry-run" in out
+    assert "git switch -c" not in out
 
 
 def test_scan_reports_annotated_tags(repo, capsys):
