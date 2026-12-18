@@ -182,6 +182,14 @@ def test_json_lists_every_check_with_its_severity(repo, capsys):
     assert all(set(c) == {"name", "ok", "detail", "fatal"} for c in checks.values())
 
 
+def test_json_reports_a_loose_detached_head_as_fatal(repo, capsys):
+    sh("git", "checkout", "-q", "--detach", cwd=repo)
+    sh("git", "commit", "-q", "--allow-empty", "-m", "lepas", cwd=repo)
+    assert main(["doctor", "--json"]) == 1
+    head = {c["name"]: c for c in json.loads(capsys.readouterr().out)}["HEAD"]
+    assert head["fatal"] and not head["ok"]
+
+
 @pytest.mark.parametrize(("key", "value"), [
     ("remote.origin.mirror", "true"),
     ("remote.origin.push", "+refs/*:refs/*"),
