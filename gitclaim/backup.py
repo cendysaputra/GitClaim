@@ -104,6 +104,32 @@ def plan_restore(ts: str) -> list[tuple[str, str | None, str]]:
     return [(ref, current.get(ref), sha) for ref, sha in saved_refs(ts).items() if current.get(ref) != sha]
 
 
+def new_work(ts: str) -> list[tuple[str, str]]:
+    """Commit (sha, subject) di ref yang akan dikembalikan, yang dibuat setelah backup ini.
+
+    Commit hasil rewrite ikut tidak terjangkau setelah restore, dan memang itu tujuannya; yang
+    dicari di sini hanya commit dengan waktu committer setelah backup dibuat, yaitu kerja baru
+    yang akan ikut hilang dari branch (masih ada di reflog). Kosong kalau isi backup belum ada
+    di repo (misalnya hanya ada bundle) atau namanya tidak memuat waktu.
+    """
+    made = created_at(ts)
+    plan = plan_restore(ts)
+    tips = [now for _, now, _ in plan if now]
+    if made is None or not tips:
+        return []
+    saved = [f"^{sha}" for sha in saved_refs(ts).values()]
+    try:
+        out = git_text("log", "--format=%H%x00%ct%x00%s", *tips, *saved, "--")
+    except GitError:
+        return []
+    work = []
+    for line in out.splitlines():
+        sha, when, subj = line.split("\0", 2)
+        if int(when) > made:
+            work.append((sha, subj))
+    return work
+
+
 def extra_refs(ts: str) -> list[str]:
     """Branch/tag yang ada sekarang tapi tidak ada di backup; restore tidak menyentuhnya."""
     saved = saved_refs(ts)
