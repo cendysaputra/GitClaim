@@ -172,6 +172,9 @@ def check_range(rev: str) -> None:
 
 
 def identity(args: argparse.Namespace, rules: Rules) -> tuple[str, str]:
+    for flag, given in (("--name", args.name), ("--email", args.email)):
+        if given is not None and not given.strip():
+            raise CliError(f"{flag} kosong. Isi nilainya atau jangan pakai {flag} supaya git config yang dipakai.")
     name = args.name or config("user.name")
     email = args.email or config("user.email")
     if not name or not email:
