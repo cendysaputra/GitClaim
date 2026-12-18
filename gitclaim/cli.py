@@ -47,7 +47,7 @@ from gitclaim.gitutil import (
     toplevel,
     unrewritten_refs,
 )
-from gitclaim.push import push_plan, redact_url, stale_lease_message
+from gitclaim.push import push_plan, redact_text, redact_url, stale_lease_message
 from gitclaim.report import (
     CommitHits,
     TagHits,
@@ -926,7 +926,7 @@ def cmd_push(args: argparse.Namespace) -> int:
     plan = push_plan(args.remote, branches, args.tags)
     for item in plan:
         reason = f": {item['reason']}" if item["status"] == "ditolak" and item["reason"] else ""
-        print(f"  {item['ref']}  ({item['status']}{reason})")
+        print(terminal_safe(f"  {item['ref']}  ({item['status']}{reason})"))
     rejected = sum(item["status"] == "ditolak" for item in plan)
     if args.dry_run:
         print("(dry-run: remote tidak diubah)")
@@ -1205,7 +1205,8 @@ def main(argv: list[str] | None = None) -> int:
     except GitError as e:
         if "not a git repository" in str(e):
             return die("Folder ini bukan repo git. Jalankan gitclaim dari dalam repo (atau subfolder-nya).")
-        return die(str(e))
+        # pesan git bisa memuat teks dari server remote dan URL bertoken
+        return die(terminal_safe(redact_text(str(e))))
     except (CliError, PatternError, cfgmod.ConfigError) as e:
         return die(str(e))
     except KeyboardInterrupt:
