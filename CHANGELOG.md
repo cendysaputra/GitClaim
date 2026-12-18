@@ -83,6 +83,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - Footer `🤖 Generated with [Claude Code](...)` sekarang dicatat sebagai `claude`, bukan `umum`, jadi `--only claude` dan `--exclude claude` berlaku untuknya. Bentuk tanpa tautan (`Generated with Claude Code`) juga dikenali.
 - `hook install` menulis path Python dengan kutip tunggal, jadi `$` atau backtick di path tidak dijalankan shell.
 - `hook install --force` tidak lagi menimpa cadangan `.bak` yang lama; hook berikutnya disimpan sebagai `.bak.1`, `.bak.2`, dan seterusnya.
+- `restore` tidak lagi diam-diam melepas commit yang dibuat setelah backup (misalnya kerja baru sesudah rewrite). Commit itu ditampilkan dan restore berhenti, kecuali pakai `--yes`. `--dry-run --json` mencantumkannya di `new_work`.
 - `rewrite` dan `mailmap` menolak `--name`/`--email` yang memuat `<`, `>` atau baris baru, karena karakter itu merusak header commit dan baris .mailmap.
 - Laporan markdown menampilkan nama tag apa adanya di dalam blok kode (dulu `v1&x` tampil sebagai `v1&amp;x`).
 - `config show` setelah `config init` tidak lagi bilang "tidak ada config"; sekarang menunjuk file yang belum punya key aktif.
