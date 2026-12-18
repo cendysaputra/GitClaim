@@ -15,6 +15,7 @@ from gitclaim.gitutil import (
     detached_head_unreferenced,
     explain,
     git_text,
+    head_is_born,
     in_progress_operation,
     is_clean,
     is_shallow,
@@ -121,7 +122,8 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
 def head_check() -> Check:
     """Commit lepas di HEAD yang detached tidak ikut rewrite maupun backup, jadi rewrite menolak jalan."""
     if branch := current_branch():
-        return Check("HEAD", True, f"di branch {branch}")
+        return Check("HEAD", True, f"di branch {branch}" if head_is_born() else
+                     f"di branch {branch} yang belum punya commit (branch lain tetap di-rewrite)")
     if detached_head_unreferenced():
         return Check("HEAD", False, "detached di commit yang tidak ada di branch/tag mana pun (git switch -c NAMA)")
     return Check("HEAD", True, "detached di commit yang ada di branch/tag")

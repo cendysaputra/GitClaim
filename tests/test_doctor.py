@@ -221,3 +221,11 @@ def test_sha256_repo_is_flagged(repo, monkeypatch):
     check = by_name(doctor.run(Rules.load()))["format hash"]
     assert not check.ok and check.fatal
     assert "SHA-256" in check.detail
+
+
+def test_head_on_an_orphan_branch_passes_with_a_note(repo):
+    sh("git", "checkout", "-q", "--orphan", "kosong", cwd=repo)
+    sh("git", "rm", "-rqf", ".", cwd=repo)
+    head = by_name(doctor.run(Rules.load()))["HEAD"]
+    assert head.ok
+    assert head.detail == "di branch kosong yang belum punya commit (branch lain tetap di-rewrite)"
