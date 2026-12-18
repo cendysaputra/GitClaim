@@ -15,6 +15,7 @@ setelah kamu push.
 
 Setiap `rewrite` membuat backup dulu. `gitclaim restore` mengembalikan semua branch dan tag ke
 backup terbaru, dan `gitclaim restore --dry-run` menunjukkan apa yang akan berubah sebelum dijalankan.
+Kalau sesudah rewrite kamu sempat commit lagi, restore berhenti dan menyebut commit itu supaya tidak ikut hilang.
 Backup juga disimpan sebagai bundle di `.git/gitclaim/`, jadi tetap bisa dipulihkan walaupun
 refs `refs/gitclaim/` terhapus.
 

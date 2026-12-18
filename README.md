@@ -157,7 +157,7 @@ gitclaim backup prune --older-than 30d  # hanya hapus yang lebih tua dari 30 har
 gitclaim backup drop 20261214-103000
 ```
 
-Restore hanya mengubah branch dan tag yang ada di backup. Branch atau tag yang dibuat setelah backup dibiarkan, dan namanya disebut di output.
+Restore hanya mengubah branch dan tag yang ada di backup. Branch atau tag yang dibuat setelah backup dibiarkan, dan namanya disebut di output. Kalau di branch itu ada commit baru sesudah backup, restore menampilkannya dan berhenti; simpan dulu ke branch lain atau pakai `--yes`.
 
 ## Push
 

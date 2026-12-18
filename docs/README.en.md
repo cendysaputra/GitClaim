@@ -48,7 +48,7 @@ gitclaim show HEAD~3 HEAD~5   # what a rewrite would change in these commits
 gitclaim rewrite --dry-run    # show before/after (--json for scripts)
 gitclaim rewrite              # automatic backup, then rewrite
 gitclaim push                 # force-push (--force-with-lease); shows each ref, then asks first
-gitclaim restore              # go back to the latest backup
+gitclaim restore              # go back to the latest backup (stops if you committed since; --yes to go anyway)
 gitclaim patterns --match "Devin <devin-ai-integration[bot]@users.noreply.github.com>"  # which rule matches?
 git log --format="%an <%ae>" | sort -u | gitclaim patterns --match -   # every author at once
 ```
