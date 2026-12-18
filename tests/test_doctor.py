@@ -162,3 +162,24 @@ def test_json_lists_every_check_with_its_severity(repo, capsys):
     assert {"config", "signature", "backup", "remote"} <= set(checks)
     assert checks["config"]["fatal"] and not checks["signature"]["fatal"]
     assert all(set(c) == {"name", "ok", "detail", "fatal"} for c in checks.values())
+
+
+@pytest.mark.parametrize(("key", "value"), [
+    ("remote.origin.mirror", "true"),
+    ("remote.origin.push", "+refs/*:refs/*"),
+    ("remote.origin.push", "refs/gitclaim/*:refs/gitclaim/*"),
+])
+def test_mirror_remote_is_flagged(repo, key, value):
+    sh("git", "remote", "add", "origin", "https://example.com/x.git", cwd=repo)
+    sh("git", "config", key, value, cwd=repo)
+    assert doctor.mirror_remotes() == ["origin"]
+    check = by_name(doctor.run(Rules.load()))["push mirror"]
+    assert not check.ok and not check.fatal and "origin" in check.detail
+
+
+def test_normal_push_refspec_is_not_a_mirror(repo):
+    sh("git", "remote", "add", "gh.mirror", "https://example.com/x.git", cwd=repo)
+    sh("git", "config", "remote.gh.mirror.push", "refs/heads/main:refs/heads/main", cwd=repo)
+    sh("git", "config", "remote.gh.mirror.mirror", "false", cwd=repo)
+    assert doctor.mirror_remotes() == []
+    assert by_name(doctor.run(Rules.load()))["push mirror"].ok
