@@ -829,8 +829,22 @@ def test_backup_prune_older_than_cli(repo, capsys):
     capsys.readouterr()
     assert main(["backup", "prune", "--keep", "0", "--older-than", "30d", "--dry-run"]) == 0
     assert "0 backup akan dihapus, 1 tersisa." in capsys.readouterr().out
-    assert main(["backup", "prune", "--keep", "0", "--older-than", "@" + str(2**40)]) == 0
+    assert main(["backup", "prune", "--keep", "0", "--older-than", "@" + str(2**40), "--yes"]) == 0
     assert backup.list_backups() == []
+
+
+def test_backup_prune_asks_before_deleting(repo, capsys, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO(""))
+    assert main(["backup", "create"]) == 0
+    assert main(["backup", "create"]) == 0
+    capsys.readouterr()
+    assert main(["backup", "prune", "--keep", "1"]) == 1
+    out = capsys.readouterr().out
+    assert "akan dihapus:" in out and "--yes" in out and "Batal." in out
+    assert len(backup.list_backups()) == 2
+    assert main(["backup", "prune", "--keep", "1", "--yes"]) == 0
+    assert "1 backup dihapus, 1 tersisa." in capsys.readouterr().out
+    assert len(backup.list_backups()) == 1
 
 
 def test_push_dry_run_labels_each_ref(repo, remote, capsys):
