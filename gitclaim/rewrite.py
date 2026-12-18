@@ -54,12 +54,17 @@ def _remote_config() -> list[tuple[str, str]]:
     return pairs
 
 
+def _remote_name(key: str) -> str:
+    """remote.<nama>.<variabel> → nama; nama remote boleh memuat titik (remote.gh.mirror.url → gh.mirror)."""
+    return key.removeprefix("remote.").rsplit(".", 1)[0]
+
+
 def _restore_remotes(before: list[tuple[str, str]]) -> list[str]:
     """Beberapa versi git-filter-repo menghapus remote `origin`. Pasang lagi kalau hilang."""
-    present = {k.split(".")[1] for k, _ in _remote_config()}
+    present = {_remote_name(k) for k, _ in _remote_config()}
     restored = []
     for key, value in before:
-        name = key.split(".")[1]
+        name = _remote_name(key)
         if name in present:
             continue
         git("config", "--add", key, value)
