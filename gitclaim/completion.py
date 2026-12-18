@@ -17,10 +17,16 @@ def _subparsers(parser: argparse.ArgumentParser) -> dict[str, argparse.ArgumentP
     return {}
 
 
+def _nested(parser: argparse.ArgumentParser) -> dict[tuple[str, str], argparse.ArgumentParser]:
+    """Sub-subperintah, mis. ("backup", "prune"), supaya opsinya juga ikut dilengkapi."""
+    return {(name, child): grand for name, sub in _subparsers(parser).items()
+            for child, grand in _subparsers(sub).items()}
+
+
 def _option_values(parser: argparse.ArgumentParser, tools: list[str]) -> dict[str, list[str]]:
     """Nilai yang bisa dilengkapi setelah opsi tertentu, mis. --format json."""
     values: dict[str, list[str]] = {"--only": tools, "--exclude": tools}
-    for sub in [parser, *_subparsers(parser).values()]:
+    for sub in [parser, *_subparsers(parser).values(), *_nested(parser).values()]:
         for action in sub._actions:
             if action.option_strings and action.choices:
                 for opt in action.option_strings:
@@ -45,6 +51,8 @@ def bash(parser: argparse.ArgumentParser, tools: list[str] | None = None) -> str
             if action.choices and not action.option_strings and not isinstance(action, argparse._SubParsersAction):
                 words += sorted(map(str, action.choices))
         cases.append(f'        {name}) opts="{" ".join(words)}" ;;')
+    nested = [f'            "{name} {child}") opts="{" ".join(_options(grand))}" ;;'
+              for (name, child), grand in sorted(_nested(parser).items())]
     return "\n".join([
         "# bash completion untuk gitclaim. Pasang: eval \"$(gitclaim completion bash)\"",
         "_gitclaim() {",
@@ -61,6 +69,11 @@ def bash(parser: argparse.ArgumentParser, tools: list[str] | None = None) -> str
         *cases,
         '        *) opts="" ;;',
         "    esac",
+        '    if [ "$COMP_CWORD" -ge 3 ]; then',
+        '        case "${COMP_WORDS[1]} ${COMP_WORDS[2]}" in',
+        *nested,
+        "        esac",
+        "    fi",
         '    if [ "${COMP_WORDS[1]}" = restore ] || { [ "${COMP_WORDS[1]}" = backup ] && [ "$COMP_CWORD" -ge 3 ] '
         f'&& [[ " {" ".join(BACKUP_ACTIONS)} " == *" ${{COMP_WORDS[2]}} "* ]]; }}; then',
         f'        opts="$opts $({BACKUP_NAMES_CMD})"',
@@ -117,6 +130,10 @@ def fish(parser: argparse.ArgumentParser, tools: list[str] | None = None) -> str
                 lines.append(f"complete -c gitclaim -n {_fish_quote(seen)} -a {words}")
             elif action.type is Path:
                 lines.append(f"complete -c gitclaim -n {_fish_quote(seen)} -F")
+    for (name, child), grand in sorted(_nested(parser).items()):
+        when = f"__fish_seen_subcommand_from {name}; and __fish_seen_subcommand_from {child}"
+        lines += [_fish_option(action, when, values)
+                  for action in grand._actions if action.option_strings and action.dest != "help"]
     backups = _fish_quote(f"({BACKUP_NAMES_CMD})")
     lines.append(f"complete -c gitclaim -n {_fish_quote('__fish_seen_subcommand_from restore')} -a {backups}")
     actions = " ".join(BACKUP_ACTIONS)
