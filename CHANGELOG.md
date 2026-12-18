@@ -6,6 +6,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `backup create` memperingatkan kalau HEAD ada di commit lepas yang tidak ikut tersimpan.
+- `scan` menyarankan membuat branch dulu kalau jejak AI ada di commit lepas di HEAD.
 - `restore --dry-run` menyebut ke mana HEAD yang detached akan dipindah; JSON-nya memuat `detached_head`.
 - `--since`, `--until`, dan `--older-than` menerima umur dalam kata: `"2 minggu lalu"`, `"3 hari"`, `"12 jam yang lalu"`, `"1 tahun"`.
 - `doctor` mengecek HEAD: detached di commit yang tidak dipegang branch atau tag dianggap masalah, karena rewrite akan menolaknya.
@@ -86,7 +88,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - Dijalankan dari dalam `.git` atau di repo bare, `rewrite`, `restore`, dan `doctor` menjelaskan bahwa perintahnya butuh working tree, bukan menampilkan error mentah git.
 - `restore` mengembalikan HEAD yang detached ke commit sebelum rewrite; sebelumnya HEAD tertinggal di commit hasil rewrite.
 - `scan` tanpa `--range` ikut memindai commit lepas di HEAD yang detached.
-- `rewrite` menolak jalan kalau HEAD detached di commit yang tidak ada di branch atau tag mana pun. Sebelumnya commit itu dilewati diam-diam (tetap membawa jejak AI, tidak masuk backup) padahal hasilnya bilang sisa jejak 0.
+- `rewrite` menolak jalan kalau HEAD detached di commit yang tidak ada di branch atau tag mana pun. Sebelumnya commit itu dilewati diam-diam (tetap membawa jejak AI, tidak masuk backup) padahal hasilnya bilang sisa jejak 0. Dengan `--range` rewrite tetap jalan karena commit itu memang di luar cakupan.
 - `.mailmap`: `#` di tengah nama dianggap bagian nama (seperti git), dan entri yang dikomentari tidak lagi dihitung.
 - Teks bantuan `--version` dan `-h` sekarang berbahasa Indonesia seperti opsi lain.
 - `push --branch X` menolak branch yang tidak ada secara lokal dan menyebut branch yang ada.
