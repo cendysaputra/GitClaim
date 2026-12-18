@@ -815,6 +815,8 @@ def backup_list(args: argparse.Namespace) -> int:
         made = backup.created_at(ts)
         items.append({"name": ts, "created_at": iso_date(made) if made is not None else None,
                       "refs": backup.saved_refs(ts),
+                      # ujung ref sesudah backup/rewrite; null = backup lama, restore memakai tanggal commit
+                      "after": backup.after_refs(ts) or None,
                       "bundle": str(bundle) if bundle.exists() else None,
                       "bundle_bytes": bundle.stat().st_size if bundle.exists() else None})
     emit_json(items)
