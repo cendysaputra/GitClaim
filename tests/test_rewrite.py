@@ -91,6 +91,19 @@ def test_detached_head_follows_its_rewritten_commit(repo, capsys):
     assert sh("git", "status", "--porcelain", cwd=repo) == ""
 
 
+def test_detached_head_on_unreferenced_commits_is_refused(repo, capsys):
+    sh("git", "checkout", "-q", "--detach", cwd=repo)
+    (repo / "lepas.txt").write_text("x")
+    sh("git", "add", "lepas.txt", cwd=repo)
+    sh("git", "commit", "-q", "-m", "lepas\n\nCo-Authored-By: Claude <noreply@anthropic.com>", cwd=repo)
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert cli.main(["rewrite", "--yes"]) == cli.EXIT_ERROR
+    assert "git switch -c" in capsys.readouterr().err
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
+    assert cli.main(["rewrite", "--dry-run"]) == 0
+    assert "tidak ada di branch atau tag" in capsys.readouterr().out
+
+
 def test_commit_map_is_empty_before_any_rewrite(repo):
     assert rewrite.commit_map(str(repo)) == {}
     assert rewrite.move_detached_head(str(repo), sh("git", "rev-parse", "HEAD", cwd=repo)) is None
