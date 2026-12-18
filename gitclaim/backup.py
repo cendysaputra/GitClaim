@@ -211,4 +211,7 @@ def verify(ts: str) -> list[str]:
         ref, sha = line.split()
         if not git_text("rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}", check=False):
             problems.append(f"commit {sha[:12]} untuk refs/{ref.removeprefix(prefix)} hilang")
+    for ref, sha in after_refs(ts).items():
+        if not git_text("rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}", check=False):
+            problems.append(f"catatan sesudah backup: commit {sha[:12]} untuk {ref} hilang")
     return problems
