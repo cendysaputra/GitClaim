@@ -10,7 +10,7 @@ from gitclaim.cli import main
 from gitclaim.detect import Rules
 from gitclaim.gitutil import GitError
 
-from .helpers import sh
+from .helpers import commit, init_repo, sh
 
 
 def test_git_version_parses_platform_suffix(monkeypatch):
@@ -205,3 +205,17 @@ def test_dry_run_json_stays_valid_on_a_dirty_tree(repo, capsys):
     (repo / "a.txt").write_text("belum di-commit")
     assert cli.main(["rewrite", "--dry-run", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)
+
+
+def test_sha256_repo_is_refused_before_any_backup(tmp_path, monkeypatch, capsys):
+    sh("git", "init", "-q", "--object-format=sha256", cwd=tmp_path)
+    init_repo(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    commit(tmp_path, "a.txt", "a\n\nCo-Authored-By: Claude <noreply@anthropic.com>")
+    head = sh("git", "rev-parse", "HEAD", cwd=tmp_path)
+    assert main(["rewrite", "--yes", "--name", "Budi", "--email", "budi@example.com"]) == cli.EXIT_ERROR
+    assert "SHA-256" in capsys.readouterr().err
+    assert sh("git", "rev-parse", "HEAD", cwd=tmp_path) == head
+    assert sh("git", "for-each-ref", "refs/gitclaim", cwd=tmp_path) == ""
+    assert main(["rewrite", "--dry-run", "--name", "Budi", "--email", "budi@example.com"]) == 0
+    assert "SHA-256" in capsys.readouterr().out

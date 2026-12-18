@@ -41,6 +41,7 @@ from gitclaim.gitutil import (
     is_clean,
     is_shallow,
     local_refs,
+    object_format,
     other_worktrees,
     read_commit,
     read_commits,
@@ -404,6 +405,9 @@ def rewrite_blockers(scoped: bool = False) -> list[str]:
     `scoped`: --range dipakai, jadi commit lepas di HEAD memang di luar yang diminta dan tidak menghalangi.
     """
     blockers = []
+    if object_format() == "sha256":
+        blockers.append("Repo ini memakai hash SHA-256, sedangkan git-filter-repo baru mendukung SHA-1. "
+                        "Rewrite belum bisa dijalankan di repo ini; scan tetap bisa.")
     op = in_progress_operation()
     if op:
         blockers.append(pending_operation_message(op))
