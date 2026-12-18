@@ -24,6 +24,24 @@ def test_healthy_repo(repo):
     assert checks["gitclaim"].detail.startswith("versi ")
 
 
+def test_head_on_a_branch_passes(repo):
+    assert by_name(doctor.run(Rules.load()))["HEAD"].detail == "di branch main"
+
+
+def test_detached_head_on_a_branch_commit_passes(repo):
+    sh("git", "checkout", "-q", "--detach", "HEAD~1", cwd=repo)
+    head = by_name(doctor.run(Rules.load()))["HEAD"]
+    assert head.ok and head.fatal
+
+
+def test_detached_head_on_a_loose_commit_is_flagged(repo):
+    sh("git", "checkout", "-q", "--detach", cwd=repo)
+    sh("git", "commit", "-q", "--allow-empty", "-m", "lepas", cwd=repo)
+    head = by_name(doctor.run(Rules.load()))["HEAD"]
+    assert not head.ok
+    assert "git switch -c" in head.detail
+
+
 def test_ai_identity_and_dirty_tree_are_flagged(repo):
     sh("git", "config", "user.email", "noreply@anthropic.com", cwd=repo)
     (repo / "a.txt").write_text("dirty")
