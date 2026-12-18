@@ -40,6 +40,20 @@ def test_relative_dates(value, ago):
     assert parse_since(value, now=2_000_000_000) == 2_000_000_000 - ago
 
 
+@pytest.mark.parametrize(("value", "ago"), [
+    ("12 jam", 12 * 3600), ("3 hari lalu", 3 * 86400), ("2 minggu yang lalu", 14 * 86400),
+    ("1 Tahun", 365 * 86400), ("30hari", 30 * 86400),
+])
+def test_indonesian_relative_dates(value, ago):
+    assert parse_since(value, now=2_000_000_000) == 2_000_000_000 - ago
+
+
+@pytest.mark.parametrize("value", ["2 bulan", "minggu lalu", "3 hari depan", "lalu 3 hari"])
+def test_unsupported_indonesian_phrases_are_rejected(value):
+    with pytest.raises(ValueError, match="tidak dikenali"):
+        parse_since(value)
+
+
 def test_relative_date_defaults_to_now():
     assert abs(parse_since("1d") - (time.time() - 86400)) < 5
 
