@@ -93,6 +93,9 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         stale = hook.python_missing()
         if stale:
             detail = "terpasang, tapi Python-nya sudah tidak ada (pasang ulang: gitclaim hook install)"
+        elif state == "installed" and hook.python_lacks_gitclaim():
+            stale = True
+            detail = "terpasang, tapi gitclaim sudah tidak ada di Python-nya (pasang ulang: gitclaim hook install)"
         checks.append(Check("hook commit-msg", state == "installed" and not stale, detail, fatal=False))
         remotes = git_text("remote").split()
         checks.append(Check("remote", bool(remotes),
