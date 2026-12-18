@@ -115,6 +115,10 @@ Kalau ada commit yang dibuat setelah backup (misalnya kerja baru sesudah rewrite
 
 Kalau HEAD sedang detached di commit hasil rewrite, `restore` memindahkannya kembali ke commit asalnya. `--dry-run` menyebut commit tujuannya, dan `--dry-run --json` memuatnya di `detached_head` (`null` kalau tidak ada yang dipindah).
 
+Branch yang sedang di-checkout di worktree lain ikut dikembalikan, tapi file di worktree itu tidak berubah. Kalau isi file-nya memang berbeda, `restore` (juga `--dry-run`) menyebut branch dan path worktree-nya, supaya kamu bisa menyamakannya di sana dengan `git reset --hard`.
+
+Branch yang berupa symref ke branch lain tidak disimpan di backup; ia ikut branch tujuannya. `push --all` juga melewatinya.
+
 ## `mailmap`
 
 Buat .mailmap (tanpa rewrite history).

@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `restore` memperingatkan kalau branch yang dikembalikan sedang di-checkout di worktree lain dan isi file-nya berbeda, karena working tree di sana tidak ikut berubah.
 - `doctor` menyebut kalau branch yang sedang dipakai belum punya commit.
 - `doctor` menampilkan format hash repo; SHA-256 ditandai karena belum bisa di-rewrite.
 - `backup create` memperingatkan kalau HEAD ada di commit lepas yang tidak ikut tersimpan.
