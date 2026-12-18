@@ -860,6 +860,9 @@ def backup_create(args: argparse.Namespace) -> int:
         return die("Repo ini belum punya commit, tidak ada yang bisa di-backup.")
     ts = backup.create()
     print(c("32", f"✓ Backup {ts} dibuat ({len(backup.saved_refs(ts))} ref)."))
+    if detached_head_unreferenced():
+        warn("HEAD ada di commit yang tidak dipegang branch atau tag mana pun, jadi tidak ikut backup. "
+             "Simpan dengan git switch -c NAMA, lalu buat backup lagi.")
     return 0
 
 
