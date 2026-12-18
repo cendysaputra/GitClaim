@@ -8,6 +8,30 @@ from pathlib import Path
 from gitclaim.gitutil import GitError, git, git_text
 
 NS = "refs/gitclaim/backup"
+# Ujung branch/tag tepat sesudah backup (atau sesudah rewrite yang membuatnya). Restore memakai ini
+# untuk membedakan commit hasil rewrite dari kerja baru, tanpa menebak dari tanggal commit.
+AFTER = "refs/gitclaim/after"
+
+
+def _tips() -> dict[str, str]:
+    out = git_text("for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/tags")
+    return dict(line.split() for line in out.splitlines() if line)
+
+
+def mark_after(ts: str) -> None:
+    """Catat ujung ref sekarang sebagai keadaan sesudah backup `ts` (dipanggil lagi setelah rewrite)."""
+    tips = {f"{AFTER}/{ts}/{ref.removeprefix('refs/')}": sha for ref, sha in _tips().items()}
+    old = [r for r in git_text("for-each-ref", "--format=%(refname)", f"{AFTER}/{ts}/").splitlines() if r]
+    updates = "".join(f"delete {ref}\n" for ref in old if ref not in tips)
+    updates += "".join(f"update {ref} {sha}\n" for ref, sha in tips.items())
+    git("update-ref", "--stdin", input=updates.encode())
+
+
+def after_refs(ts: str) -> dict[str, str]:
+    """Ujung ref yang dicatat mark_after untuk backup ini, kosong untuk backup lama yang belum punya catatan."""
+    prefix = f"{AFTER}/{ts}/"
+    out = git_text("for-each-ref", "--format=%(refname) %(objectname)", prefix)
+    return {"refs/" + ref.removeprefix(prefix): sha for ref, sha in (line.split() for line in out.splitlines() if line)}
 
 
 def create() -> str:
@@ -17,14 +41,14 @@ def create() -> str:
     while ts in existing:  # dua backup di detik yang sama
         n += 1
         ts = f"{base}-{n}"
-    out = git_text("for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/tags")
-    current = dict(line.split() for line in out.splitlines() if line)
+    current = _tips()
     refs = list(current)
     updates = "".join(f"create {NS}/{ts}/{ref.removeprefix('refs/')} {sha}\n" for ref, sha in current.items())
     git("update-ref", "--stdin", input=updates.encode())
     bundle = bundle_path(ts)
     bundle.parent.mkdir(exist_ok=True)
     git("bundle", "create", str(bundle), *refs)
+    mark_after(ts)
     return ts
 
 
@@ -36,8 +60,9 @@ def delete(ts: str) -> int:
     """Hapus satu backup (refs + bundle). Return jumlah ref yang dihapus."""
     prefix = f"{NS}/{ts}/"
     refs = [r for r in git_text("for-each-ref", "--format=%(refname)", prefix).splitlines() if r]
-    if refs:
-        git("update-ref", "--stdin", input="".join(f"delete {ref}\n" for ref in refs).encode())
+    after = [r for r in git_text("for-each-ref", "--format=%(refname)", f"{AFTER}/{ts}/").splitlines() if r]
+    if refs or after:
+        git("update-ref", "--stdin", input="".join(f"delete {ref}\n" for ref in refs + after).encode())
     bundle_path(ts).unlink(missing_ok=True)
     return len(refs)
 
@@ -105,27 +130,31 @@ def plan_restore(ts: str) -> list[tuple[str, str | None, str]]:
 
 
 def new_work(ts: str) -> list[tuple[str, str]]:
-    """Commit (sha, subject) di ref yang akan dikembalikan, yang dibuat setelah backup ini.
+    """Commit (sha, subject) di ref yang akan dikembalikan, yang tidak ada di backup maupun hasil rewrite-nya.
 
-    Commit hasil rewrite ikut tidak terjangkau setelah restore, dan memang itu tujuannya; yang
-    dicari di sini hanya commit dengan waktu committer setelah backup dibuat, yaitu kerja baru
-    yang akan ikut hilang dari branch (masih ada di reflog). Kosong kalau isi backup belum ada
-    di repo (misalnya hanya ada bundle) atau namanya tidak memuat waktu.
+    Commit hasil rewrite memang dibuang oleh restore; yang dicari di sini kerja baru sesudah backup,
+    yang akan lepas dari branch (masih ada di reflog). Dibandingkan lewat keterjangkauan dari refs
+    backup dan catatan mark_after, jadi tanggal commit (yang bisa lebih tua, mis. hasil fetch atau
+    --date) tidak berpengaruh. Backup lama tanpa catatan itu memakai waktu committer sebagai tebakan.
+    Kosong kalau isi backup belum ada di repo (misalnya hanya ada bundle).
     """
-    made = created_at(ts)
     plan = plan_restore(ts)
     tips = [now for _, now, _ in plan if now]
-    if made is None or not tips:
+    if not tips:
         return []
-    saved = [f"^{sha}" for sha in saved_refs(ts).values()]
+    after = after_refs(ts)
+    made = created_at(ts)
+    if not after and made is None:
+        return []
+    known = [f"^{sha}" for sha in [*saved_refs(ts).values(), *after.values()]]
     try:
-        out = git_text("log", "--format=%H%x00%ct%x00%s", *tips, *saved, "--")
+        out = git_text("log", "--format=%H%x00%ct%x00%s", *tips, *known, "--")
     except GitError:
         return []
     work = []
     for line in out.splitlines():
         sha, when, subj = line.split("\0", 2)
-        if int(when) > made:
+        if after or (made is not None and int(when) > made):
             work.append((sha, subj))
     return work
 
