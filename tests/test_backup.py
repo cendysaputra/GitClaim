@@ -201,3 +201,17 @@ def test_verify_reports_a_missing_commit_in_the_after_record(empty_repo):
     obj.chmod(0o644)
     obj.unlink()
     assert f"catatan sesudah backup: commit {sha[:12]} untuk refs/heads/main hilang" in backup.verify(ts)
+
+
+def test_recover_without_refs_or_bundle_is_an_error(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    with pytest.raises(FileNotFoundError):
+        backup.recover("20260101-000000")
+
+
+def test_new_work_for_an_oddly_named_backup_without_record_is_empty(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    ts = backup.create()
+    sh("git", "update-ref", f"{backup.NS}/catatan-lama/heads/main", f"{backup.NS}/{ts}/heads/main", cwd=empty_repo)
+    commit(empty_repo, "b.txt", "baru")
+    assert backup.new_work("catatan-lama") == []
