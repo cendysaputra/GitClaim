@@ -108,6 +108,12 @@ def local_refs() -> list[str]:
     return [r for r in out.splitlines() if r]
 
 
+def symbolic_refs() -> set[str]:
+    """Branch/tag yang berupa symref ke ref lain (mis. `git symbolic-ref refs/heads/alias refs/heads/main`)."""
+    out = git_text("for-each-ref", "--format=%(refname) %(symref)", "refs/heads", "refs/tags")
+    return {parts[0] for parts in (line.split() for line in out.splitlines()) if len(parts) == 2}
+
+
 def peels_to_commit(revs: list[str]) -> list[bool]:
     """Untuk tiap ref/objek: apakah ujungnya, setelah melewati tag annotated, sebuah commit."""
     if not revs:

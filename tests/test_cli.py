@@ -240,6 +240,15 @@ def test_push_all_branches(repo, remote):
         assert sh("git", "rev-parse", b, cwd=repo) == sh("git", "rev-parse", b, cwd=remote)
 
 
+def test_push_all_skips_symbolic_branches(repo, remote, capsys):
+    sh("git", "symbolic-ref", "refs/heads/alias", "refs/heads/main", cwd=repo)
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["push", "--all", "--yes"]) == 0
+    assert "alias" not in capsys.readouterr().out
+    assert sh("git", "for-each-ref", "--format=%(refname)", "refs/heads", cwd=remote) == "refs/heads/main"
+
+
 def test_push_dry_run_leaves_remote_alone(repo, remote):
     before = sh("git", "rev-parse", "main", cwd=remote)
     assert main(["rewrite", "--yes"]) == 0

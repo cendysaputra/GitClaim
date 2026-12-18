@@ -146,3 +146,10 @@ def test_head_is_born(empty_repo):
     assert not gitutil.head_is_born()
     commit(empty_repo, "a.txt", "init")
     assert gitutil.head_is_born()
+
+
+def test_symbolic_refs(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    assert gitutil.symbolic_refs() == set()
+    sh("git", "symbolic-ref", "refs/heads/alias", "refs/heads/main", cwd=empty_repo)
+    assert gitutil.symbolic_refs() == {"refs/heads/alias"}

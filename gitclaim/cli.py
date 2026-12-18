@@ -49,6 +49,7 @@ from gitclaim.gitutil import (
     read_commits,
     read_tags,
     remote_reachable,
+    symbolic_refs,
     toplevel,
     unrewritten_refs,
 )
@@ -961,7 +962,9 @@ def cmd_backup(args: argparse.Namespace) -> int:
 
 def cmd_push(args: argparse.Namespace) -> int:
     if args.all:
-        branches = [r.removeprefix("refs/heads/") for r in local_refs() if r.startswith("refs/heads/")]
+        links = symbolic_refs()  # alias ke branch lain jangan sampai jadi branch baru di remote
+        branches = [r.removeprefix("refs/heads/") for r in local_refs()
+                    if r.startswith("refs/heads/") and r not in links]
         if not branches:
             return die("Belum ada branch lokal untuk di-push.")
     else:

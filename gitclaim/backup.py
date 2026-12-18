@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from gitclaim.gitutil import GitError, git, git_text
+from gitclaim.gitutil import GitError, git, git_text, symbolic_refs
 
 NS = "refs/gitclaim/backup"
 # Ujung branch/tag tepat sesudah backup (atau sesudah rewrite yang membuatnya). Restore memakai ini
@@ -19,15 +19,10 @@ def _tips() -> dict[str, str]:
     return {parts[0]: parts[1] for parts in (line.split() for line in out.splitlines()) if len(parts) == 2}
 
 
-def _symrefs() -> set[str]:
-    out = git_text("for-each-ref", "--format=%(refname) %(symref)", "refs/heads", "refs/tags")
-    return {parts[0] for parts in (line.split() for line in out.splitlines()) if len(parts) == 2}
-
-
 def _restorable(ts: str) -> dict[str, str]:
     """Isi backup yang boleh ditulis balik. Ref yang sekarang symref dilewati, supaya tidak berubah jadi ref biasa
     (backup lama masih menyimpannya) dan tidak bentrok dengan update ref tujuannya di transaksi yang sama."""
-    links = _symrefs()
+    links = symbolic_refs()
     return {ref: sha for ref, sha in saved_refs(ts).items() if ref not in links}
 
 
