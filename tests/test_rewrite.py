@@ -292,3 +292,11 @@ def test_restore_warns_about_a_worktree_whose_files_now_differ(repo, tmp_path_fa
     assert "worktree lain: feature (" in out
     assert main(["restore", "--yes"]) == 0
     assert "worktree lain: feature (" in capsys.readouterr().out
+
+
+def test_range_rewrite_mentions_traces_left_on_other_refs(repo, capsys):
+    sh("git", "branch", "lama", cwd=repo)
+    assert main(["rewrite", "--range", "main", "--yes"]) == 0
+    assert "Di luar --range masih ada 3 commit dengan jejak AI" in capsys.readouterr().out
+    assert main(["rewrite", "--range", "main", "--range", "lama", "--range", "v1", "--yes"]) == 0
+    assert "Di luar --range" not in capsys.readouterr().out

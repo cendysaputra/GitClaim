@@ -513,6 +513,11 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
     skipped = f" {len(stuck)} tag ke tree/blob dilewati." if stuck else ""
     print(c("32", f"✓ {changed} commit dan {changed_tags} tag di-rewrite."),
           f"Sisa jejak AI: {len(left) + len(left_tags)}.{skipped}")
+    if args.range:
+        _, everywhere = analyze(argparse.Namespace(**{**vars(args), "range": None}), rules, me)
+        if outside := len(everywhere) - len(left):
+            warn(f"Di luar --range masih ada {outside} commit dengan jejak AI, dipegang branch atau tag lain. "
+                 "Lihat: gitclaim scan")
     print("Cek dulu (git log), lalu: gitclaim push")
     return EXIT_OK if not left and not left_tags and not stuck else EXIT_FOUND
 
