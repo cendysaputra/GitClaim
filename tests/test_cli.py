@@ -464,6 +464,9 @@ def test_backup_list_json(repo, capsys):
     assert set(item["refs"]) == {"refs/heads/main", "refs/tags/v1"}
     assert item["bundle"].endswith(item["name"] + ".bundle") and item["bundle_bytes"] > 0
     assert item["created_at"].endswith("Z")
+    # sesudah rewrite, catatan "after" menunjuk ke commit hasil rewrite, bukan isi backup
+    assert item["after"]["refs/heads/main"] == sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert item["after"]["refs/heads/main"] != item["refs"]["refs/heads/main"]
 
 
 def test_push_dry_run_lists_refs_including_tags(repo, remote, capsys):
