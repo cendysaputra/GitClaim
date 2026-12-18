@@ -169,3 +169,18 @@ def test_script_shape(mode):
     assert text.startswith("#!/bin/sh\n" + hook.MARKER + "\n")
     assert text.endswith("exit 0\n")
     assert hook.MODES[mode][0] in text
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="izin eksekusi hanya berarti di Unix")
+def test_saved_python_that_cannot_run_counts_as_lacking_gitclaim(repo, tmp_path):
+    broken = tmp_path / "python"
+    broken.write_text("bukan program")
+    path = hook.install()
+    path.write_text(path.read_text().replace(Path(sys.executable).as_posix(), broken.as_posix()))
+    assert hook.saved_python() == broken
+    assert hook.python_lacks_gitclaim()
+
+
+def test_saved_python_is_none_without_a_gitclaim_hook(repo):
+    assert hook.saved_python() is None
+    assert not hook.python_lacks_gitclaim()
