@@ -151,6 +151,8 @@ def load_rules(args: argparse.Namespace) -> Rules:
 def scope_of(args: argparse.Namespace) -> list[str]:
     if not args.range:
         refs = local_refs()
+        if detached_head_unreferenced():
+            refs.append("HEAD")  # commit lepas di HEAD ikut dipindai, jangan sampai luput tanpa kabar
         if not refs:
             raise CliError("Repo ini belum punya commit, belum ada yang bisa diproses.")
         return refs
