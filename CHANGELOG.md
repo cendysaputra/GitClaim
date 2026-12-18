@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `doctor` menyebut kalau branch yang sedang dipakai belum punya commit.
 - `doctor` menampilkan format hash repo; SHA-256 ditandai karena belum bisa di-rewrite.
 - `backup create` memperingatkan kalau HEAD ada di commit lepas yang tidak ikut tersimpan.
 - `scan` menyarankan membuat branch dulu kalau jejak AI ada di commit lepas di HEAD.
@@ -86,6 +87,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `rewrite` dan `restore` selesai normal saat HEAD ada di branch orphan yang belum punya commit. Sebelumnya `rewrite` berhenti dengan exit 2 sebelum mencatat hasilnya, sehingga `restore` berikutnya menganggap commit hasil rewrite sebagai kerja baru.
 - Tag annotated ke tree/blob tidak lagi dijanjikan ikut di-rewrite: `rewrite` menyebutnya terpisah, tidak memasukkannya ke rencana atau `--json`, dan git-filter-repo tidak lagi mencetak peringatan mentah untuk tag ke blob atau tree.
 - `backup verify` (dan `doctor`) tidak lagi menganggap backup rusak hanya karena repo punya tag ke tree atau blob.
 - `rewrite` di repo SHA-256 tidak lagi berhenti dengan traceback di tengah jalan; sekarang ditolak sebelum backup dibuat.
