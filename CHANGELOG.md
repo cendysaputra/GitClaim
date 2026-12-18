@@ -140,6 +140,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 - `doctor` menandai identitas yang memuat `<`, `>` atau baris baru sebagai belum siap.
 - Tab-completion bash, zsh dan fish juga melengkapi opsi aksi backup, mis. `backup prune --keep`.
+- `doctor` memperingatkan remote yang ikut mem-push `refs/gitclaim/` (mirror atau refspec `refs/*`), karena backup masih berisi history lama.
 - `hook status` dan `doctor` memberi tahu kalau gitclaim sudah tidak terpasang di Python yang dipakai hook.
 - `backup prune` sekarang menampilkan backup yang akan dihapus dan bertanya dulu, sama seperti `backup drop`. Script perlu menambahkan `--yes`.
 - Nama tool di `--only`, `--exclude`, dan config tidak lagi peka huruf besar/kecil (`--only Claude` sama dengan `--only claude`).
