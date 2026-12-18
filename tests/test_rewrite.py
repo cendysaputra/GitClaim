@@ -47,6 +47,16 @@ def test_restore_remotes_puts_back_a_dropped_origin(empty_repo):
     assert sh("git", "config", "--get", "remote.origin.fetch", cwd=empty_repo) == "+refs/heads/*:refs/remotes/origin/*"
 
 
+def test_restore_remotes_handles_names_with_dots(empty_repo):
+    sh("git", "remote", "add", "gh", "https://example.com/a.git", cwd=empty_repo)
+    sh("git", "remote", "add", "gh.mirror", "https://example.com/b.git", cwd=empty_repo)
+    before = rewrite._remote_config()
+    sh("git", "remote", "remove", "gh.mirror", cwd=empty_repo)
+    assert rewrite._restore_remotes(before) == ["gh.mirror"]
+    assert sh("git", "remote", "get-url", "gh.mirror", cwd=empty_repo) == "https://example.com/b.git"
+    assert rewrite._remote_name("remote.gh.mirror.fetch") == "gh.mirror"
+
+
 def test_latin1_commit_is_cleaned_and_reencoded(empty_repo):
     r = empty_repo
     sh("git", "config", "i18n.commitEncoding", "ISO-8859-1", cwd=r)
