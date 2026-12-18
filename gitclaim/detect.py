@@ -229,6 +229,9 @@ def clean_message(message: str, rules: Rules) -> tuple[str, list[Reason]]:
         out.append(line)
     while out and _is_blank(out[-1]):
         out.pop()
+    if 0 in removed_at:  # yang dihapus ada di awal pesan: jangan sisakan baris kosong sebelum subject
+        while out and _is_blank(out[0]):
+            out.pop(0)
 
     eol = "\r\n" if "\r\n" in message else "\n"
     new = "\n".join(out)

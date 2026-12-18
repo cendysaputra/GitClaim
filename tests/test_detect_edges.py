@@ -65,3 +65,8 @@ def test_user_blank_lines_away_from_the_removal_are_kept():
 
 def test_non_ascii_subject_is_untouched():
     assert cleaned(f"perbaikan: ünïcode ✓\n\n{CLAUDE}\n") == "perbaikan: ünïcode ✓\n"
+
+
+def test_removing_the_first_line_leaves_no_blank_line_before_the_subject():
+    msg = "🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nFix thing\n\nbody\n"
+    assert cleaned(msg) == "Fix thing\n\nbody\n"
