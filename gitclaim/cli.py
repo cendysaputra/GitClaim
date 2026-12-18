@@ -15,7 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import IO
 
-from gitclaim import __version__, backup, completion, doctor, hook, mailmap, message, rewrite
+from gitclaim import __version__, argparse_id, backup, completion, doctor, hook, mailmap, message, rewrite
 from gitclaim import config as cfgmod
 from gitclaim.dates import ago, parse_since, parse_until
 from gitclaim.detect import (
@@ -996,6 +996,7 @@ def non_negative(value: str) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    argparse_id.install()
     # Opsi dibagi per kelompok supaya tiap perintah hanya menerima opsi yang benar-benar dipakainya.
     rules_opts = argparse.ArgumentParser(add_help=False)
     rules_opts.add_argument("--patterns", action="append", type=Path, default=[],

@@ -439,7 +439,7 @@ def test_options_a_command_does_not_use_are_rejected(argv, capsys):
     with pytest.raises(SystemExit) as e:
         main(argv)
     assert e.value.code == 2
-    assert "unrecognized arguments" in capsys.readouterr().err
+    assert "argumen tidak dikenal" in capsys.readouterr().err
 
 
 def test_shared_options_still_reach_the_commands_that_use_them(repo, capsys):
