@@ -224,3 +224,27 @@ def test_verify_accepts_tags_of_trees_and_blobs(empty_repo):
     ts = backup.create()
     backup.mark_after(ts)
     assert backup.verify(ts) == []
+
+
+def symref_repo(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    sh("git", "symbolic-ref", "refs/heads/alias", "refs/heads/main", cwd=empty_repo)
+
+
+def test_backup_leaves_symbolic_refs_out(empty_repo):
+    symref_repo(empty_repo)
+    ts = backup.create()
+    assert set(backup.saved_refs(ts)) == {"refs/heads/main"}
+    assert backup.extra_refs(ts) == []
+
+
+def test_restore_keeps_a_symbolic_ref_saved_by_an_older_backup(empty_repo):
+    symref_repo(empty_repo)
+    old = sh("git", "rev-parse", "HEAD", cwd=empty_repo)
+    ts = backup.create()
+    sh("git", "update-ref", f"{backup.NS}/{ts}/heads/alias", old, cwd=empty_repo)  # seperti backup versi lama
+    commit(empty_repo, "b.txt", "baru")
+    assert [ref for ref, _, _ in backup.plan_restore(ts)] == ["refs/heads/main"]
+    backup.restore(ts)
+    assert sh("git", "rev-parse", "main", cwd=empty_repo) == old
+    assert sh("git", "symbolic-ref", "refs/heads/alias", cwd=empty_repo) == "refs/heads/main"

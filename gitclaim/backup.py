@@ -14,8 +14,21 @@ AFTER = "refs/gitclaim/after"
 
 
 def _tips() -> dict[str, str]:
-    out = git_text("for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/tags")
-    return dict(line.split() for line in out.splitlines() if line)
+    """Ujung branch dan tag. Symref (mis. refs/heads/alias -> main) dilewati: ia ikut ref tujuannya."""
+    out = git_text("for-each-ref", "--format=%(refname) %(objectname) %(symref)", "refs/heads", "refs/tags")
+    return {parts[0]: parts[1] for parts in (line.split() for line in out.splitlines()) if len(parts) == 2}
+
+
+def _symrefs() -> set[str]:
+    out = git_text("for-each-ref", "--format=%(refname) %(symref)", "refs/heads", "refs/tags")
+    return {parts[0] for parts in (line.split() for line in out.splitlines()) if len(parts) == 2}
+
+
+def _restorable(ts: str) -> dict[str, str]:
+    """Isi backup yang boleh ditulis balik. Ref yang sekarang symref dilewati, supaya tidak berubah jadi ref biasa
+    (backup lama masih menyimpannya) dan tidak bentrok dengan update ref tujuannya di transaksi yang sama."""
+    links = _symrefs()
+    return {ref: sha for ref, sha in saved_refs(ts).items() if ref not in links}
 
 
 def mark_after(ts: str) -> None:
@@ -123,10 +136,8 @@ def saved_refs(ts: str) -> dict[str, str]:
 
 def plan_restore(ts: str) -> list[tuple[str, str | None, str]]:
     """(ref, sha sekarang atau None, sha di backup) untuk ref yang akan berubah. Tidak mengubah apa pun."""
-    current = dict(line.split()[::-1] for line in
-                   git_text("for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/tags")
-                   .splitlines() if line)
-    return [(ref, current.get(ref), sha) for ref, sha in saved_refs(ts).items() if current.get(ref) != sha]
+    current = _tips()
+    return [(ref, current.get(ref), sha) for ref, sha in _restorable(ts).items() if current.get(ref) != sha]
 
 
 def new_work(ts: str) -> list[tuple[str, str]]:
@@ -162,13 +173,12 @@ def new_work(ts: str) -> list[tuple[str, str]]:
 def extra_refs(ts: str) -> list[str]:
     """Branch/tag yang ada sekarang tapi tidak ada di backup; restore tidak menyentuhnya."""
     saved = saved_refs(ts)
-    now = git_text("for-each-ref", "--format=%(refname)", "refs/heads", "refs/tags").splitlines()
-    return [ref for ref in now if ref and ref not in saved]
+    return [ref for ref in _tips() if ref not in saved]
 
 
 def restore(ts: str) -> list[str]:
     recover(ts)
-    saved = saved_refs(ts)
+    saved = _restorable(ts)
     if saved:
         git("update-ref", "--stdin", input="".join(f"update {ref} {sha}\n" for ref, sha in saved.items()).encode())
     return list(saved)
