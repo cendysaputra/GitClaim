@@ -1149,18 +1149,7 @@ def build_parser() -> argparse.ArgumentParser:
     pu.add_argument("--json", action="store_true", help="hasil --dry-run dalam format JSON")
     pu.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
     pu.set_defaults(func=cmd_push)
-    _localize_help(p)
     return p
-
-
-def _localize_help(parser: argparse.ArgumentParser) -> None:
-    """Teks bawaan argparse untuk -h berbahasa Inggris; samakan dengan teks lain yang berbahasa Indonesia."""
-    for action in parser._actions:
-        if isinstance(action, argparse._HelpAction):
-            action.help = "tampilkan bantuan ini lalu keluar"
-        elif isinstance(action, argparse._SubParsersAction):
-            for sub in action.choices.values():
-                _localize_help(sub)
 
 
 def apply_config(args: argparse.Namespace, cfg: cfgmod.Config) -> None:
