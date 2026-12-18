@@ -252,7 +252,7 @@ def print_summary(hits: CommitHits, tag_hits: TagHits) -> None:
         print(f"  {c('1', tool.ljust(width))}  {row['item']:>4} commit/tag  ({detail})")
 
 
-def print_details(hits: CommitHits, tag_hits: TagHits) -> None:
+def print_details(hits: CommitHits, tag_hits: TagHits, loose_head: bool = False) -> None:
     for cm, ch in hits:
         print(f"{c('36', cm.sha[:10])}  {terminal_safe(subject(cm.meta.message, 70))}")
         for r in ch.reasons:
@@ -263,7 +263,11 @@ def print_details(hits: CommitHits, tag_hits: TagHits) -> None:
             print(c("36", terminal_safe(t.name)))
             for r in ch.reasons:
                 print(f"    - {terminal_safe(str(r))}")
-    if hits or tag_hits:
+    if hits and loose_head:
+        # rewrite menolak HEAD di commit lepas, jadi sebut langkah yang benar-benar bisa dijalankan
+        print("\nHEAD ada di commit yang belum masuk branch. "
+              "Lanjut: git switch -c NAMA, lalu gitclaim rewrite --dry-run")
+    elif hits or tag_hits:
         print("\nLanjut: gitclaim rewrite --dry-run")
 
 
@@ -308,7 +312,7 @@ def scan_report(args: argparse.Namespace) -> int:
         if args.summary:
             print_summary(hits, tag_hits)
         else:
-            print_details(hits, tag_hits)
+            print_details(hits, tag_hits, loose_head=not args.range and detached_head_unreferenced())
     return EXIT_FOUND if args.check and (hits or tag_hits) else EXIT_OK
 
 
