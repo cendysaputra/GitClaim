@@ -93,6 +93,14 @@ def move_detached_head(repo: str, old_head: str) -> str | None:
     return new
 
 
+def original_of(repo: str, new_head: str) -> str | None:
+    """Kebalikan move_detached_head: commit asal dari `new_head` menurut rewrite terakhir, kalau masih ada."""
+    old = next((o for o, n in commit_map(repo).items() if n == new_head and o != n), None)
+    if old is None or git_text("-C", repo, "cat-file", "-t", old, check=False) != "commit":
+        return None
+    return old
+
+
 def _timestamp(date: bytes | None) -> int:
     """b"1700000000 +0700" (format filter-repo) → 1700000000."""
     return int(date.split()[0]) if date else 0

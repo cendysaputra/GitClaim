@@ -571,6 +571,10 @@ def cmd_restore(args: argparse.Namespace) -> int:
         print("  Semua ref sudah sama dengan backup.")
     if current_branch():
         git("reset", "--hard", "-q", "HEAD")
+    elif old_head := rewrite.original_of(toplevel(), git_text("rev-parse", "HEAD")):
+        git("update-ref", "--no-deref", "HEAD", old_head)
+        git("reset", "--hard", "-q", "HEAD")
+        print(f"HEAD (detached) dikembalikan ke commit sebelum rewrite: {old_head[:10]}")
     print(c("32", f"✓ Refs dikembalikan dari backup {ts}."))
     extra = backup.extra_refs(ts)
     if extra:
