@@ -182,6 +182,15 @@ def test_saved_python_that_cannot_run_counts_as_lacking_gitclaim(repo, tmp_path)
     assert hook.python_lacks_gitclaim()
 
 
+def test_saved_python_ignores_an_unquoted_py_line(repo):
+    path = hook.install()
+    lines = path.read_text().splitlines(keepends=True)
+    lines = ["PY=/usr/bin/python3\n" if line.startswith("PY=") else line for line in lines]
+    path.write_text("".join(lines))
+    assert hook.saved_python() is None
+    assert not hook.python_missing()
+
+
 def test_saved_python_is_none_without_a_gitclaim_hook(repo):
     assert hook.saved_python() is None
     assert not hook.python_lacks_gitclaim()
