@@ -19,6 +19,14 @@ Kalau sesudah rewrite kamu sempat commit lagi, restore berhenti dan menyebut com
 Backup juga disimpan sebagai bundle di `.git/gitclaim/`, jadi tetap bisa dipulihkan walaupun
 refs `refs/gitclaim/` terhapus.
 
+## Apakah backup ikut ter-push ke GitHub?
+
+Tidak kalau kamu memakai `gitclaim push` atau `git push` biasa, karena keduanya hanya mengirim branch dan tag.
+`git push --mirror`, remote dengan `mirror = true`, atau refspec push `refs/*` ikut mengirim
+`refs/gitclaim/`, termasuk backup yang masih berisi history lama dengan jejak AI-nya. `gitclaim doctor`
+memperingatkan remote seperti itu. Kalau sudah yakin dengan hasil rewrite, hapus backup dulu
+(`gitclaim backup prune --keep 0`) sebelum push mirror.
+
 ## Saya belum yakin. Bisa lihat dulu tanpa mengubah apa pun?
 
 Bisa. `gitclaim scan` hanya membaca, `gitclaim rewrite --dry-run` menampilkan sebelum dan sesudah
