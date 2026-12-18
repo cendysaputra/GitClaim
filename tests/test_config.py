@@ -133,3 +133,17 @@ def test_pattern_path_with_a_tilde_points_into_home(tmp_path, tmp_path_factory, 
     monkeypatch.setenv("USERPROFILE", str(home))  # expanduser di Windows
     (tmp_path / ".gitclaim.toml").write_text('patterns = ["~/pola/ekstra.toml"]\n')
     assert config.load(tmp_path).values["patterns"] == [str(home / "pola" / "ekstra.toml")]
+
+
+def test_non_utf8_config_is_a_config_error(tmp_path):
+    f = tmp_path / "c.toml"
+    f.write_bytes(b'name = "\xff\xfe"\n')
+    with pytest.raises(config.ConfigError, match="UTF-8"):
+        config.read_file(f)
+
+
+def test_unreadable_config_is_a_config_error(tmp_path):
+    folder = tmp_path / "c.toml"
+    folder.mkdir()  # bukan file: read_text gagal dengan OSError di semua OS
+    with pytest.raises(config.ConfigError, match="tidak bisa dibaca"):
+        config.read_file(folder)
