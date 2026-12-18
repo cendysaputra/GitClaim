@@ -113,6 +113,8 @@ Kembalikan refs dari backup.
 
 Kalau ada commit yang dibuat setelah backup (misalnya kerja baru sesudah rewrite), `restore` menampilkannya dan berhenti. Simpan dulu ke branch lain (`git branch simpanan`), atau pakai `--yes` kalau memang mau dilepas. Commit itu tetap bisa dicari lewat `git reflog`. Yang dihitung adalah commit yang tidak ada di backup maupun di hasil rewrite-nya (dicatat di `refs/gitclaim/after/<nama>`), bukan tanggalnya, jadi commit hasil fetch yang bertanggal lebih tua juga ikut terlihat. Backup dari versi lama yang belum punya catatan itu masih memakai waktu commit; `restore --dry-run` memberi tahu kalau itu yang terjadi, dan `--dry-run --json` memuat `new_work_by` (`reachability` atau `date`).
 
+Kalau HEAD sedang detached di commit hasil rewrite, `restore` memindahkannya kembali ke commit asalnya. `--dry-run` menyebut commit tujuannya, dan `--dry-run --json` memuatnya di `detached_head` (`null` kalau tidak ada yang dipindah).
+
 ## `mailmap`
 
 Buat .mailmap (tanpa rewrite history).

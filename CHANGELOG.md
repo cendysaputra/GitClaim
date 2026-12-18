@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `restore --dry-run` menyebut ke mana HEAD yang detached akan dipindah; JSON-nya memuat `detached_head`.
 - `--since`, `--until`, dan `--older-than` menerima umur dalam kata: `"2 minggu lalu"`, `"3 hari"`, `"12 jam yang lalu"`, `"1 tahun"`.
 - `doctor` mengecek HEAD: detached di commit yang tidak dipegang branch atau tag dianggap masalah, karena rewrite akan menolaknya.
 - Pesan bawaan argparse (pemakaian, error, judul bantuan) ikut berbahasa Indonesia.
