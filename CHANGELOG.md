@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `--since`, `--until`, dan `--older-than` menerima umur dalam kata: `"2 minggu lalu"`, `"3 hari"`, `"12 jam yang lalu"`, `"1 tahun"`.
 - `doctor` mengecek HEAD: detached di commit yang tidak dipegang branch atau tag dianggap masalah, karena rewrite akan menolaknya.
 - Pesan bawaan argparse (pemakaian, error, judul bantuan) ikut berbahasa Indonesia.
 - `backup verify` ikut mengecek commit di catatan sesudah rewrite, jadi backup yang tidak lagi bisa mengenali kerja baru ketahuan.

@@ -38,7 +38,7 @@ Dipakai `scan`, `rewrite`, dan `mailmap`. `--no-tags` hanya untuk `scan` dan `re
 | Opsi | Keterangan |
 | --- | --- |
 | `--range` `REV` | batasi ke rev-range (mis. main~20..main) atau ke branch tertentu; nama branch boleh berkali-kali, mis. --range main --range dev (default: semua branch & tag lokal) |
-| `--since` `TANGGAL` | hanya commit/tag sejak tanggal ini: ISO 8601 (2026-01-31), @unix, umur relatif (12h, 30d, 2w, 1y), atau today/yesterday |
+| `--since` `TANGGAL` | hanya commit/tag sejak tanggal ini: ISO 8601 (2026-01-31), @unix, umur relatif (12h, 30d, 2w, 1y, atau "2 minggu lalu"), atau today/yesterday (hari-ini/kemarin) |
 | `--until` `TANGGAL` | hanya commit/tag sampai tanggal ini (inklusif); tanggal tanpa jam berarti sampai akhir hari itu |
 | `--no-tags` | jangan ubah tagger/pesan tag annotated (target tag tetap ikut commit baru) |
 
