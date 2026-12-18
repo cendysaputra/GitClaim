@@ -47,6 +47,9 @@ Pasang hook: `gitclaim hook install`. Mode bawaan membersihkan pesan otomatis; `
 menolak commit-nya. Untuk framework pre-commit tersedia hook `gitclaim-clean-msg` dan
 `gitclaim-check-msg`.
 
+Kalau gitclaim nanti di-uninstall atau venv-nya dihapus, hook tidak memblokir commit. Jalankan
+`gitclaim hook status` untuk melihat apakah hook perlu dipasang ulang.
+
 ## Tool AI yang saya pakai tidak terdeteksi.
 
 Tambahkan polanya di file TOML dan pakai lewat `--patterns` atau key `patterns` di `.gitclaim.toml`.

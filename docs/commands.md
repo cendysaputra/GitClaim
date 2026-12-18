@@ -150,6 +150,8 @@ Pasang/lepas hook commit-msg untuk commit baru.
 
 Cadangan lama tidak pernah ditimpa: `--force` kedua menyimpan hook berikutnya sebagai `commit-msg.bak.1`, lalu `.bak.2`, dan seterusnya. `uninstall` mengembalikan `commit-msg.bak`, yaitu hook paling awal.
 
+Hook menyimpan path Python yang dipakai saat `install`. Kalau Python itu sudah dihapus atau gitclaim di-uninstall darinya, hook memakai `gitclaim` di PATH atau hanya memberi peringatan, jadi commit tidak pernah terblokir. `hook status` dan `doctor` memberi tahu kalau hook perlu dipasang ulang; `hook status --json` memuat `python_missing` dan `python_lacks_gitclaim`.
+
 ## `doctor`
 
 Cek apakah lingkungan siap untuk rewrite.
