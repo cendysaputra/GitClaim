@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import stat
+import subprocess  # nosec B404
 import sys
 from pathlib import Path
 
@@ -91,6 +92,21 @@ def python_missing() -> bool:
     """True kalau hook gitclaim terpasang tapi Python yang ditulis di dalamnya sudah tidak ada."""
     python = saved_python()
     return python is not None and not python.exists()
+
+
+def python_lacks_gitclaim() -> bool:
+    """True kalau Python di hook masih ada tapi tidak bisa mengimpor gitclaim (sudah di-uninstall dari sana)."""
+    python = saved_python()
+    if python is None or not python.exists():
+        return False
+    # Yang dijalankan hanya Python yang ditulis di hook repo ini, tanpa shell.
+    try:
+        result = subprocess.run(  # nosec B603
+            [str(python), "-c", "import gitclaim"], capture_output=True, timeout=30, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return True
+    return result.returncode != 0
 
 
 def backup_name(path: Path) -> Path:
