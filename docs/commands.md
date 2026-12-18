@@ -111,7 +111,7 @@ Kembalikan refs dari backup.
 | `--json` | rencana --dry-run dalam format JSON |
 | `-y`, `--yes` | tetap kembalikan walau ada commit baru setelah backup yang akan lepas dari branch |
 
-Kalau ada commit yang dibuat setelah backup (misalnya kerja baru sesudah rewrite), `restore` menampilkannya dan berhenti. Simpan dulu ke branch lain (`git branch simpanan`), atau pakai `--yes` kalau memang mau dilepas. Commit itu tetap bisa dicari lewat `git reflog`.
+Kalau ada commit yang dibuat setelah backup (misalnya kerja baru sesudah rewrite), `restore` menampilkannya dan berhenti. Simpan dulu ke branch lain (`git branch simpanan`), atau pakai `--yes` kalau memang mau dilepas. Commit itu tetap bisa dicari lewat `git reflog`. Yang dihitung adalah commit yang tidak ada di backup maupun di hasil rewrite-nya (dicatat di `refs/gitclaim/after/<nama>`), bukan tanggalnya, jadi commit hasil fetch yang bertanggal lebih tua juga ikut terlihat. Backup dari versi lama yang belum punya catatan itu masih memakai waktu commit.
 
 ## `mailmap`
 
