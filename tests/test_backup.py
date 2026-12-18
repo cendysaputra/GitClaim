@@ -152,3 +152,31 @@ def test_verify_reports_an_annotated_tag_whose_commit_is_gone(empty_repo):
     obj.chmod(0o644)
     obj.unlink()
     assert any("refs/tags/v1" in p for p in backup.verify(ts))
+
+
+def test_mark_after_follows_the_current_refs(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    ts = backup.create()
+    head = sh("git", "rev-parse", "HEAD", cwd=empty_repo)
+    assert backup.after_refs(ts) == {"refs/heads/main": head}
+    sh("git", "branch", "fitur", cwd=empty_repo)
+    commit(empty_repo, "b.txt", "feat: b")
+    backup.mark_after(ts)
+    new = sh("git", "rev-parse", "HEAD", cwd=empty_repo)
+    assert backup.after_refs(ts) == {"refs/heads/main": new, "refs/heads/fitur": head}
+    sh("git", "branch", "-D", "fitur", cwd=empty_repo)
+    backup.mark_after(ts)
+    assert backup.after_refs(ts) == {"refs/heads/main": new}
+
+
+def test_backup_without_an_after_record_falls_back_to_dates(empty_repo):
+    """Backup dari versi lama belum punya refs/gitclaim/after; commit bertanggal lama tidak terlihat di sana."""
+    commit(empty_repo, "a.txt", "init")
+    ts = backup.create()
+    sh("git", "update-ref", "-d", f"{backup.AFTER}/{ts}/heads/main", cwd=empty_repo)
+    assert backup.after_refs(ts) == {}
+    commit(empty_repo, "lama.txt", "feat: lama", date="2020-01-01T00:00:00")
+    assert backup.new_work(ts) == []
+    later = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() + 120))
+    commit(empty_repo, "baru.txt", "feat: baru", date=later)
+    assert [subj for _, subj in backup.new_work(ts)] == ["feat: baru"]
