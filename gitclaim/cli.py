@@ -508,16 +508,23 @@ def warn_new_work(work: list[tuple[str, str]]) -> None:
         print(f"  ... dan {len(work) - 10} lagi")
 
 
+def unknown_backup(name: str, names: list[str]) -> int:
+    """Pesan yang sama untuk restore dan backup show/verify/drop: sebut backup yang ada."""
+    if not names:
+        return die(f"Backup '{name}' tidak ada. Repo ini belum punya backup.")
+    return die(f"Backup '{name}' tidak ada. Pilihan: {', '.join(names)}")
+
+
 def cmd_restore(args: argparse.Namespace) -> int:
     backups = backup.list_backups()
     if args.backup and not backups and not args.list:
-        return die(f"Backup '{args.backup}' tidak ada. Repo ini belum punya backup.")
+        return unknown_backup(args.backup, backups)
     if args.list or not backups:
         print_backups(backups)
         return 0
     ts = args.backup or backups[-1]
     if ts not in backups:
-        return die(f"Backup '{ts}' tidak ada. Pilihan: {', '.join(backups)}")
+        return unknown_backup(ts, backups)
     if args.json and not args.dry_run:
         return die("--json hanya untuk restore --dry-run.")
     if args.dry_run and args.json:
@@ -820,8 +827,8 @@ def backup_create(args: argparse.Namespace) -> int:
 
 
 def backup_show(args: argparse.Namespace) -> int:
-    if args.backup not in backup.list_backups():
-        return die(f"Backup '{args.backup}' tidak ada.")
+    if args.backup not in (names := backup.list_backups()):
+        return unknown_backup(args.backup, names)
     if args.json:
         emit_json(backup.saved_refs(args.backup))
         return 0
@@ -833,7 +840,7 @@ def backup_show(args: argparse.Namespace) -> int:
 def backup_verify(args: argparse.Namespace) -> int:
     names = backup.list_backups()
     if args.backup and args.backup not in names:
-        return die(f"Backup '{args.backup}' tidak ada.")
+        return unknown_backup(args.backup, names)
     if args.json:
         report = {ts: backup.verify(ts) for ts in ([args.backup] if args.backup else names)}
         emit_json(report)
@@ -868,8 +875,8 @@ def backup_prune(args: argparse.Namespace) -> int:
 
 
 def backup_drop(args: argparse.Namespace) -> int:
-    if args.backup not in backup.list_backups():
-        return die(f"Backup '{args.backup}' tidak ada.")
+    if args.backup not in (names := backup.list_backups()):
+        return unknown_backup(args.backup, names)
     if not confirm(f"Hapus backup {args.backup}? Ini tidak bisa dibatalkan.", args.yes):
         print("Batal.")
         return 1
