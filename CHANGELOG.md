@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- Pesan bawaan argparse (pemakaian, error, judul bantuan) ikut berbahasa Indonesia.
 - `backup verify` ikut mengecek commit di catatan sesudah rewrite, jadi backup yang tidak lagi bisa mengenali kerja baru ketahuan.
 - `restore --dry-run` menyebut cara commit baru dikenali (`new_work_by` di JSON) dan memperingatkan kalau backup dibuat versi lama yang hanya bisa memakai tanggal.
 - `backup show` menampilkan tip hasil rewrite kalau berbeda dari isi backup.
@@ -79,6 +80,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `scan` tanpa `--range` ikut memindai commit lepas di HEAD yang detached.
 - `rewrite` menolak jalan kalau HEAD detached di commit yang tidak ada di branch atau tag mana pun. Sebelumnya commit itu dilewati diam-diam (tetap membawa jejak AI, tidak masuk backup) padahal hasilnya bilang sisa jejak 0.
 - `.mailmap`: `#` di tengah nama dianggap bagian nama (seperti git), dan entri yang dikomentari tidak lagi dihitung.
 - Teks bantuan `--version` dan `-h` sekarang berbahasa Indonesia seperti opsi lain.
