@@ -103,6 +103,25 @@ def test_restore_moves_detached_head_back(repo, capsys):
     assert sh("git", "status", "--porcelain", cwd=repo) == ""
 
 
+def test_restore_dry_run_reports_where_detached_head_goes(repo, capsys):
+    sh("git", "checkout", "-q", "--detach", "HEAD~3", cwd=repo)
+    before = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert cli.main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert cli.main(["restore", "--dry-run"]) == 0
+    assert f"HEAD (detached) akan dikembalikan ke commit sebelum rewrite: {before[:10]}" in capsys.readouterr().out
+    assert cli.main(["restore", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["detached_head"] == before
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) != before  # dry-run tidak memindahkan apa pun
+
+
+def test_restore_dry_run_json_on_a_branch_has_no_detached_head(repo, capsys):
+    assert cli.main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert cli.main(["restore", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["detached_head"] is None
+
+
 def test_original_of_unknown_commit_is_none(repo):
     assert rewrite.original_of(str(repo), sh("git", "rev-parse", "HEAD", cwd=repo)) is None
 
