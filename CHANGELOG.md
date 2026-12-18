@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `doctor` mengecek HEAD: detached di commit yang tidak dipegang branch atau tag dianggap masalah, karena rewrite akan menolaknya.
 - Pesan bawaan argparse (pemakaian, error, judul bantuan) ikut berbahasa Indonesia.
 - `backup verify` ikut mengecek commit di catatan sesudah rewrite, jadi backup yang tidak lagi bisa mengenali kerja baru ketahuan.
 - `restore --dry-run` menyebut cara commit baru dikenali (`new_work_by` di JSON) dan memperingatkan kalau backup dibuat versi lama yang hanya bisa memakai tanggal.
