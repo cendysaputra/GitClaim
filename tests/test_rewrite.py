@@ -219,3 +219,12 @@ def test_sha256_repo_is_refused_before_any_backup(tmp_path, monkeypatch, capsys)
     assert sh("git", "for-each-ref", "refs/gitclaim", cwd=tmp_path) == ""
     assert main(["rewrite", "--dry-run", "--name", "Budi", "--email", "budi@example.com"]) == 0
     assert "SHA-256" in capsys.readouterr().out
+
+
+def test_tags_of_blobs_stay_out_of_the_rewrite(repo, capfd):
+    sh("git", "tag", "readme-blob", "HEAD:a.txt", cwd=repo)
+    blob = sh("git", "rev-parse", "readme-blob", cwd=repo)
+    assert main(["rewrite", "--yes"]) == 0
+    out = capfd.readouterr()
+    assert "Unexpected object" not in out.err and "Sisa jejak AI: 0" in out.out
+    assert sh("git", "rev-parse", "readme-blob", cwd=repo) == blob

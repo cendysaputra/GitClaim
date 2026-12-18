@@ -31,6 +31,7 @@ from gitclaim.detect import (
 from gitclaim.gitutil import (
     Commit,
     GitError,
+    commit_refs,
     config,
     current_branch,
     detached_head_unreferenced,
@@ -152,7 +153,7 @@ def load_rules(args: argparse.Namespace) -> Rules:
 
 def scope_of(args: argparse.Namespace) -> list[str]:
     if not args.range:
-        refs = local_refs()
+        refs = commit_refs()
         if detached_head_unreferenced():
             refs.append("HEAD")  # commit lepas di HEAD ikut dipindai, jangan sampai luput tanpa kabar
         if not refs:
