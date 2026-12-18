@@ -470,6 +470,7 @@ def cmd_rewrite(args: argparse.Namespace) -> int:
         if new_head:
             print(f"HEAD (detached) dipindah ke versi barunya: {new_head[:10]}")
     git("reset", "--hard", "-q", "HEAD")
+    backup.mark_after(ts)  # commit hasil rewrite ini bukan kerja baru kalau nanti di-restore
 
     _, left = analyze(args, rules, me)
     left_tags = analyze_tags(args, rules, me)
