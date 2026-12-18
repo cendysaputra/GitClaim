@@ -73,7 +73,7 @@ Global options (before the command name): `--color auto|always|never` (`NO_COLOR
 `--no-config` to ignore `.gitclaim.toml` and the user config. `GITCLAIM_CONFIG` points at another user config file.
 A `color = "never"` line in either config file sets the default colour mode.
 
-Every command and option is listed in the [command reference](commands.md) (in Indonesian). Other commands: `scan --summary|--format json|markdown|csv|--output FILE|--check|--quiet`, `backup list [--json]|create|show [--json]|verify [--json]|prune [--dry-run] [--older-than 30d]|drop`,
+The tool's own output, including usage and error messages, is in Indonesian. Every command and option is listed in the [command reference](commands.md) (in Indonesian). Other commands: `scan --summary|--format json|markdown|csv|--output FILE|--check|--quiet`, `backup list [--json]|create|show [--json]|verify [--json]|prune [--dry-run] [--older-than 30d]|drop`,
 `restore --dry-run [--json]`, `push --all --tags --dry-run [--json]`, `mailmap [--write|--check|--json]`,
 `hook install [--mode clean|check]|uninstall|status [--json]|show`, `clean-msg [--check|--diff] FILE`, `config show [--json]|get KEY|path|init`,
 `patterns [--json|--tools] [--match TEXT]`,
