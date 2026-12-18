@@ -43,6 +43,11 @@ Signature hilang dari commit yang di-rewrite, karena isinya berubah. `gitclaim d
 memperingatkan kalau ada commit ber-signature di repo. Kalau signature penting, batasi rewrite
 dengan `--range` atau `--since`, atau pakai `.mailmap`.
 
+## Repo saya bare (mirror server, `git clone --bare`). Bisa di-rewrite?
+
+`scan` dan `mailmap` (tanpa `--write`) jalan di repo bare, tapi `rewrite` dan `restore` butuh working tree.
+Clone dulu ke folder biasa, rewrite di sana, lalu push balik dengan `gitclaim push`.
+
 ## Sudah di-push, tapi GitHub masih menampilkan AI di Contributors.
 
 Sidebar Contributors di-cache oleh GitHub dan bisa butuh waktu untuk update. Commit dari pull request
