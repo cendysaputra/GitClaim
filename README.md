@@ -99,7 +99,7 @@ gitclaim doctor
 
 `rewrite --dry-run` tetap jalan di working tree yang belum bersih (atau saat merge/rebase belum selesai, shallow clone, worktree lain). Rencananya tetap ditampilkan, plus peringatan tentang apa yang nanti membuat rewrite sungguhan ditolak.
 
-`doctor` memeriksa versi git, git-filter-repo, identitas pengganti (tidak boleh cocok dengan pola AI), operasi git yang belum selesai, working tree, HEAD detached di commit lepas, shallow clone, dan file config (juga saat `--no-config` dipakai, jadi config yang rusak bisa ketahuan). Exit code 1 kalau ada yang harus dibereskan. Hook commit-msg, remote, commit ber-signature (signature-nya hilang kalau di-rewrite), dan kondisi backup terbaru juga dicek, tapi hanya sebagai peringatan. `doctor --quiet` hanya menampilkan masalah dan peringatan, `--json` untuk script.
+`doctor` memeriksa versi git, git-filter-repo, identitas pengganti (tidak boleh cocok dengan pola AI), operasi git yang belum selesai, working tree, HEAD detached di commit lepas, format hash (SHA-256 belum didukung git-filter-repo), shallow clone, dan file config (juga saat `--no-config` dipakai, jadi config yang rusak bisa ketahuan). Exit code 1 kalau ada yang harus dibereskan. Hook commit-msg, remote, commit ber-signature (signature-nya hilang kalau di-rewrite), dan kondisi backup terbaru juga dicek, tapi hanya sebagai peringatan. `doctor --quiet` hanya menampilkan masalah dan peringatan, `--json` untuk script.
 
 Opsi umum:
 
@@ -260,6 +260,7 @@ Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`
 - Signature GPG/SSH pada commit yang di-rewrite akan hilang.
 - `git notes` dan entri `git stash` tidak ikut di-rewrite; keduanya tetap menempel di commit lama. `rewrite` memperingatkan kalau ada.
 - HEAD yang detached ikut dipindah ke versi barunya setelah rewrite, dan dikembalikan lagi oleh `restore`. Kalau HEAD ada di commit yang tidak dipegang branch atau tag mana pun, rewrite menolak jalan sampai kamu membuat branch (`git switch -c NAMA`), karena commit itu tidak akan ikut di-rewrite maupun di-backup. Dengan `--range` commit itu memang di luar cakupan, jadi rewrite tetap jalan dan HEAD dibiarkan.
+- Repo dengan hash SHA-256 (`git init --object-format=sha256`) belum bisa di-rewrite karena git-filter-repo baru mendukung SHA-1. `scan`, `show`, dan `mailmap` tetap jalan; `rewrite` menolak sebelum membuat backup.
 - GitHub menyimpan commit PR di `refs/pull/*` yang tidak bisa kamu hapus sendiri. Commit lama dari PR masih bisa diakses lewat URL PR-nya.
 - Sidebar Contributors di GitHub di-cache, jadi update-nya bisa butuh waktu.
 - Fork dan clone milik orang lain tetap menyimpan history lama.

@@ -55,6 +55,13 @@ batasi rewrite ke branch tertentu dengan `--range`.
 `scan` dan `mailmap` (tanpa `--write`) jalan di repo bare, tapi `rewrite` dan `restore` butuh working tree.
 Clone dulu ke folder biasa, rewrite di sana, lalu push balik dengan `gitclaim push`.
 
+## Rewrite menolak karena repo memakai SHA-256.
+
+Repo yang dibuat dengan `git init --object-format=sha256` memakai hash 64 karakter. git-filter-repo,
+yang dipakai gitclaim untuk rewrite, baru mendukung hash SHA-1, jadi `rewrite` menolak sebelum membuat
+backup. `scan`, `show`, dan `mailmap` tetap bisa dipakai untuk melihat jejaknya. `gitclaim doctor`
+menampilkan format hash repo kamu.
+
 ## Sudah di-push, tapi GitHub masih menampilkan AI di Contributors.
 
 Sidebar Contributors di-cache oleh GitHub dan bisa butuh waktu untuk update. Commit dari pull request

@@ -112,6 +112,8 @@ instead. The pre-push hooks need `pre-commit install --hook-type pre-push`.
   rewritten nor backed up. With `--range` they are out of scope anyway, so the rewrite runs and HEAD stays.
 - `rewrite --dry-run` also works on a dirty working tree (or mid-merge, in a shallow clone, with other worktrees)
   and warns about what would block the real rewrite.
+- Repositories using SHA-256 object ids (`git init --object-format=sha256`) cannot be rewritten yet, because
+  git-filter-repo only supports SHA-1. `scan`, `show` and `mailmap` still work; `rewrite` refuses before making a backup.
 - GitHub keeps pull request commits under `refs/pull/*`, which you cannot delete yourself.
 - Forks and other people's clones still hold the old history.
 - Commit text is written by other people, so terminal output replaces control characters and CSV output

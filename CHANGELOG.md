@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `doctor` menampilkan format hash repo; SHA-256 ditandai karena belum bisa di-rewrite.
 - `backup create` memperingatkan kalau HEAD ada di commit lepas yang tidak ikut tersimpan.
 - `scan` menyarankan membuat branch dulu kalau jejak AI ada di commit lepas di HEAD.
 - `restore --dry-run` menyebut ke mana HEAD yang detached akan dipindah; JSON-nya memuat `detached_head`.
@@ -85,6 +86,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `rewrite` di repo SHA-256 tidak lagi berhenti dengan traceback di tengah jalan; sekarang ditolak sebelum backup dibuat.
 - `git am` yang belum selesai disebut sebagai `am` dengan saran `git am --abort`, bukan `git rebase --abort`.
 - Dijalankan dari dalam `.git` atau di repo bare, `rewrite`, `restore`, dan `doctor` menjelaskan bahwa perintahnya butuh working tree, bukan menampilkan error mentah git.
 - `restore` mengembalikan HEAD yang detached ke commit sebelum rewrite; sebelumnya HEAD tertinggal di commit hasil rewrite.
