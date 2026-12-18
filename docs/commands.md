@@ -212,6 +212,8 @@ Kelola backup (list, create, show, verify, prune, drop).
 | `drop` `BACKUP` | timestamp backup |
 | `drop` `-y`, `--yes` | lewati konfirmasi |
 
+`list --json` memberi per backup: `name`, `created_at`, `refs` (isi backup), `after` (ujung ref sesudah backup atau rewrite-nya, `null` untuk backup dari versi lama), `bundle`, dan `bundle_bytes`. `drop` dan `prune` menghapus refs backup, catatan `after`, dan bundle-nya sekaligus.
+
 ## `completion`
 
 Cetak script tab-completion shell.
