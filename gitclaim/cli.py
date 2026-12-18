@@ -652,12 +652,14 @@ def cmd_hook(args: argparse.Namespace) -> int:
     mode = hook.installed_mode()
     if args.json:
         emit_json({"status": hook.status(), "mode": mode, "path": str(hook.hooks_dir() / "commit-msg"),
-                   "python_missing": hook.python_missing()})
+                   "python_missing": hook.python_missing(), "python_lacks_gitclaim": hook.python_lacks_gitclaim()})
         return 0
     label = labels[hook.status()] + (f", mode {mode}" if mode else "")
     print(f"Hook commit-msg: {label} ({hook.hooks_dir() / 'commit-msg'})")
     if hook.python_missing():
         warn("Python yang dipakai hook ini sudah tidak ada. Pasang ulang: gitclaim hook install")
+    elif hook.python_lacks_gitclaim():
+        warn("gitclaim sudah tidak terpasang di Python yang dipakai hook ini. Pasang ulang: gitclaim hook install")
     return 0
 
 
