@@ -127,6 +127,18 @@ def test_scan_on_a_detached_branch_commit_counts_it_once(repo, capsys):
     assert "git switch -c" not in out
 
 
+def test_backup_create_warns_about_a_loose_detached_head(repo, capsys):
+    sh("git", "checkout", "-q", "--detach", cwd=repo)
+    sh("git", "commit", "-q", "--allow-empty", "-m", "lepas", cwd=repo)
+    assert main(["backup", "create"]) == 0
+    assert "tidak ikut backup" in capsys.readouterr().out
+
+
+def test_backup_create_on_a_branch_has_no_head_warning(repo, capsys):
+    assert main(["backup", "create"]) == 0
+    assert "tidak ikut backup" not in capsys.readouterr().out
+
+
 def test_scan_reports_annotated_tags(repo, capsys):
     ai_tag(repo)
     assert main(["scan"]) == 0
