@@ -83,6 +83,21 @@ jobs:
           { /tmp/smoke/bin/gitclaim doctor --json || true; } | /tmp/smoke/bin/python -c "import json, sys; json.load(sys.stdin)"
           /tmp/smoke/bin/python -c "import importlib.resources as r; assert r.files('gitclaim').joinpath('py.typed').is_file()"
           /tmp/smoke/bin/python -m gitclaim --version
+      - name: end-to-end rewrite with the installed wheel
+        run: |
+          set -eu
+          G=/tmp/smoke/bin/gitclaim
+          mkdir /tmp/e2e && cd /tmp/e2e
+          git init -q -b main
+          git config user.name "CI" && git config user.email "ci@example.com" && git config commit.gpgsign false
+          echo a > a.txt && git add a.txt
+          git commit -q -m "feat: a" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+          # scan --check exit 1 berarti jejak AI ditemukan
+          if $G scan --check > /dev/null; then echo "scan seharusnya menemukan jejak AI" && exit 1; fi
+          $G rewrite --yes
+          $G scan --check
+          ! git log --format=%B | grep -qi "co-authored-by"
+          test "$($G backup list --json | /tmp/smoke/bin/python -c 'import json, sys; print(len(json.load(sys.stdin)))')" = 1
       - uses: actions/upload-artifact@v7
         with:
           name: dist
