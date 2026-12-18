@@ -53,3 +53,13 @@ def test_text_streams_without_a_buffer_are_supported(monkeypatch):
     monkeypatch.setattr("sys.stdout", out)
     message.write_stdout("dunia\n")
     assert out.getvalue() == "dunia\n"
+
+
+def test_stdin_bytes_round_trip_through_stdout(monkeypatch):
+    raw = "fitur caf\u00e9\n".encode("latin-1")  # bukan UTF-8 yang valid
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(raw)))
+    text = message.read_stdin()
+    out = io.TextIOWrapper(io.BytesIO(), write_through=True)
+    monkeypatch.setattr("sys.stdout", out)
+    message.write_stdout(text)
+    assert out.buffer.getvalue() == raw
