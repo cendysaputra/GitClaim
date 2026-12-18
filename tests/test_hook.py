@@ -93,6 +93,24 @@ def test_missing_python_does_not_block_commits(empty_repo):
     assert "gitclaim: tidak ditemukan" in p.stderr
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="PATH minimal hanya dites di Unix")
+def test_python_without_gitclaim_does_not_block_commits(empty_repo, tmp_path):
+    fake = tmp_path / "python"
+    fake.write_text("#!/bin/sh\necho 'No module named gitclaim' >&2\nexit 1\n")
+    fake.chmod(0o755)
+    path = hook.install()
+    current = f"PY={hook.sh_quote(Path(sys.executable).as_posix())}"
+    path.write_text(path.read_text().replace(current, f"PY={hook.sh_quote(fake.as_posix())}"))
+    assert not hook.python_missing()
+    env = {"PATH": os.pathsep.join([os.path.dirname(shutil.which("git")), "/usr/bin", "/bin"])}
+    (empty_repo / "a.txt").write_text("a")
+    sh("git", "add", "a.txt", cwd=empty_repo)
+    p = subprocess.run(["git", "commit", "-q", "-m", "feat: a"], cwd=empty_repo, capture_output=True, text=True,
+                       env={**os.environ, **env})
+    assert p.returncode == 0, p.stderr
+    assert "gitclaim: tidak ditemukan" in p.stderr
+
+
 @pytest.mark.parametrize(
     "path", ["/opt/py/bin/python", "/tmp/a b/python", "/tmp/$HOME/`x`/\"q\"/python", "/tmp/it's/python"]
 )
