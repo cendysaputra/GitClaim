@@ -130,6 +130,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `restore` mengubah semua ref dalam satu transaksi; kalau satu ref gagal, tidak ada yang berubah.
 - Hook `commit-msg` tidak lagi memblokir semua commit kalau venv tempat gitclaim dipasang sudah dihapus; `doctor` juga memberi tahu.
 - Pola reviewer Copilot tidak lagi menangkap nama lain yang hanya mirip.
+- Hook `commit-msg` juga tidak memblokir commit kalau Python-nya masih ada tetapi gitclaim sudah di-uninstall dari sana; hook memakai `gitclaim` di PATH atau memberi peringatan.
 
 ### Changed
 
