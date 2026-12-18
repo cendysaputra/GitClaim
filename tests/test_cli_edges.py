@@ -9,7 +9,7 @@ import pytest
 
 from gitclaim import backup, hook
 from gitclaim.cli import main
-from gitclaim.gitutil import GitError
+from gitclaim.gitutil import GitError, explain
 from gitclaim.push import redact_text, redact_url
 
 from .helpers import commit, sh
@@ -463,3 +463,29 @@ def test_outside_a_repo_the_error_says_so(argv, tmp_path, monkeypatch, capsys):
     err = capsys.readouterr().err
     assert "bukan repo git" in err
     assert "fatal:" not in err
+
+
+@pytest.mark.parametrize("argv", [
+    ["rewrite", "--yes", "--name", "Budi", "--email", "budi@example.com"],
+    ["restore", "--yes"],
+])
+def test_inside_the_git_dir_the_error_names_the_work_tree(repo, monkeypatch, capsys, argv):
+    if argv[0] == "restore":
+        backup.create()
+    monkeypatch.chdir(repo / ".git")
+    assert main(argv) == 2
+    err = capsys.readouterr().err
+    assert "butuh working tree" in err
+    assert "fatal:" not in err
+
+
+def test_bare_repo_rewrite_names_the_work_tree(repo, tmp_path, monkeypatch, capsys):
+    bare = tmp_path / "bare.git"
+    sh("git", "clone", "-q", "--bare", str(repo), str(bare), cwd=tmp_path)
+    monkeypatch.chdir(bare)
+    assert main(["rewrite", "--yes", "--name", "Budi", "--email", "budi@example.com"]) == 2
+    assert "repo bare" in capsys.readouterr().err
+
+
+def test_explain_leaves_unknown_git_errors_alone():
+    assert explain(GitError("git push gagal:\nremote rejected")) is None
