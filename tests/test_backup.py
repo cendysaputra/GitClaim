@@ -180,3 +180,11 @@ def test_backup_without_an_after_record_falls_back_to_dates(empty_repo):
     later = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() + 120))
     commit(empty_repo, "baru.txt", "feat: baru", date=later)
     assert [subj for _, subj in backup.new_work(ts)] == ["feat: baru"]
+
+
+def test_delete_also_removes_the_after_record(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    keep, drop = backup.create(), backup.create()
+    assert backup.delete(drop) == 1
+    assert backup.after_refs(drop) == {}
+    assert backup.after_refs(keep)  # backup lain tidak tersentuh
