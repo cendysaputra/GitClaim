@@ -11,6 +11,8 @@ from gitclaim.detect import Rules, header_breakers
 from gitclaim.gitutil import (
     GitError,
     config,
+    current_branch,
+    detached_head_unreferenced,
     git_text,
     in_progress_operation,
     is_clean,
@@ -82,6 +84,7 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         op = in_progress_operation()
         checks.append(Check("operasi git", op is None, f"{op} belum selesai" if op else "tidak ada yang tertunda"))
         checks.append(Check("working tree", is_clean(), "bersih" if is_clean() else "ada perubahan belum di-commit"))
+        checks.append(head_check())
         shallow = is_shallow()
         checks.append(Check("clone", not shallow, "shallow" if shallow else "lengkap"))
         busy = other_worktrees()
@@ -108,6 +111,15 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
     except GitError as e:
         checks.append(Check("repo", False, str(e)))
     return checks
+
+
+def head_check() -> Check:
+    """Commit lepas di HEAD yang detached tidak ikut rewrite maupun backup, jadi rewrite menolak jalan."""
+    if branch := current_branch():
+        return Check("HEAD", True, f"di branch {branch}")
+    if detached_head_unreferenced():
+        return Check("HEAD", False, "detached di commit yang tidak ada di branch/tag mana pun (git switch -c NAMA)")
+    return Check("HEAD", True, "detached di commit yang ada di branch/tag")
 
 
 def backup_check() -> Check:
