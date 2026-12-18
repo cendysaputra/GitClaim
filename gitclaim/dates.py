@@ -8,6 +8,9 @@ from datetime import datetime, timedelta
 
 DATE_ONLY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 RELATIVE_RE = re.compile(r"^(\d+)\s*([hdwy])$", re.IGNORECASE)
+# "2 minggu", "3 hari lalu", "12 jam yang lalu": sama dengan 2w, 3d, 12h
+RELATIVE_ID_RE = re.compile(r"^(\d+)\s*(jam|hari|minggu|tahun)(?:\s+(?:yang\s+)?lalu)?$", re.IGNORECASE)
+ID_UNITS = {"jam": "h", "hari": "d", "minggu": "w", "tahun": "y"}
 UNIT_SECONDS = {"h": 3600, "d": 86400, "w": 7 * 86400, "y": 365 * 86400}  # y = 365 hari, tanpa kabisat
 DAY_WORDS = {"today": 0, "hari-ini": 0, "yesterday": 1, "kemarin": 1}  # berapa hari ke belakang
 
@@ -20,7 +23,7 @@ def _day_start(days_ago: int, now: float | None) -> datetime:
 
 def parse_since(value: str, now: float | None = None) -> int:
     """Tanggal ISO (2026-01-31, 2026-01-31T09:00, 2026-01-31 09:00+07:00), @unix, atau relatif
-    (12h, 30d, 2w, 1y: jam/hari/minggu/tahun ke belakang dari sekarang), atau today/yesterday
+    (12h, 30d, 2w, 1y, atau "2 minggu lalu": jam/hari/minggu/tahun ke belakang dari sekarang), atau today/yesterday
     (juga hari-ini/kemarin: awal hari itu) → unix timestamp.
 
     Tanggal tanpa zona waktu dianggap waktu lokal.
@@ -30,10 +33,15 @@ def parse_since(value: str, now: float | None = None) -> int:
         return int(_day_start(DAY_WORDS[value.lower()], now).timestamp())
     if value.startswith("@") and value[1:].isdigit():
         return int(value[1:])
-    rel = RELATIVE_RE.match(value)
-    if rel:
+    if rel := RELATIVE_RE.match(value):
+        count, unit = rel.group(1), rel.group(2).lower()
+    elif rel_id := RELATIVE_ID_RE.match(value):
+        count, unit = rel_id.group(1), ID_UNITS[rel_id.group(2).lower()]
+    else:
+        count = unit = ""
+    if count:
         now = time.time() if now is None else now
-        return int(now) - int(rel.group(1)) * UNIT_SECONDS[rel.group(2).lower()]
+        return int(now) - int(count) * UNIT_SECONDS[unit]
     try:
         dt = datetime.fromisoformat(value)
     except ValueError:
