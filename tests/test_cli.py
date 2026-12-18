@@ -966,3 +966,9 @@ def test_unknown_backup_name_lists_the_existing_ones(repo, capsys, cmd):
 def test_unknown_backup_name_without_any_backup(repo, capsys):
     assert main(["backup", "show", "bukan-backup"]) == 2
     assert "belum punya backup" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("flag", ["--name", "--email"])
+def test_empty_identity_flag_is_refused(repo, capsys, flag):
+    assert main(["rewrite", "--dry-run", flag, ""]) == 2
+    assert f"{flag} kosong" in capsys.readouterr().err
