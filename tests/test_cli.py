@@ -951,3 +951,18 @@ def test_push_with_tags_lists_new_tags_in_the_plan(repo, remote, capsys):
     assert main(["push", "--tags", "--yes"]) == 0
     assert "refs/tags/v1:refs/tags/v1  (baru)" in capsys.readouterr().out
     assert sh("git", "rev-parse", "v1^{}", cwd=remote) == sh("git", "rev-parse", "v1^{}", cwd=repo)
+
+
+@pytest.mark.parametrize("cmd", [["backup", "show"], ["backup", "verify"], ["backup", "drop", "--yes"], ["restore"]])
+def test_unknown_backup_name_lists_the_existing_ones(repo, capsys, cmd):
+    assert main(["backup", "create"]) == 0
+    name = backup.list_backups()[0]
+    capsys.readouterr()
+    assert main([*cmd, "bukan-backup"]) == 2
+    err = capsys.readouterr().err
+    assert "'bukan-backup' tidak ada" in err and name in err
+
+
+def test_unknown_backup_name_without_any_backup(repo, capsys):
+    assert main(["backup", "show", "bukan-backup"]) == 2
+    assert "belum punya backup" in capsys.readouterr().err
