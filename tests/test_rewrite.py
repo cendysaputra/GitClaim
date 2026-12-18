@@ -91,6 +91,22 @@ def test_detached_head_follows_its_rewritten_commit(repo, capsys):
     assert sh("git", "status", "--porcelain", cwd=repo) == ""
 
 
+def test_restore_moves_detached_head_back(repo, capsys):
+    sh("git", "checkout", "-q", "--detach", "HEAD~3", cwd=repo)
+    before = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert cli.main(["rewrite", "--yes"]) == 0
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) != before
+    capsys.readouterr()
+    assert cli.main(["restore", "--yes"]) == 0
+    assert "HEAD (detached) dikembalikan" in capsys.readouterr().out
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == before
+    assert sh("git", "status", "--porcelain", cwd=repo) == ""
+
+
+def test_original_of_unknown_commit_is_none(repo):
+    assert rewrite.original_of(str(repo), sh("git", "rev-parse", "HEAD", cwd=repo)) is None
+
+
 def test_detached_head_on_unreferenced_commits_is_refused(repo, capsys):
     sh("git", "checkout", "-q", "--detach", cwd=repo)
     (repo / "lepas.txt").write_text("x")
