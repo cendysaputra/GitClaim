@@ -9,7 +9,8 @@ import pytest
 
 from gitclaim import backup, hook
 from gitclaim.cli import main
-from gitclaim.push import redact_url
+from gitclaim.gitutil import GitError
+from gitclaim.push import redact_text, redact_url
 
 from .helpers import commit, sh
 
@@ -385,6 +386,22 @@ def test_unfinished_bisect_points_to_bisect_reset(repo, capsys):
 ])
 def test_redact_url(url, shown):
     assert redact_url(url) == shown
+
+
+def test_redact_text_hides_every_url_credential():
+    text = "fatal: unable to access 'https://ghp_a@github.com/x.git/' and HTTP://u:p@h/y\nremote: ok"
+    assert redact_text(text) == "fatal: unable to access 'https://***@github.com/x.git/' and HTTP://***@h/y\nremote: ok"
+
+
+def test_git_errors_are_printed_without_tokens_or_escape_codes(repo, capsys, monkeypatch):
+    def fail(_args):
+        raise GitError("remote: \x1b[2Jhalo\nfatal: unable to access 'https://ghp_rahasia@example.invalid/r.git/'")
+
+    monkeypatch.setattr("gitclaim.cli.cmd_doctor", fail)
+    assert main(["doctor"]) == 2
+    err = capsys.readouterr().err
+    assert "ghp_rahasia" not in err and "\x1b[2J" not in err
+    assert "https://***@example.invalid" in err
 
 
 def test_push_does_not_print_a_token_from_the_remote_url(repo, remote, capsys):
