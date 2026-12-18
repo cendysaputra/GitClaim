@@ -131,11 +131,16 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 - `restore` mengubah semua ref dalam satu transaksi; kalau satu ref gagal, tidak ada yang berubah.
 - Hook `commit-msg` tidak lagi memblokir semua commit kalau venv tempat gitclaim dipasang sudah dihapus; `doctor` juga memberi tahu.
 - Pola reviewer Copilot tidak lagi menangkap nama lain yang hanya mirip.
+- File config yang bukan UTF-8 atau tidak bisa dibaca memberi pesan jelas, bukan traceback.
+- Nilai kosong di config (`name = ""`) dan `--name ""`/`--email ""` ditolak, tidak lagi diam-diam diganti git config.
+- `backup show`, `verify` dan `drop` menyebut backup yang ada kalau namanya salah, sama seperti `restore`.
 - Hook `commit-msg` juga tidak memblokir commit kalau Python-nya masih ada tetapi gitclaim sudah di-uninstall dari sana; hook memakai `gitclaim` di PATH atau memberi peringatan.
 
 ### Changed
 
 - `doctor` menandai identitas yang memuat `<`, `>` atau baris baru sebagai belum siap.
+- Tab-completion bash, zsh dan fish juga melengkapi opsi aksi backup, mis. `backup prune --keep`.
+- `hook status` dan `doctor` memberi tahu kalau gitclaim sudah tidak terpasang di Python yang dipakai hook.
 - `backup prune` sekarang menampilkan backup yang akan dihapus dan bertanya dulu, sama seperti `backup drop`. Script perlu menambahkan `--yes`.
 - Nama tool di `--only`, `--exclude`, dan config tidak lagi peka huruf besar/kecil (`--only Claude` sama dengan `--only claude`).
 - Opsi bersama dikelompokkan: tiap perintah hanya menerima opsi yang dipakainya. Misalnya `clean-msg --range` atau `patterns --since` sekarang ditolak, padahal dulu diterima lalu diam-diam diabaikan.
