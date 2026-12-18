@@ -737,6 +737,36 @@ def test_restore_keeps_work_committed_after_the_rewrite(repo, capsys):
     assert sh("git", "rev-parse", "HEAD", cwd=repo) != head
 
 
+@pytest.mark.parametrize("date", ["2020-01-01T00:00:00", None], ids=["tanggal-lama", "detik-yang-sama"])
+def test_restore_sees_new_work_whatever_its_date(repo, capsys, date):
+    """Commit sesudah rewrite tetap terdeteksi walau tanggalnya lebih tua (mis. hasil fetch) atau di detik yang sama."""
+    assert main(["rewrite", "--yes"]) == 0
+    commit(repo, "lama.txt", "feat: kerja baru bertanggal lama", date=date)
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    capsys.readouterr()
+    assert main(["restore", "--dry-run", "--json"]) == 0
+    work = json.loads(capsys.readouterr().out)["new_work"]
+    assert [w["subject"] for w in work] == ["feat: kerja baru bertanggal lama"]
+    assert main(["restore"]) == 2
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
+
+
+def test_restore_does_not_count_the_rewritten_commits_as_new_work(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["restore", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["new_work"] == []
+    assert main(["restore"]) == 0
+
+
+def test_restore_of_a_manual_backup_sees_old_dated_commits(repo, capsys):
+    assert main(["backup", "create"]) == 0
+    commit(repo, "lama.txt", "feat: fetch dari mesin lain", date="2020-01-01T00:00:00")
+    capsys.readouterr()
+    assert main(["restore", "--dry-run", "--json"]) == 0
+    assert [w["subject"] for w in json.loads(capsys.readouterr().out)["new_work"]] == ["feat: fetch dari mesin lain"]
+
+
 def test_clean_msg_diff_does_not_touch_the_file(tmp_path, capsys):
     f = tmp_path / "MSG"
     original = "fix: a\n\nCo-authored-by: Claude <noreply@anthropic.com>\n"
