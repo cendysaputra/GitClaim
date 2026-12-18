@@ -535,6 +535,29 @@ def print_restore_plan(plan: list[tuple[str, str | None, str]]) -> None:
         print(f"  {ref}: {(now or 'tidak ada')[:10]} -> {saved[:10]}")
 
 
+def worktrees_left_behind(plan: list[tuple[str, str | None, str]]) -> list[str]:
+    """Branch yang dipindah restore padahal di-checkout di worktree lain dengan isi file yang berbeda.
+
+    Restore hanya memindah ref; working tree di sana tidak ikut berubah. Kalau tree-nya sama (rewrite hanya
+    mengubah pesan dan identitas), tidak ada yang tertinggal.
+    """
+    busy = {f"refs/heads/{branch}": path for path, branch in other_worktrees()}
+    stale = []
+    for ref, now, saved in plan:
+        if ref in busy and now:
+            trees = git_text("rev-parse", f"{now}^{{tree}}", f"{saved}^{{tree}}", check=False).split()
+            if len(trees) != 2 or trees[0] != trees[1]:
+                stale.append(f"{ref.removeprefix('refs/heads/')} ({busy[ref]})")
+    return stale
+
+
+def warn_worktrees(plan: list[tuple[str, str | None, str]]) -> None:
+    if stale := worktrees_left_behind(plan):
+        warn(f"Isi file berbeda di branch yang di-checkout worktree lain: {short_list(stale)}. "
+             "Working tree di sana tidak ikut berubah; cek dengan git status di sana, lalu git reset --hard "
+             "kalau memang mau menyamakan.")
+
+
 def warn_new_work(work: list[tuple[str, str]]) -> None:
     if not work:
         return
@@ -586,6 +609,7 @@ def cmd_restore(args: argparse.Namespace) -> int:
         if extra:
             print(f"Tidak diubah (tidak ada di backup): {short_list(extra)}")
         warn_new_work(backup.new_work(ts))
+        warn_worktrees(plan)
         if old_head := detached_head_origin():
             print(f"HEAD (detached) akan dikembalikan ke commit sebelum rewrite: {old_head[:10]}")
         if plan and not backup.after_refs(ts):
@@ -615,6 +639,7 @@ def cmd_restore(args: argparse.Namespace) -> int:
         git("reset", "--hard", "-q", "HEAD")
         print(f"HEAD (detached) dikembalikan ke commit sebelum rewrite: {old_head[:10]}")
     print(c("32", f"✓ Refs dikembalikan dari backup {ts}."))
+    warn_worktrees(plan)
     extra = backup.extra_refs(ts)
     if extra:
         warn(f"{len(extra)} ref dibuat setelah backup ini dan tidak diubah: {short_list(extra)}")

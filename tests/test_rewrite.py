@@ -274,3 +274,21 @@ def test_rewrite_and_restore_on_an_unborn_orphan_branch(repo, capsys):
     assert main(["restore", "--yes"]) == 0
     assert sh("git", "rev-parse", "main", cwd=repo) == before
     assert sh("git", "symbolic-ref", "--short", "HEAD", cwd=repo) == "kosong"
+
+
+def test_restore_warns_about_a_worktree_whose_files_now_differ(repo, tmp_path_factory, capsys):
+    sh("git", "branch", "feature", cwd=repo)
+    assert main(["rewrite", "--yes"]) == 0
+    wt = tmp_path_factory.mktemp("wt") / "feature"
+    sh("git", "worktree", "add", "-q", str(wt), "feature", cwd=repo)
+    capsys.readouterr()
+    assert main(["restore", "--dry-run"]) == 0
+    assert "worktree lain" not in capsys.readouterr().out  # pesan saja yang berubah, isi file sama
+    (wt / "baru.txt").write_text("x")
+    sh("git", "add", "baru.txt", cwd=wt)
+    sh("git", "commit", "-q", "-m", "kerja di worktree", cwd=wt)
+    assert main(["restore", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "worktree lain: feature (" in out
+    assert main(["restore", "--yes"]) == 0
+    assert "worktree lain: feature (" in capsys.readouterr().out
