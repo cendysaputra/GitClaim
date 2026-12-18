@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import urllib.parse
 
 from gitclaim.gitutil import git
@@ -32,6 +33,14 @@ def redact_url(url: str) -> str:
         return url
     host = parts.netloc.rsplit("@", 1)[1]
     return urllib.parse.urlunsplit(parts._replace(netloc=f"***@{host}"))
+
+
+_URL_USERINFO = re.compile(r"\b(https?://)[^/\s@]+@", re.IGNORECASE)
+
+
+def redact_text(text: str) -> str:
+    """Sembunyikan user/token di setiap URL http(s) dalam teks bebas, mis. pesan error git."""
+    return _URL_USERINFO.sub(r"\1***@", text)
 
 
 def stale_lease_message(remote: str) -> str:
