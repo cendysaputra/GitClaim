@@ -107,7 +107,7 @@ instead. The pre-push hooks need `pre-commit install --hook-type pre-push`.
   Collaborators have to re-clone or rebase.
 - GPG/SSH signatures on rewritten commits are lost; `doctor` warns when the repository has signed commits.
 - `git notes` and `git stash` entries are not rewritten and stay on the old commits; `rewrite` warns about them.
-  A detached HEAD is moved to the rewritten commit. If HEAD sits on commits that no branch or tag holds,
+  A detached HEAD is moved to the rewritten commit, and back again by `restore`. If HEAD sits on commits that no branch or tag holds,
   `rewrite` refuses until you create a branch (`git switch -c NAME`), since those commits would be neither
   rewritten nor backed up.
 - `rewrite --dry-run` also works on a dirty working tree (or mid-merge, in a shallow clone, with other worktrees)

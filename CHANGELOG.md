@@ -80,6 +80,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `restore` mengembalikan HEAD yang detached ke commit sebelum rewrite; sebelumnya HEAD tertinggal di commit hasil rewrite.
 - `scan` tanpa `--range` ikut memindai commit lepas di HEAD yang detached.
 - `rewrite` menolak jalan kalau HEAD detached di commit yang tidak ada di branch atau tag mana pun. Sebelumnya commit itu dilewati diam-diam (tetap membawa jejak AI, tidak masuk backup) padahal hasilnya bilang sisa jejak 0.
 - `.mailmap`: `#` di tengah nama dianggap bagian nama (seperti git), dan entri yang dikomentari tidak lagi dihitung.

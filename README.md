@@ -259,7 +259,7 @@ Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`
 - Rewrite mengubah hash commit yang diubah **dan semua commit sesudahnya**. Collaborator harus clone ulang atau rebase.
 - Signature GPG/SSH pada commit yang di-rewrite akan hilang.
 - `git notes` dan entri `git stash` tidak ikut di-rewrite; keduanya tetap menempel di commit lama. `rewrite` memperingatkan kalau ada.
-- HEAD yang detached ikut dipindah ke versi barunya setelah rewrite. Kalau HEAD ada di commit yang tidak dipegang branch atau tag mana pun, rewrite menolak jalan sampai kamu membuat branch (`git switch -c NAMA`), karena commit itu tidak akan ikut di-rewrite maupun di-backup.
+- HEAD yang detached ikut dipindah ke versi barunya setelah rewrite, dan dikembalikan lagi oleh `restore`. Kalau HEAD ada di commit yang tidak dipegang branch atau tag mana pun, rewrite menolak jalan sampai kamu membuat branch (`git switch -c NAMA`), karena commit itu tidak akan ikut di-rewrite maupun di-backup.
 - GitHub menyimpan commit PR di `refs/pull/*` yang tidak bisa kamu hapus sendiri. Commit lama dari PR masih bisa diakses lewat URL PR-nya.
 - Sidebar Contributors di GitHub di-cache, jadi update-nya bisa butuh waktu.
 - Fork dan clone milik orang lain tetap menyimpan history lama.
