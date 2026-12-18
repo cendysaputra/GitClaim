@@ -85,6 +85,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- `git am` yang belum selesai disebut sebagai `am` dengan saran `git am --abort`, bukan `git rebase --abort`.
 - Dijalankan dari dalam `.git` atau di repo bare, `rewrite`, `restore`, dan `doctor` menjelaskan bahwa perintahnya butuh working tree, bukan menampilkan error mentah git.
 - `restore` mengembalikan HEAD yang detached ke commit sebelum rewrite; sebelumnya HEAD tertinggal di commit hasil rewrite.
 - `scan` tanpa `--range` ikut memindai commit lepas di HEAD yang detached.
