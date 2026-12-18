@@ -497,6 +497,16 @@ def print_restore_plan(plan: list[tuple[str, str | None, str]]) -> None:
         print(f"  {ref}: {(now or 'tidak ada')[:10]} -> {saved[:10]}")
 
 
+def warn_new_work(work: list[tuple[str, str]]) -> None:
+    if not work:
+        return
+    warn(f"{len(work)} commit dibuat setelah backup ini dan akan lepas dari branch kalau di-restore:")
+    for sha, subj in work[:10]:
+        print(f"  {sha[:10]}  {terminal_safe(subj)}")
+    if len(work) > 10:
+        print(f"  ... dan {len(work) - 10} lagi")
+
+
 def cmd_restore(args: argparse.Namespace) -> int:
     backups = backup.list_backups()
     if args.backup and not backups and not args.list:
@@ -511,7 +521,8 @@ def cmd_restore(args: argparse.Namespace) -> int:
         return die("--json hanya untuk restore --dry-run.")
     if args.dry_run and args.json:
         refs = [{"ref": ref, "now": now, "backup": saved} for ref, now, saved in backup.plan_restore(ts)]
-        emit_json({"backup": ts, "refs": refs, "untouched": backup.extra_refs(ts)})
+        emit_json({"backup": ts, "refs": refs, "untouched": backup.extra_refs(ts),
+                   "new_work": [{"sha": sha, "subject": subj} for sha, subj in backup.new_work(ts)]})
         return 0
     if args.dry_run:
         plan = backup.plan_restore(ts)
@@ -520,12 +531,18 @@ def cmd_restore(args: argparse.Namespace) -> int:
         extra = backup.extra_refs(ts)
         if extra:
             print(f"Tidak diubah (tidak ada di backup): {short_list(extra)}")
+        warn_new_work(backup.new_work(ts))
         return 0
     op = in_progress_operation()
     if op:
         return die(pending_operation_message(op))
     if not is_clean():
         return die("Working tree tidak bersih. Commit atau stash dulu.")
+    backup.recover(ts)  # isi backup harus ada di repo supaya commit baru bisa dihitung
+    if (work := backup.new_work(ts)) and not args.yes:
+        warn_new_work(work)
+        return die("Restore dibatalkan supaya commit itu tidak lepas dari branch. Simpan dulu, "
+                   "mis. git branch simpanan, lalu ulangi, atau pakai --yes kalau memang mau dibuang.")
     plan = backup.plan_restore(ts)
     backup.restore(ts)
     print_restore_plan(plan)
@@ -1009,6 +1026,8 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--list", action="store_true", help="daftar backup yang ada lalu keluar")
     rs.add_argument("--dry-run", action="store_true", help="tampilkan ref yang akan berubah tanpa mengubahnya")
     rs.add_argument("--json", action="store_true", help="rencana --dry-run dalam format JSON")
+    rs.add_argument("-y", "--yes", action="store_true",
+                    help="tetap kembalikan walau ada commit baru setelah backup yang akan lepas dari branch")
     rs.set_defaults(func=cmd_restore)
 
     mm = sub.add_parser("mailmap", parents=[rules_opts, scope_opts, ident_opts],
