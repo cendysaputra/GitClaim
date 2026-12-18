@@ -46,7 +46,8 @@ def parse_since(value: str, now: float | None = None) -> int:
         dt = datetime.fromisoformat(value)
     except ValueError:
         raise ValueError(
-            f"Tanggal '{value}' tidak dikenali. Contoh: 2026-01-31, 2026-01-31T09:00+07:00, 30d, atau 1y"
+            f"Tanggal '{value}' tidak dikenali. Contoh: 2026-01-31, 2026-01-31T09:00+07:00, 30d, 2w, "
+            "\"2 minggu lalu\", kemarin, atau @1767225600 (satuan relatif: jam, hari, minggu, tahun)"
         ) from None
     if dt.tzinfo is None:
         dt = dt.astimezone()
