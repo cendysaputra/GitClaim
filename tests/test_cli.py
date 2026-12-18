@@ -109,6 +109,19 @@ def ai_tag(repo, name="v2"):
        env={"GIT_COMMITTER_NAME": "Claude", "GIT_COMMITTER_EMAIL": "noreply@anthropic.com"})
 
 
+def test_scan_includes_a_loose_commit_under_detached_head(repo, capsys):
+    sh("git", "checkout", "-q", "--detach", cwd=repo)
+    commit(repo, "lepas.txt", "lepas\n\nCo-Authored-By: Claude <noreply@anthropic.com>")
+    assert main(["scan"]) == 0
+    assert "4 ada jejak AI" in capsys.readouterr().out
+
+
+def test_scan_on_a_detached_branch_commit_counts_it_once(repo, capsys):
+    sh("git", "checkout", "-q", "--detach", cwd=repo)
+    assert main(["scan"]) == 0
+    assert "3 ada jejak AI" in capsys.readouterr().out
+
+
 def test_scan_reports_annotated_tags(repo, capsys):
     ai_tag(repo)
     assert main(["scan"]) == 0
