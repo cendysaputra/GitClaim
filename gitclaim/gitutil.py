@@ -64,6 +64,11 @@ def in_progress_operation() -> str | None:
     git_dir = Path(git_text("rev-parse", "--absolute-git-dir"))
     for marker, name in _IN_PROGRESS.items():
         if (git_dir / marker).exists():
+            if marker == "rebase-apply":  # dipakai `git am` dan `git rebase --apply`, beda cara batalnya
+                if (git_dir / marker / "applying").exists():
+                    return "am"
+                if (git_dir / marker / "rebasing").exists():
+                    return "rebase"
             return name
     return None
 
