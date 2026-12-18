@@ -56,6 +56,10 @@ def read_file(path: Path) -> dict[str, Any]:
         data = tomllib.loads(path.read_text("utf-8"))
     except tomllib.TOMLDecodeError as e:
         raise ConfigError(f"Config {path} bukan TOML yang valid: {e}") from None
+    except UnicodeDecodeError:
+        raise ConfigError(f"Config {path} harus berupa teks UTF-8.") from None
+    except OSError as e:
+        raise ConfigError(f"Config {path} tidak bisa dibaca: {e.strerror or e}") from None
     for key, value in data.items():
         if key not in KEYS:
             close = difflib.get_close_matches(key, KEYS, n=1)
