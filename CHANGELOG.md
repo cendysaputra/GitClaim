@@ -6,6 +6,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Added
 
+- `rewrite --range` menyebut berapa commit dengan jejak AI yang masih dipegang branch atau tag di luar range.
 - `restore` memperingatkan kalau branch yang dikembalikan sedang di-checkout di worktree lain dan isi file-nya berbeda, karena working tree di sana tidak ikut berubah.
 - `doctor` menyebut kalau branch yang sedang dipakai belum punya commit.
 - `doctor` menampilkan format hash repo; SHA-256 ditandai karena belum bisa di-rewrite.

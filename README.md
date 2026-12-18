@@ -103,7 +103,7 @@ gitclaim doctor
 
 Opsi umum:
 
-- `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal. Nama branch boleh diulang: `--range main --range dev`.
+- `--range main~20..main`: batasi rentang commit. Default-nya semua branch dan tag lokal. Nama branch boleh diulang: `--range main --range dev`. Setelah rewrite dengan `--range`, gitclaim menyebut kalau branch atau tag lain masih memegang commit lama dengan jejak AI.
 - `--since 2026-01-01`: hanya commit/tag sejak tanggal itu (tanggal committer/tagger). History sebelum tanggal itu, termasuk hash-nya, tidak berubah. Bisa juga umur relatif: `--since 30d`, `2w`, `12h`, `1y` (365 hari), `"2 minggu lalu"` (satuan jam, hari, minggu, tahun), atau `today`/`hari-ini` dan `yesterday`/`kemarin` (mulai jam 00:00 hari itu).
 - `--until 2026-06-30`: hanya commit/tag sampai tanggal itu. Tanggal tanpa jam berarti sampai akhir hari itu. Gabungkan dengan `--since` untuk satu rentang waktu.
 - `--name` / `--email`: identitas pengganti.
