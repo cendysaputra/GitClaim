@@ -147,7 +147,7 @@ Setiap `rewrite` membuat backup dulu: semua ref disalin ke `refs/gitclaim/backup
 ```bash
 gitclaim backup list              # daftar backup dan umurnya (--json untuk script)
 gitclaim backup show 20261214-103000  # ref apa saja yang disimpan (--json)
-gitclaim backup verify            # cek bundle dan commit di setiap backup masih utuh (--json)
+gitclaim backup verify            # cek bundle dan objek di setiap backup masih utuh (--json)
 gitclaim backup create            # backup manual, mis. sebelum pakai tool history lain
 gitclaim restore                  # balik ke backup terbaru
 gitclaim restore 20261214-103000  # balik ke backup tertentu
@@ -260,6 +260,7 @@ Key yang dikenal: `name`, `email`, `patterns`, `include_bots`, `only`, `exclude`
 - Signature GPG/SSH pada commit yang di-rewrite akan hilang.
 - `git notes` dan entri `git stash` tidak ikut di-rewrite; keduanya tetap menempel di commit lama. `rewrite` memperingatkan kalau ada.
 - HEAD yang detached ikut dipindah ke versi barunya setelah rewrite, dan dikembalikan lagi oleh `restore`. Kalau HEAD ada di commit yang tidak dipegang branch atau tag mana pun, rewrite menolak jalan sampai kamu membuat branch (`git switch -c NAMA`), karena commit itu tidak akan ikut di-rewrite maupun di-backup. Dengan `--range` commit itu memang di luar cakupan, jadi rewrite tetap jalan dan HEAD dibiarkan.
+- Tag annotated yang menunjuk ke tree atau blob (bukan commit) tidak bisa di-rewrite git-filter-repo. `rewrite` tidak memasukkannya ke rencana, menyebut namanya, dan menghitungnya terpisah di ringkasan akhir (exit code 1). Buat ulang tag seperti itu manual kalau pesannya perlu dibersihkan.
 - Repo dengan hash SHA-256 (`git init --object-format=sha256`) belum bisa di-rewrite karena git-filter-repo baru mendukung SHA-1. `scan`, `show`, dan `mailmap` tetap jalan; `rewrite` menolak sebelum membuat backup.
 - GitHub menyimpan commit PR di `refs/pull/*` yang tidak bisa kamu hapus sendiri. Commit lama dari PR masih bisa diakses lewat URL PR-nya.
 - Sidebar Contributors di GitHub di-cache, jadi update-nya bisa butuh waktu.

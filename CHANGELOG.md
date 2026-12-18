@@ -86,6 +86,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), versi mengikut
 
 ### Fixed
 
+- Tag annotated ke tree/blob tidak lagi dijanjikan ikut di-rewrite: `rewrite` menyebutnya terpisah, tidak memasukkannya ke rencana atau `--json`, dan git-filter-repo tidak lagi mencetak peringatan mentah untuk tag ke blob atau tree.
+- `backup verify` (dan `doctor`) tidak lagi menganggap backup rusak hanya karena repo punya tag ke tree atau blob.
 - `rewrite` di repo SHA-256 tidak lagi berhenti dengan traceback di tengah jalan; sekarang ditolak sebelum backup dibuat.
 - `git am` yang belum selesai disebut sebagai `am` dengan saran `git am --abort`, bukan `git rebase --abort`.
 - Dijalankan dari dalam `.git` atau di repo bare, `rewrite`, `restore`, dan `doctor` menjelaskan bahwa perintahnya butuh working tree, bukan menampilkan error mentah git.
