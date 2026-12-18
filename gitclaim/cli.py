@@ -533,7 +533,8 @@ def cmd_restore(args: argparse.Namespace) -> int:
     if args.dry_run and args.json:
         refs = [{"ref": ref, "now": now, "backup": saved} for ref, now, saved in backup.plan_restore(ts)]
         emit_json({"backup": ts, "refs": refs, "untouched": backup.extra_refs(ts),
-                   "new_work": [{"sha": sha, "subject": subj} for sha, subj in backup.new_work(ts)]})
+                   "new_work": [{"sha": sha, "subject": subj} for sha, subj in backup.new_work(ts)],
+                   "new_work_by": "reachability" if backup.after_refs(ts) else "date"})
         return 0
     if args.dry_run:
         plan = backup.plan_restore(ts)
@@ -543,6 +544,9 @@ def cmd_restore(args: argparse.Namespace) -> int:
         if extra:
             print(f"Tidak diubah (tidak ada di backup): {short_list(extra)}")
         warn_new_work(backup.new_work(ts))
+        if plan and not backup.after_refs(ts):
+            warn("Backup ini dibuat versi lama gitclaim, jadi commit baru dikenali dari tanggalnya saja. "
+                 "Commit bertanggal lebih tua dari backup bisa tidak terlihat; cek dulu dengan git log.")
         return 0
     op = in_progress_operation()
     if op:
