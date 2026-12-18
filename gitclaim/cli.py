@@ -525,6 +525,13 @@ def unknown_backup(name: str, names: list[str]) -> int:
     return die(f"Backup '{name}' tidak ada. Pilihan: {', '.join(names)}")
 
 
+def detached_head_origin() -> str | None:
+    """Commit asal HEAD yang detached di commit hasil rewrite, supaya restore bisa memindahkannya balik."""
+    if current_branch():
+        return None
+    return rewrite.original_of(toplevel(), git_text("rev-parse", "HEAD"))
+
+
 def cmd_restore(args: argparse.Namespace) -> int:
     backups = backup.list_backups()
     if args.backup and not backups and not args.list:
@@ -551,6 +558,8 @@ def cmd_restore(args: argparse.Namespace) -> int:
         if extra:
             print(f"Tidak diubah (tidak ada di backup): {short_list(extra)}")
         warn_new_work(backup.new_work(ts))
+        if old_head := detached_head_origin():
+            print(f"HEAD (detached) akan dikembalikan ke commit sebelum rewrite: {old_head[:10]}")
         if plan and not backup.after_refs(ts):
             warn("Backup ini dibuat versi lama gitclaim, jadi commit baru dikenali dari tanggalnya saja. "
                  "Commit bertanggal lebih tua dari backup bisa tidak terlihat; cek dulu dengan git log.")
@@ -572,7 +581,7 @@ def cmd_restore(args: argparse.Namespace) -> int:
         print("  Semua ref sudah sama dengan backup.")
     if current_branch():
         git("reset", "--hard", "-q", "HEAD")
-    elif old_head := rewrite.original_of(toplevel(), git_text("rev-parse", "HEAD")):
+    elif old_head := detached_head_origin():
         git("update-ref", "--no-deref", "HEAD", old_head)
         git("reset", "--hard", "-q", "HEAD")
         print(f"HEAD (detached) dikembalikan ke commit sebelum rewrite: {old_head[:10]}")
