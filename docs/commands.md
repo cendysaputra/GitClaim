@@ -165,7 +165,7 @@ Opsi bersama: [pola](#pola), [identitas](#identitas).
 | `--json` | output dalam format JSON |
 | `-q`, `--quiet` | hanya tampilkan masalah dan peringatan |
 
-Yang dicek: versi gitclaim dan git, git-filter-repo, identitas, commit, operasi git yang belum selesai, working tree, clone shallow, worktree lain, hook commit-msg, remote, file config, signature, backup terbaru, dan remote mirror yang ikut mem-push `refs/gitclaim/`. Hanya masalah fatal yang membuat exit 1; sisanya peringatan.
+Yang dicek: versi gitclaim dan git, git-filter-repo, identitas, commit, operasi git yang belum selesai, working tree, HEAD yang detached di commit lepas, clone shallow, worktree lain, hook commit-msg, remote, file config, signature, backup terbaru, dan remote mirror yang ikut mem-push `refs/gitclaim/`. Hanya masalah fatal yang membuat exit 1; sisanya peringatan.
 
 ## `patterns`
 
