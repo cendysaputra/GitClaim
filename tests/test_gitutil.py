@@ -110,3 +110,13 @@ def test_cat_batch_reports_a_missing_object(repo):
     head = gitutil.git_text("rev-parse", "HEAD")
     with pytest.raises(gitutil.GitError, match="tidak bisa dibaca"):
         gitutil.cat_batch([head, "0" * 40])
+
+
+def test_object_format_defaults_to_sha1(empty_repo):
+    assert gitutil.object_format() == "sha1"
+
+
+def test_object_format_reports_sha256(tmp_path, monkeypatch):
+    sh("git", "init", "-q", "--object-format=sha256", cwd=tmp_path)
+    monkeypatch.chdir(tmp_path)
+    assert gitutil.object_format() == "sha256"

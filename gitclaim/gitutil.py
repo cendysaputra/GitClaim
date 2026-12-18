@@ -77,6 +77,12 @@ def is_shallow() -> bool:
     return git_text("rev-parse", "--is-shallow-repository") == "true"
 
 
+def object_format() -> str:
+    """Format hash repo: "sha1" (biasa) atau "sha256" (repo dari `git init --object-format=sha256`)."""
+    fmt = git_text("rev-parse", "--show-object-format", check=False)
+    return fmt if fmt in ("sha1", "sha256") else config("extensions.objectformat").lower() or "sha1"
+
+
 def config(key: str) -> str:
     return git_text("config", "--get", key, check=False)
 
