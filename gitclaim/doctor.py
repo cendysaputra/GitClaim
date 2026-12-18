@@ -104,6 +104,7 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         checks.append(config_check(toplevel()))
         checks.append(signed_check())
         checks.append(backup_check())
+        checks.append(mirror_check())
     except GitError as e:
         checks.append(Check("repo", False, str(e)))
     return checks
@@ -119,3 +120,30 @@ def backup_check() -> Check:
     if problems:
         return Check("backup", False, f"terbaru {latest}: {'; '.join(problems)}", fatal=False)
     return Check("backup", True, f"{len(names)} backup, terbaru {latest} utuh", fatal=False)
+
+
+def mirror_remotes() -> list[str]:
+    """Remote yang push-nya ikut membawa refs/gitclaim: mirror = true atau refspec push yang mencakup semua refs."""
+    out = git_text("config", "--get-regexp", r"^remote\..*\.(mirror|push)$", check=False)
+    found: list[str] = []
+    for line in out.splitlines():
+        key, _, value = line.partition(" ")
+        name, _, kind = key.removeprefix("remote.").rpartition(".")
+        src = value.lstrip("+").split(":", 1)[0]
+        if kind == "mirror":
+            wide = value.lower() in ("", "true", "yes", "on", "1")  # "mirror" tanpa nilai juga berarti true
+        else:
+            wide = src in ("refs/*", "*") or src.startswith("refs/gitclaim/")
+        if wide and name not in found:
+            found.append(name)
+    return found
+
+
+def mirror_check() -> Check:
+    """Backup menyimpan history lama, termasuk jejak AI-nya; push --mirror ikut mengirimnya ke remote."""
+    mirrored = mirror_remotes()
+    if not mirrored:
+        return Check("push mirror", True, "tidak ada remote yang ikut mem-push refs/gitclaim", fatal=False)
+    return Check("push mirror", False,
+                 f"{', '.join(mirrored)} mem-push semua refs, termasuk backup berisi history lama "
+                 "(pakai gitclaim push, atau hapus backup dulu)", fatal=False)
