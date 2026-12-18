@@ -996,3 +996,18 @@ def test_restore_dry_run_json_says_new_work_is_found_by_reachability(repo, capsy
     assert json.loads(capsys.readouterr().out)["new_work_by"] == "reachability"
     assert main(["restore", "--dry-run"]) == 0
     assert "versi lama gitclaim" not in capsys.readouterr().out
+
+
+def test_backup_show_lists_the_rewritten_tips(repo, capsys):
+    assert main(["backup", "create"]) == 0
+    manual = backup.list_backups()[0]
+    capsys.readouterr()
+    assert main(["backup", "show", manual]) == 0
+    assert "Sesudah rewrite" not in capsys.readouterr().out  # backup manual: sesudahnya sama dengan isinya
+    assert main(["rewrite", "--yes"]) == 0
+    ts = backup.list_backups()[-1]
+    capsys.readouterr()
+    assert main(["backup", "show", ts]) == 0
+    out = capsys.readouterr().out
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    assert "Sesudah rewrite" in out and f"{head[:12]}  refs/heads/main" in out.split("Sesudah rewrite")[1]
