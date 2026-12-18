@@ -190,11 +190,19 @@ def prune(keep: int, dry_run: bool = False, before: int | None = None) -> list[s
     return old
 
 
+def missing_objects(shas: list[str]) -> set[str]:
+    """Objek yang tidak bisa dibaca lagi. Tag annotated dikupas sampai ujungnya (commit, tree, atau blob)."""
+    if not shas:
+        return set()
+    out = git("cat-file", "--batch-check=%(objecttype)", input="".join(f"{sha}^{{}}\n" for sha in shas).encode())
+    return {sha for sha, line in zip(shas, out.splitlines(), strict=True) if line.endswith(b" missing")}
+
+
 def verify(ts: str) -> list[str]:
     """Cek bahwa backup ini masih bisa dipakai. Return daftar masalah (kosong = sehat).
 
-    Bundle harus lolos `git bundle verify`, dan setiap commit yang dicatat refs backup harus masih ada.
-    Ref tag annotated menunjuk ke objek tag; yang dicek commit di baliknya.
+    Bundle harus lolos `git bundle verify`, dan setiap objek yang dicatat refs backup harus masih ada.
+    Ref tag annotated menunjuk ke objek tag; yang dicek juga objek di baliknya. Tag ke tree/blob tidak dianggap rusak.
     """
     problems: list[str] = []
     bundle = bundle_path(ts)
@@ -207,11 +215,9 @@ def verify(ts: str) -> list[str]:
             problems.append(f"bundle rusak: {str(e).splitlines()[-1]}")
     prefix = f"{NS}/{ts}/"
     out = git_text("for-each-ref", "--format=%(refname) %(objectname)", prefix)
-    for line in out.splitlines():
-        ref, sha = line.split()
-        if not git_text("rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}", check=False):
-            problems.append(f"commit {sha[:12]} untuk refs/{ref.removeprefix(prefix)} hilang")
-    for ref, sha in after_refs(ts).items():
-        if not git_text("rev-parse", "--verify", "--quiet", f"{sha}^{{commit}}", check=False):
-            problems.append(f"catatan sesudah backup: commit {sha[:12]} untuk {ref} hilang")
+    saved = [("refs/" + ref.removeprefix(prefix), sha) for ref, sha in (line.split() for line in out.splitlines())]
+    after = list(after_refs(ts).items())
+    gone = missing_objects([sha for _, sha in saved + after])
+    problems += [f"objek {sha[:12]} untuk {ref} hilang" for ref, sha in saved if sha in gone]
+    problems += [f"catatan sesudah backup: objek {sha[:12]} untuk {ref} hilang" for ref, sha in after if sha in gone]
     return problems

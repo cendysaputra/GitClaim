@@ -114,7 +114,7 @@ def test_verify_reports_a_saved_commit_that_was_deleted(empty_repo):
     obj = empty_repo / ".git" / "objects" / sha[:2] / sha[2:]
     obj.chmod(0o644)
     obj.unlink()
-    assert f"commit {sha[:12]} untuk refs/heads/main hilang" in backup.verify(ts)
+    assert f"objek {sha[:12]} untuk refs/heads/main hilang" in backup.verify(ts)
 
 
 def test_created_at_reads_the_name():
@@ -200,7 +200,7 @@ def test_verify_reports_a_missing_commit_in_the_after_record(empty_repo):
     obj = empty_repo / ".git" / "objects" / sha[:2] / sha[2:]
     obj.chmod(0o644)
     obj.unlink()
-    assert f"catatan sesudah backup: commit {sha[:12]} untuk refs/heads/main hilang" in backup.verify(ts)
+    assert f"catatan sesudah backup: objek {sha[:12]} untuk refs/heads/main hilang" in backup.verify(ts)
 
 
 def test_recover_without_refs_or_bundle_is_an_error(empty_repo):
@@ -215,3 +215,12 @@ def test_new_work_for_an_oddly_named_backup_without_record_is_empty(empty_repo):
     sh("git", "update-ref", f"{backup.NS}/catatan-lama/heads/main", f"{backup.NS}/{ts}/heads/main", cwd=empty_repo)
     commit(empty_repo, "b.txt", "baru")
     assert backup.new_work("catatan-lama") == []
+
+
+def test_verify_accepts_tags_of_trees_and_blobs(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    sh("git", "tag", "blob", "HEAD:a.txt", cwd=empty_repo)
+    sh("git", "tag", "-a", "tree", "-m", "snapshot", "HEAD^{tree}", cwd=empty_repo)
+    ts = backup.create()
+    backup.mark_after(ts)
+    assert backup.verify(ts) == []
