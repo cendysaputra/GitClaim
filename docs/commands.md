@@ -109,6 +109,9 @@ Kembalikan refs dari backup.
 | `--list` | daftar backup yang ada lalu keluar |
 | `--dry-run` | tampilkan ref yang akan berubah tanpa mengubahnya |
 | `--json` | rencana --dry-run dalam format JSON |
+| `-y`, `--yes` | tetap kembalikan walau ada commit baru setelah backup yang akan lepas dari branch |
+
+Kalau ada commit yang dibuat setelah backup (misalnya kerja baru sesudah rewrite), `restore` menampilkannya dan berhenti. Simpan dulu ke branch lain (`git branch simpanan`), atau pakai `--yes` kalau memang mau dilepas. Commit itu tetap bisa dicari lewat `git reflog`.
 
 ## `mailmap`
 
