@@ -75,17 +75,22 @@ def installed_mode() -> str | None:
     return "check" if "clean-msg --check" in text else "clean"
 
 
-def python_missing() -> bool:
-    """True kalau hook gitclaim terpasang tapi Python yang ditulis di dalamnya sudah tidak ada."""
-    path = hooks_dir() / "commit-msg"
+def saved_python() -> Path | None:
+    """Python yang ditulis di hook gitclaim yang terpasang, None kalau tidak ada hook atau baris PY=."""
     if status() != "installed":
-        return False
-    for line in path.read_text("utf-8", errors="replace").splitlines():
+        return None
+    for line in (hooks_dir() / "commit-msg").read_text("utf-8", errors="replace").splitlines():
         if line.startswith("PY="):
             value = sh_unquote(line[3:])
             if value is not None:
-                return not Path(value).exists()
-    return False
+                return Path(value)
+    return None
+
+
+def python_missing() -> bool:
+    """True kalau hook gitclaim terpasang tapi Python yang ditulis di dalamnya sudah tidak ada."""
+    python = saved_python()
+    return python is not None and not python.exists()
 
 
 def backup_name(path: Path) -> Path:
