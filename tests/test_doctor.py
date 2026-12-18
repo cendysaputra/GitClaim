@@ -209,3 +209,15 @@ def test_normal_push_refspec_is_not_a_mirror(repo):
     sh("git", "config", "remote.gh.mirror.mirror", "false", cwd=repo)
     assert doctor.mirror_remotes() == []
     assert by_name(doctor.run(Rules.load()))["push mirror"].ok
+
+
+def test_sha1_repo_passes_the_hash_check(repo):
+    check = by_name(doctor.run(Rules.load()))["format hash"]
+    assert check.ok and check.detail == "SHA-1"
+
+
+def test_sha256_repo_is_flagged(repo, monkeypatch):
+    monkeypatch.setattr(doctor, "object_format", lambda: "sha256")
+    check = by_name(doctor.run(Rules.load()))["format hash"]
+    assert not check.ok and check.fatal
+    assert "SHA-256" in check.detail

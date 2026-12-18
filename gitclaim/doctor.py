@@ -19,6 +19,7 @@ from gitclaim.gitutil import (
     is_clean,
     is_shallow,
     local_refs,
+    object_format,
     other_worktrees,
     read_commits,
     toplevel,
@@ -86,6 +87,9 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         checks.append(Check("operasi git", op is None, f"{op} belum selesai" if op else "tidak ada yang tertunda"))
         checks.append(Check("working tree", is_clean(), "bersih" if is_clean() else "ada perubahan belum di-commit"))
         checks.append(head_check())
+        fmt = object_format()
+        checks.append(Check("format hash", fmt == "sha1",
+                            "SHA-1" if fmt == "sha1" else "SHA-256, belum didukung git-filter-repo (scan tetap bisa)"))
         shallow = is_shallow()
         checks.append(Check("clone", not shallow, "shallow" if shallow else "lengkap"))
         busy = other_worktrees()
