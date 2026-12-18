@@ -49,7 +49,10 @@ def script(mode: str = "clean") -> str:
         f"{MARKER}\n"
         f"{comment}\n"
         f"PY={sh_quote(python)}\n"
-        f'if [ -x "$PY" ]; then exec "$PY" -m gitclaim clean-msg{flag} "$1"; fi\n'
+        # Python-nya ada tapi gitclaim sudah di-uninstall dari sana: pakai gitclaim di PATH, jangan blokir commit.
+        'if [ -x "$PY" ] && "$PY" -c "import gitclaim" 2>/dev/null; then\n'
+        f'  exec "$PY" -m gitclaim clean-msg{flag} "$1"\n'
+        "fi\n"
         f'if command -v gitclaim >/dev/null 2>&1; then exec gitclaim clean-msg{flag} "$1"; fi\n'
         'echo "gitclaim: tidak ditemukan, pesan commit tidak dicek. Pasang ulang: gitclaim hook install" >&2\n'
         "exit 0\n"
