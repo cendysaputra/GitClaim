@@ -53,6 +53,8 @@ gitclaim patterns --match "Devin <devin-ai-integration[bot]@users.noreply.github
 git log --format="%an <%ae>" | sort -u | gitclaim patterns --match -   # every author at once
 ```
 
+Restore finds commits made after the backup by reachability, not by date (each rewrite records the tips it produced under `refs/gitclaim/after/`), so a fetched commit with an older date is not lost. Backups are not sent by a normal `git push`, but `git push --mirror` sends them too; `gitclaim doctor` warns about mirror remotes.
+
 Common options:
 
 | Option | Meaning |
