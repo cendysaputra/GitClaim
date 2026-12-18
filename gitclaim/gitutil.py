@@ -18,6 +18,17 @@ class GitError(RuntimeError):
     pass
 
 
+def explain(e: GitError) -> str | None:
+    """Pesan yang bisa ditindaklanjuti untuk error git yang umum, atau None kalau tidak dikenal."""
+    text = str(e)
+    if "not a git repository" in text:
+        return "Folder ini bukan repo git. Jalankan gitclaim dari dalam repo (atau subfolder-nya)."
+    if "must be run in a work tree" in text:
+        return ("Perintah ini butuh working tree. Jalankan dari folder repo, bukan dari dalam .git; "
+                "repo bare (tanpa working tree) hanya bisa di-scan.")
+    return None
+
+
 def git(*args: str, input: bytes | None = None, check: bool = True) -> bytes:
     # sengaja memakai git dari PATH (git milik user), argumen sebagai list tanpa shell
     p = subprocess.run(["git", *args], input=input, capture_output=True)  # nosec B603 B607

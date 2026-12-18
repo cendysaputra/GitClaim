@@ -34,6 +34,7 @@ from gitclaim.gitutil import (
     config,
     current_branch,
     detached_head_unreferenced,
+    explain,
     git,
     git_text,
     in_progress_operation,
@@ -1215,8 +1216,8 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.flush()  # supaya pipe yang sudah ditutup ketahuan di sini, bukan saat interpreter keluar
         return result
     except GitError as e:
-        if "not a git repository" in str(e):
-            return die("Folder ini bukan repo git. Jalankan gitclaim dari dalam repo (atau subfolder-nya).")
+        if hint := explain(e):
+            return die(hint)
         # pesan git bisa memuat teks dari server remote dan URL bertoken
         return die(terminal_safe(redact_text(str(e))))
     except (CliError, PatternError, cfgmod.ConfigError) as e:

@@ -13,6 +13,7 @@ from gitclaim.gitutil import (
     config,
     current_branch,
     detached_head_unreferenced,
+    explain,
     git_text,
     in_progress_operation,
     is_clean,
@@ -109,7 +110,7 @@ def run(rules: Rules, name: str | None = None, email: str | None = None) -> list
         checks.append(backup_check())
         checks.append(mirror_check())
     except GitError as e:
-        checks.append(Check("repo", False, str(e)))
+        checks.append(Check("repo", False, explain(e) or str(e)))
     return checks
 
 
