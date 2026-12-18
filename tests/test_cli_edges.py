@@ -377,6 +377,20 @@ def test_unfinished_bisect_points_to_bisect_reset(repo, capsys):
     assert "git bisect reset" in err and "--abort" not in err
 
 
+@pytest.mark.parametrize(("marker", "how"), [
+    ("applying", "git am --abort"),
+    ("rebasing", "git rebase --abort"),
+    (None, "git rebase --abort"),  # git lama tanpa penanda: tetap sarankan sesuatu yang masuk akal
+])
+def test_unfinished_am_and_apply_rebase_point_to_the_right_abort(repo, capsys, marker, how):
+    git_dir = Path(sh("git", "rev-parse", "--absolute-git-dir", cwd=repo))
+    (git_dir / "rebase-apply").mkdir()
+    if marker:
+        (git_dir / "rebase-apply" / marker).write_text("")
+    assert main(["rewrite"]) == 2
+    assert how in capsys.readouterr().err
+
+
 @pytest.mark.parametrize(("url", "shown"), [
     ("https://ghp_rahasia@github.com/a/b.git", "https://***@github.com/a/b.git"),
     ("https://user:pass@example.com:8443/r.git", "https://***@example.com:8443/r.git"),
