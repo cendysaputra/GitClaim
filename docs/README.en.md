@@ -109,7 +109,7 @@ instead. The pre-push hooks need `pre-commit install --hook-type pre-push`.
 - `git notes` and `git stash` entries are not rewritten and stay on the old commits; `rewrite` warns about them.
   A detached HEAD is moved to the rewritten commit, and back again by `restore`. If HEAD sits on commits that no branch or tag holds,
   `rewrite` refuses until you create a branch (`git switch -c NAME`), since those commits would be neither
-  rewritten nor backed up.
+  rewritten nor backed up. With `--range` they are out of scope anyway, so the rewrite runs and HEAD stays.
 - `rewrite --dry-run` also works on a dirty working tree (or mid-merge, in a shallow clone, with other worktrees)
   and warns about what would block the real rewrite.
 - GitHub keeps pull request commits under `refs/pull/*`, which you cannot delete yourself.
