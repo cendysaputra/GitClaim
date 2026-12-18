@@ -841,8 +841,14 @@ def backup_show(args: argparse.Namespace) -> int:
     if args.json:
         emit_json(backup.saved_refs(args.backup))
         return 0
-    for ref, sha in backup.saved_refs(args.backup).items():
+    saved = backup.saved_refs(args.backup)
+    for ref, sha in saved.items():
         print(f"{sha[:12]}  {ref}")
+    after = backup.after_refs(args.backup)
+    if after and after != saved:
+        print("Sesudah rewrite (restore memakai ini untuk mengenali commit baru):")
+        for ref, sha in after.items():
+            print(f"{sha[:12]}  {ref}")
     return 0
 
 
