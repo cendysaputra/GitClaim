@@ -847,12 +847,19 @@ def backup_verify(args: argparse.Namespace) -> int:
 
 
 def backup_prune(args: argparse.Namespace) -> int:
-    removed = backup.prune(args.keep, dry_run=args.dry_run, before=args.older_than)
+    planned = backup.prune(args.keep, dry_run=True, before=args.older_than)
+    for ts in planned:
+        print(f"akan dihapus: {ts}")
     if args.dry_run:
-        for ts in removed:
-            print(f"akan dihapus: {ts}")
-        print(f"{len(removed)} backup akan dihapus, {len(backup.list_backups()) - len(removed)} tersisa.")
+        print(f"{len(planned)} backup akan dihapus, {len(backup.list_backups()) - len(planned)} tersisa.")
         return 0
+    if not planned:
+        print(f"0 backup dihapus, {len(backup.list_backups())} tersisa.")
+        return 0
+    if not confirm(f"Hapus {len(planned)} backup? Ini tidak bisa dibatalkan.", args.yes):
+        print("Batal.")
+        return 1
+    removed = backup.prune(args.keep, before=args.older_than)
     print(f"{len(removed)} backup dihapus, {len(backup.list_backups())} tersisa.")
     return 0
 
@@ -1091,6 +1098,7 @@ def build_parser() -> argparse.ArgumentParser:
     bp.add_argument("--dry-run", action="store_true", help="tampilkan backup yang akan dihapus saja")
     bp.add_argument("--older-than", type=since_date, metavar="TANGGAL",
                     help="hanya hapus backup yang lebih tua dari ini (mis. 30d atau 2026-01-01)")
+    bp.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
     bd = bsub.add_parser("drop", help="hapus satu backup")
     bd.add_argument("backup", help="timestamp backup")
     bd.add_argument("-y", "--yes", action="store_true", help="lewati konfirmasi")
