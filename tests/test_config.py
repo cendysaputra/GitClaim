@@ -147,3 +147,11 @@ def test_unreadable_config_is_a_config_error(tmp_path):
     folder.mkdir()  # bukan file: read_text gagal dengan OSError di semua OS
     with pytest.raises(config.ConfigError, match="tidak bisa dibaca"):
         config.read_file(folder)
+
+
+@pytest.mark.parametrize("key", ["name", "email", "since", "until"])
+def test_empty_string_values_are_refused(tmp_path, key):
+    f = tmp_path / "c.toml"
+    f.write_text(f'{key} = "  "\n')
+    with pytest.raises(config.ConfigError, match=f"'{key}' kosong"):
+        config.read_file(f)
