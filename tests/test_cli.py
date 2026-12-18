@@ -2,6 +2,7 @@ import csv
 import io
 import json
 import re
+import time
 
 import pytest
 
@@ -715,6 +716,25 @@ def test_restore_mentions_refs_created_after_the_backup(repo, capsys):
     out = capsys.readouterr().out
     assert "1 ref dibuat setelah backup ini dan tidak diubah: refs/heads/later" in out
     assert sh("git", "rev-parse", "--verify", "later", cwd=repo)
+
+
+def test_restore_keeps_work_committed_after_the_rewrite(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    later = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() + 120))
+    commit(repo, "baru.txt", "feat: kerja baru setelah rewrite", date=later)
+    head = sh("git", "rev-parse", "HEAD", cwd=repo)
+    capsys.readouterr()
+    assert main(["restore", "--dry-run"]) == 0
+    assert "kerja baru setelah rewrite" in capsys.readouterr().out
+    assert main(["restore", "--dry-run", "--json"]) == 0
+    work = json.loads(capsys.readouterr().out)["new_work"]
+    assert [w["subject"] for w in work] == ["feat: kerja baru setelah rewrite"]
+    assert main(["restore"]) == 2
+    out, err = capsys.readouterr()
+    assert "1 commit dibuat setelah backup ini" in out and "--yes" in err
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) == head
+    assert main(["restore", "--yes"]) == 0
+    assert sh("git", "rev-parse", "HEAD", cwd=repo) != head
 
 
 def test_clean_msg_diff_does_not_touch_the_file(tmp_path, capsys):
