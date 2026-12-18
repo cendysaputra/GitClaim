@@ -6,7 +6,7 @@ import re
 
 # git dijalankan tanpa shell dan argumennya selalu list, jadi temuan subprocess bandit di-nosec.
 import subprocess  # nosec B404
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from gitclaim.detect import Meta
@@ -224,6 +224,7 @@ class TagObj:
     message: str
     signed: bool
     tagged_at: int = 0  # unix timestamp tagger
+    on_commit: bool = True  # False: tag ke tree/blob, yang tidak bisa di-rewrite git-filter-repo
 
 
 def parse_raw_tag(name: str, sha: str, raw: bytes) -> TagObj:
@@ -244,8 +245,9 @@ def read_tags() -> list[TagObj]:
     """Baca semua tag annotated lokal."""
     out = git_text("for-each-ref", "--format=%(objecttype) %(objectname) %(refname:strip=2)", "refs/tags")
     annotated = [(sha, name) for kind, sha, name in (line.split(" ", 2) for line in out.splitlines()) if kind == "tag"]
-    raws = cat_batch([sha for sha, _ in annotated])
-    return [parse_raw_tag(name, sha, raw) for (sha, name), raw in zip(annotated, raws, strict=True)]
+    shas = [sha for sha, _ in annotated]
+    tags = [parse_raw_tag(name, sha, raw) for (sha, name), raw in zip(annotated, cat_batch(shas), strict=True)]
+    return [replace(t, on_commit=ok) for t, ok in zip(tags, peels_to_commit(shas), strict=True)]
 
 
 def other_worktrees() -> list[tuple[str, str]]:

@@ -131,3 +131,12 @@ def test_commit_refs_skips_tags_of_trees_and_blobs(empty_repo):
     assert gitutil.commit_refs() == ["refs/heads/main", "refs/tags/nested", "refs/tags/v1"]
     assert gitutil.peels_to_commit(["blob", "tree", "v1", "nope"]) == [False, False, True, False]
     assert gitutil.peels_to_commit([]) == []
+
+
+def test_read_tags_marks_tags_that_do_not_end_at_a_commit(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    sh("git", "tag", "-a", "v1", "-m", "release", cwd=empty_repo)
+    sh("git", "tag", "-a", "tree", "-m", "tag of a tree", "HEAD^{tree}", cwd=empty_repo)
+    sh("git", "tag", "-a", "deep", "-m", "tag of a tag of a tree", "tree", cwd=empty_repo)
+    tags = {t.name: t.on_commit for t in read_tags()}
+    assert tags == {"v1": True, "tree": False, "deep": False}
