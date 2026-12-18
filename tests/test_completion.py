@@ -118,3 +118,21 @@ def test_zsh_completion_includes_every_command(capsys):
     main(["completion", "bash"])
     bash = capsys.readouterr().out
     assert zsh.endswith(bash)
+
+
+@NEEDS_BASH
+def test_bash_completion_lists_options_of_backup_actions(capsys):
+    main(["completion", "bash"])
+    script = capsys.readouterr().out
+    probe = f'{script}\nCOMP_WORDS=(gitclaim backup prune --); COMP_CWORD=3; _gitclaim; echo "${{COMPREPLY[@]}}"'
+    out = subprocess.run(["bash", "-c", probe], text=True, capture_output=True, check=True).stdout.split()
+    assert {"--keep", "--older-than", "--dry-run", "--yes"} <= set(out)
+
+
+def test_fish_completion_lists_options_of_backup_actions(capsys):
+    main(["completion", "fish"])
+    lines = capsys.readouterr().out.splitlines()
+    when = "'__fish_seen_subcommand_from backup; and __fish_seen_subcommand_from prune'"
+    prune = [ln for ln in lines if when in ln]
+    assert any("-l keep -r" in ln for ln in prune)
+    assert any("-s y -l yes" in ln for ln in prune)
