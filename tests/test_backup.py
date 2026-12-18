@@ -188,3 +188,16 @@ def test_delete_also_removes_the_after_record(empty_repo):
     assert backup.delete(drop) == 1
     assert backup.after_refs(drop) == {}
     assert backup.after_refs(keep)  # backup lain tidak tersentuh
+
+
+def test_verify_reports_a_missing_commit_in_the_after_record(empty_repo):
+    commit(empty_repo, "a.txt", "init")
+    ts = backup.create()
+    commit(empty_repo, "b.txt", "hasil rewrite")
+    sha = sh("git", "rev-parse", "HEAD", cwd=empty_repo)
+    backup.mark_after(ts)
+    sh("git", "reset", "-q", "--hard", "HEAD~1", cwd=empty_repo)
+    obj = empty_repo / ".git" / "objects" / sha[:2] / sha[2:]
+    obj.chmod(0o644)
+    obj.unlink()
+    assert f"catatan sesudah backup: commit {sha[:12]} untuk refs/heads/main hilang" in backup.verify(ts)
