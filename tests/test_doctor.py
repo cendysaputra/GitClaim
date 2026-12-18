@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from gitclaim import backup, doctor, hook
 from gitclaim.cli import main
 from gitclaim.detect import Rules
@@ -81,6 +83,19 @@ def test_hook_with_a_deleted_python_is_flagged(repo):
     assert hook.python_missing()
     check = by_name(doctor.run(Rules.load()))["hook commit-msg"]
     assert not check.ok and "sudah tidak ada" in check.detail
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Python palsu berupa script sh")
+def test_hook_with_a_python_without_gitclaim_is_flagged(repo, tmp_path):
+    fake = tmp_path / "python"
+    fake.write_text("#!/bin/sh\nexit 1\n")
+    fake.chmod(0o755)
+    path = hook.install()
+    assert not hook.python_lacks_gitclaim()
+    path.write_text(path.read_text().replace(Path(sys.executable).as_posix(), fake.as_posix()))
+    assert not hook.python_missing() and hook.python_lacks_gitclaim()
+    check = by_name(doctor.run(Rules.load()))["hook commit-msg"]
+    assert not check.ok and "gitclaim sudah tidak ada" in check.detail
 
 
 def test_remote_is_reported_but_never_fatal(repo):
