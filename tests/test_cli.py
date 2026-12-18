@@ -975,3 +975,24 @@ def test_unknown_backup_name_without_any_backup(repo, capsys):
 def test_empty_identity_flag_is_refused(repo, capsys, flag):
     assert main(["rewrite", "--dry-run", flag, ""]) == 2
     assert f"{flag} kosong" in capsys.readouterr().err
+
+
+def test_restore_dry_run_flags_a_backup_without_an_after_record(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    ts = backup.list_backups()[0]
+    for ref in backup.after_refs(ts):
+        sh("git", "update-ref", "-d", f"{backup.AFTER}/{ts}/{ref.removeprefix('refs/')}", cwd=repo)
+    capsys.readouterr()
+    assert main(["restore", "--dry-run"]) == 0
+    assert "versi lama gitclaim" in capsys.readouterr().out
+    assert main(["restore", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["new_work_by"] == "date"
+
+
+def test_restore_dry_run_json_says_new_work_is_found_by_reachability(repo, capsys):
+    assert main(["rewrite", "--yes"]) == 0
+    capsys.readouterr()
+    assert main(["restore", "--dry-run", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["new_work_by"] == "reachability"
+    assert main(["restore", "--dry-run"]) == 0
+    assert "versi lama gitclaim" not in capsys.readouterr().out
